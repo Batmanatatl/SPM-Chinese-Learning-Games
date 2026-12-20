@@ -22,11 +22,22 @@
           },
           colors: {
             brand: {
-              50: '#fef2f2',
-              100: '#fee2e2',
-              500: '#dc2626',
-              600: '#b91c1c',
-              700: '#991b1b',
+              50: '#EAF6FD',
+              100: '#D3EEFB',
+              500: '#22AAEE',
+              600: '#1592D4',
+              700: '#0F75AB',
+            },
+            // LyricsTraining palette: sky blue, navy, and the four level colours
+            lt: {
+              sky: '#44BBFF',
+              navy: '#004C7A',
+              deep: '#003A60',
+              page: '#F4F4F4',
+              green: '#61AF44',
+              orange: '#E6881D',
+              purple: '#8D50A6',
+              red: '#D14537',
             }
           }
         }
@@ -45,6 +56,8 @@
     }
     .dark rt { color: #9ca3af; }
     .hide-pinyin rt { display: none; }
+    .tr-line { display: none; }
+    .show-tr .tr-line { display: block; }
 
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
@@ -61,8 +74,8 @@
     .animate-pop { animation: popIn 0.24s ease-out; }
 
     @keyframes pulseBorder {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
-      50% { box-shadow: 0 0 0 5px rgba(220, 38, 38, 0); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 170, 238, 0.4); }
+      50% { box-shadow: 0 0 0 5px rgba(34, 170, 238, 0); }
     }
     .blank-waiting { animation: pulseBorder 1.4s infinite; }
 
@@ -72,28 +85,33 @@
     .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(156, 163, 175, 0.55); }
   </style>
 </head>
-<body class="bg-[#FAFAFA] text-neutral-900 dark:bg-[#0D0D0F] dark:text-neutral-100 antialiased min-h-screen flex flex-col transition-colors duration-200">
+<body class="bg-[#F4F4F4] text-neutral-900 dark:bg-[#0D0D0F] dark:text-neutral-100 antialiased min-h-screen flex flex-col transition-colors duration-200">
 
   <!-- Top Navigation -->
-  <header class="sticky top-0 z-30 border-b border-neutral-200/80 dark:border-neutral-800/80 bg-[#FAFAFA]/90 dark:bg-[#0D0D0F]/90 backdrop-blur-md">
+  <header class="sticky top-0 z-30 border-b border-neutral-200/80 dark:border-neutral-800/80 bg-white/90 dark:bg-[#0D0D0F]/90 backdrop-blur-md">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
       <button id="brandBtn" type="button" class="flex items-center gap-2.5 group focus:outline-none">
         <span class="w-8 h-8 rounded-lg bg-brand-500 text-white flex items-center justify-center font-zh font-bold text-base shadow-sm group-hover:bg-brand-600 transition-colors">词</span>
         <div class="text-left leading-tight">
           <span class="font-semibold tracking-tight text-sm sm:text-base">YueCi</span>
-          <span class="hidden sm:inline text-xs text-neutral-500 dark:text-neutral-400 ml-1.5 font-normal">乐词 · Chinese Lyrics Training</span>
+          <span class="hidden sm:inline text-xs text-neutral-500 dark:text-neutral-400 ml-1.5 font-normal" data-i18n="brandSub">乐词 · Chinese Lyrics Training</span>
         </div>
       </button>
 
       <div class="flex items-center gap-2">
-        <button id="openAddSongBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs sm:text-sm font-medium hover:opacity-90 transition-opacity">
+        <button id="openAddSongBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-500 text-white text-xs sm:text-sm font-medium hover:bg-brand-600 transition-colors">
           <i data-lucide="plus" class="w-4 h-4"></i>
-          <span>Add YouTube Song</span>
+          <span class="hidden sm:inline" data-i18n="addSong">Add YouTube Song</span>
         </button>
-        <button id="soundToggleBtn" type="button" title="Toggle sound effects" class="p-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+        <select id="langSelect" title="Language" data-i18n-title="language" aria-label="Language" class="h-8 pl-2 pr-1 rounded-lg text-xs font-medium bg-transparent dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 hover:border-neutral-300 dark:hover:border-neutral-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 cursor-pointer">
+          <option value="en">EN</option>
+          <option value="fr">FR</option>
+          <option value="es">ES</option>
+        </select>
+        <button id="soundToggleBtn" type="button" title="Toggle sound effects" data-i18n-title="soundTitle" class="p-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
           <i id="soundIcon" data-lucide="volume-2" class="w-4 h-4"></i>
         </button>
-        <button id="themeToggleBtn" type="button" title="Toggle light/dark mode" class="p-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+        <button id="themeToggleBtn" type="button" title="Toggle light/dark mode" data-i18n-title="themeTitle" class="p-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
           <i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i>
         </button>
       </div>
@@ -108,14 +126,14 @@
       <!-- Minimal Intro & Quick URL Bar -->
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2">
         <div class="space-y-1">
-          <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Learn Chinese with YouTube songs</h1>
-          <p class="text-sm text-neutral-500 dark:text-neutral-400 max-w-xl">
+          <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight" data-i18n="heroTitle">Learn Chinese with YouTube songs</h1>
+          <p class="text-sm text-neutral-500 dark:text-neutral-400 max-w-xl" data-i18n="heroText">
             Pick a track below or paste any Chinese YouTube link. Fill in missing words by choosing or typing Pinyin &amp; Hanzi as the music plays.
           </p>
         </div>
         <form id="quickUrlForm" class="flex items-center gap-2 w-full md:w-auto">
-          <input id="quickUrlInput" type="text" placeholder="Paste any YouTube URL..." class="w-full md:w-64 px-3 py-2 text-sm rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
-          <button type="submit" class="px-3.5 py-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-sm font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors whitespace-nowrap">
+          <input id="quickUrlInput" type="text" placeholder="Paste any YouTube URL..." data-i18n-ph="quickPh" class="w-full md:w-64 px-3 py-2 text-sm rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+          <button type="submit" class="px-3.5 py-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-sm font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors whitespace-nowrap" data-i18n="load">
             Load
           </button>
         </form>
@@ -124,16 +142,16 @@
       <!-- Filter & Search Bar -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div id="filterPills" class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-          <button type="button" data-filter="all" class="filter-pill px-3 py-1.5 rounded-full text-xs font-medium bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 transition-colors">All</button>
-          <button type="button" data-filter="beginner" class="filter-pill px-3 py-1.5 rounded-full text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">Beginner</button>
-          <button type="button" data-filter="intermediate" class="filter-pill px-3 py-1.5 rounded-full text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">Intermediate</button>
-          <button type="button" data-filter="advanced" class="filter-pill px-3 py-1.5 rounded-full text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">Advanced</button>
-          <button type="button" data-filter="custom" class="filter-pill px-3 py-1.5 rounded-full text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">My Songs</button>
+          <button type="button" data-filter="all" class="filter-pill px-3 py-1.5 rounded-full text-xs font-medium bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 transition-colors" data-i18n="all">All</button>
+          <button type="button" data-filter="beginner" class="filter-pill px-3 py-1.5 rounded-full text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors" data-i18n="beginner">Beginner</button>
+          <button type="button" data-filter="intermediate" class="filter-pill px-3 py-1.5 rounded-full text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors" data-i18n="intermediate">Intermediate</button>
+          <button type="button" data-filter="advanced" class="filter-pill px-3 py-1.5 rounded-full text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors" data-i18n="advanced">Advanced</button>
+          <button type="button" data-filter="custom" class="filter-pill px-3 py-1.5 rounded-full text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors" data-i18n="mySongs">My Songs</button>
         </div>
 
         <div class="relative w-full sm:w-56">
           <i data-lucide="search" class="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input id="librarySearchInput" type="text" placeholder="Filter songs or artists..." class="w-full pl-9 pr-3 py-1.5 text-sm rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+          <input id="librarySearchInput" type="text" placeholder="Filter songs or artists..." data-i18n-ph="filterPh" class="w-full pl-9 pr-3 py-1.5 text-sm rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
         </div>
       </div>
 
@@ -142,10 +160,10 @@
 
       <!-- Empty Filter State -->
       <div id="emptyLibraryState" class="hidden text-center py-14 border border-dashed border-neutral-200 dark:border-neutral-800 rounded-2xl">
-        <p class="text-sm text-neutral-500 dark:text-neutral-400 mb-3">No matching songs in your library yet.</p>
+        <p class="text-sm text-neutral-500 dark:text-neutral-400 mb-3" data-i18n="emptyLib">No matching songs in your library yet.</p>
         <button id="emptyAddBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-brand-500 text-white text-xs font-medium hover:bg-brand-600 transition-colors">
           <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-          Add a YouTube Song
+          <span data-i18n="emptyAdd">Add a YouTube Song</span>
         </button>
       </div>
     </section>
@@ -155,7 +173,7 @@
       <!-- Compact Game HUD -->
       <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-neutral-200/80 dark:border-neutral-800/80">
         <div class="flex items-center gap-3 min-w-0">
-          <button id="backToLibraryBtn" type="button" class="p-2 rounded-lg border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors" title="Back to library">
+          <button id="backToLibraryBtn" type="button" class="p-2 rounded-lg border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors" title="Back to library" data-i18n-title="backTitle">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
           </button>
           <div class="min-w-0">
@@ -167,19 +185,19 @@
         <!-- Score & Stats -->
         <div id="gameStatsBar" class="flex items-center gap-3 sm:gap-5 text-xs sm:text-sm">
           <div class="text-right">
-            <div class="text-[10px] uppercase tracking-wider text-neutral-400">Score</div>
+            <div class="text-[10px] uppercase tracking-wider text-neutral-400" data-i18n="score">Score</div>
             <div id="statScore" class="font-semibold tabular-nums">0</div>
           </div>
           <div class="text-right">
-            <div class="text-[10px] uppercase tracking-wider text-neutral-400">Streak</div>
+            <div class="text-[10px] uppercase tracking-wider text-neutral-400" data-i18n="streak">Streak</div>
             <div id="statStreak" class="font-semibold tabular-nums text-brand-500">0</div>
           </div>
           <div class="text-right">
-            <div class="text-[10px] uppercase tracking-wider text-neutral-400">Gaps</div>
+            <div class="text-[10px] uppercase tracking-wider text-neutral-400" data-i18n="gaps">Gaps</div>
             <div id="statProgress" class="font-semibold tabular-nums">0 / 0</div>
           </div>
           <div class="text-right hidden sm:block">
-            <div class="text-[10px] uppercase tracking-wider text-neutral-400">Accuracy</div>
+            <div class="text-[10px] uppercase tracking-wider text-neutral-400" data-i18n="accuracy">Accuracy</div>
             <div id="statAccuracy" class="font-semibold tabular-nums">100%</div>
           </div>
         </div>
@@ -205,19 +223,19 @@
               </div>
               <p id="ytErrorDesc" class="text-xs text-neutral-300 max-w-sm leading-relaxed"></p>
               <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
-                <button id="ytStartTimerFromErrBtn" type="button" class="px-3 py-1.5 rounded-lg bg-brand-500 hover:bg-brand-600 text-white text-xs font-medium transition-colors">
+                <button id="ytStartTimerFromErrBtn" type="button" class="px-3 py-1.5 rounded-lg bg-brand-500 hover:bg-brand-600 text-white text-xs font-medium transition-colors" data-i18n="startTimer">
                   Start Practice Timer
                 </button>
-                <a id="ytOpenExternalLink" href="https://www.youtube.com" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition-colors">
+                <a id="ytOpenExternalLink" href="https://www.youtube.com" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition-colors" data-i18n="openYt">
                   Open on YouTube ↗
                 </a>
-                <button id="ytRetryEmbedBtn" type="button" class="px-3 py-1.5 rounded-lg border border-white/20 hover:bg-white/10 text-neutral-200 text-xs font-medium transition-colors">
+                <button id="ytRetryEmbedBtn" type="button" class="px-3 py-1.5 rounded-lg border border-white/20 hover:bg-white/10 text-neutral-200 text-xs font-medium transition-colors" data-i18n="retry">
                   Retry
                 </button>
               </div>
               <div class="w-full max-w-xs flex items-center gap-1.5 pt-1">
-                <input id="ytSwapUrlInput" type="text" placeholder="Or paste another YouTube URL..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15 text-xs text-white placeholder-neutral-400 focus:outline-none focus:border-brand-500" />
-                <button id="ytSwapUrlBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white text-neutral-900 text-xs font-medium hover:opacity-90">Swap</button>
+                <input id="ytSwapUrlInput" type="text" placeholder="Or paste another YouTube URL..." data-i18n-ph="swapPh" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15 text-xs text-white placeholder-neutral-400 focus:outline-none focus:border-brand-500" />
+                <button id="ytSwapUrlBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white text-neutral-900 text-xs font-medium hover:opacity-90" data-i18n="swap">Swap</button>
               </div>
             </div>
 
@@ -233,11 +251,11 @@
               </div>
               <input id="timerScrubber" type="range" min="0" max="240" step="0.5" value="0" class="w-full max-w-xs accent-brand-500 cursor-pointer" />
               <div class="flex flex-wrap items-center justify-center gap-2">
-                <button id="timerJumpLyricsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium transition-colors">
+                <button id="timerJumpLyricsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium transition-colors" data-i18n="jumpFirst">
                   Jump to First Lyric
                 </button>
                 <label class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium transition-colors cursor-pointer">
-                  Load Local Audio (.mp3)
+                  <span data-i18n="loadLocalAudio">Load Local Audio (.mp3)</span>
                   <input id="localAudioInput" type="file" accept="audio/*" class="hidden" />
                 </label>
               </div>
@@ -253,17 +271,17 @@
                   <i id="playPauseIcon" data-lucide="play" class="w-3.5 h-3.5"></i>
                   <span id="playPauseLabel">Play</span>
                 </button>
-                <button id="replayLineBtn" type="button" title="Replay current line (Backspace)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors">
+                <button id="replayLineBtn" type="button" title="Replay current line (Backspace)" data-i18n-title="replayTitle" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors">
                   <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                  <span>Replay</span>
+                  <span data-i18n="replay">Replay</span>
                 </button>
-                <button id="skipBlankBtn" type="button" title="Skip current blank (Tab)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors">
+                <button id="skipBlankBtn" type="button" title="Skip current blank (Tab)" data-i18n-title="skipTitle" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors">
                   <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i>
-                  <span>Skip</span>
+                  <span data-i18n="skip">Skip</span>
                 </button>
               </div>
 
-              <button id="restartGameBtn" type="button" title="Restart game" class="p-1.5 rounded-lg text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+              <button id="restartGameBtn" type="button" title="Restart game" data-i18n-title="restartTitle" class="p-1.5 rounded-lg text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
                 <i data-lucide="refresh-cw" class="w-4 h-4"></i>
               </button>
             </div>
@@ -271,16 +289,19 @@
             <!-- Secondary Toggles Row -->
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-100 dark:border-neutral-800 text-xs">
               <div class="flex items-center gap-1.5">
-                <button id="pinyinToggleBtn" type="button" class="px-2.5 py-1 rounded-md border font-medium transition-colors border-brand-500/40 bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-red-300">
+                <button id="pinyinToggleBtn" type="button" class="px-2.5 py-1 rounded-md border font-medium transition-colors border-brand-500/40 bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-sky-300">
                   拼音 ON
                 </button>
-                <button id="autoPauseToggleBtn" type="button" title="Pause video automatically when a blank is missed" class="px-2.5 py-1 rounded-md border font-medium transition-colors border-neutral-200 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200">
+                <button id="transToggleBtn" type="button" title="Show the translation of the lyrics" data-i18n-title="trTitle" class="px-2.5 py-1 rounded-md border font-medium transition-colors border-neutral-200 dark:border-neutral-700 text-neutral-500">
+                  译 OFF
+                </button>
+                <button id="autoPauseToggleBtn" type="button" title="Pause video automatically when a blank is missed" data-i18n-title="autoPauseTitle" class="px-2.5 py-1 rounded-md border font-medium transition-colors border-neutral-200 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200">
                   Auto-Pause: ON
                 </button>
               </div>
 
               <div class="flex items-center gap-1.5">
-                <label class="text-neutral-400 text-[11px]">Speed</label>
+                <label class="text-neutral-400 text-[11px]" data-i18n="speed">Speed</label>
                 <select id="speedSelect" class="px-2 py-1 rounded-md border border-neutral-200 dark:border-neutral-700 bg-transparent text-xs font-medium focus:outline-none">
                   <option value="0.75">0.75x</option>
                   <option value="0.85">0.85x</option>
@@ -292,7 +313,7 @@
             <!-- Sync Offset & Fallback Row -->
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-100 dark:border-neutral-800 text-xs">
               <div class="flex items-center gap-1.5">
-                <span class="text-neutral-400 text-[11px]">Lyrics Sync:</span>
+                <span class="text-neutral-400 text-[11px]" data-i18n="lyricsSync">Lyrics Sync:</span>
                 <button id="offsetMinusBtn" type="button" class="px-2 py-0.5 rounded border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 font-mono">-0.5s</button>
                 <span id="offsetDisplay" class="font-mono text-[11px] w-11 text-center text-neutral-600 dark:text-neutral-300">0.0s</span>
                 <button id="offsetPlusBtn" type="button" class="px-2 py-0.5 rounded border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 font-mono">+0.5s</button>
@@ -305,19 +326,19 @@
 
           <!-- Keyboard Shortcuts Hint -->
           <div class="hidden sm:flex items-center justify-between text-[11px] text-neutral-400 px-1">
-            <span><kbd class="px-1.5 py-0.5 rounded border border-neutral-200 dark:border-neutral-800 font-mono">1-4</kbd> Pick option</span>
-            <span><kbd class="px-1.5 py-0.5 rounded border border-neutral-200 dark:border-neutral-800 font-mono">Backspace</kbd> Replay line</span>
-            <span><kbd class="px-1.5 py-0.5 rounded border border-neutral-200 dark:border-neutral-800 font-mono">Tab</kbd> Skip gap</span>
+            <span><kbd class="px-1.5 py-0.5 rounded border border-neutral-200 dark:border-neutral-800 font-mono">1-4</kbd> <span data-i18n="pickOption">Pick option</span></span>
+            <span><kbd class="px-1.5 py-0.5 rounded border border-neutral-200 dark:border-neutral-800 font-mono">Backspace</kbd> <span data-i18n="replayLine">Replay line</span></span>
+            <span><kbd class="px-1.5 py-0.5 rounded border border-neutral-200 dark:border-neutral-800 font-mono">Tab</kbd> <span data-i18n="skipGap">Skip gap</span></span>
           </div>
         </div>
 
         <!-- Right Column: Focused Lyric Stage & Interactive Input -->
         <div class="lg:col-span-7 space-y-4">
           <!-- Waiting / Auto-Pause Banner -->
-          <div id="waitingBanner" class="hidden items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-brand-50 dark:bg-brand-500/15 border border-brand-500/30 text-brand-600 dark:text-red-300 text-xs font-medium">
+          <div id="waitingBanner" class="hidden items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-brand-50 dark:bg-brand-500/15 border border-brand-500/30 text-brand-600 dark:text-sky-300 text-xs font-medium">
             <span class="flex items-center gap-2">
               <i data-lucide="pause-circle" class="w-4 h-4"></i>
-              Paused on missing word — answer to continue, or press Backspace to replay the line.
+              <span data-i18n="waiting">Paused on missing word — answer to continue, or press Backspace to replay the line.</span>
             </span>
           </div>
 
@@ -325,6 +346,7 @@
           <div id="gameLyricStage" class="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-5 sm:p-7 min-h-[220px] flex flex-col justify-center space-y-5 shadow-sm">
             <div id="prevLineEl" class="font-zh text-sm sm:text-base text-neutral-400 dark:text-neutral-500 text-center min-h-[1.5rem] transition-opacity"></div>
             <div id="activeLineEl" class="font-zh text-2xl sm:text-3xl font-medium text-center leading-relaxed tracking-wide min-h-[3.5rem] flex flex-wrap items-end justify-center gap-x-1.5 gap-y-3"></div>
+            <div id="activeTransEl" class="tr-line text-sm sm:text-base text-neutral-500 dark:text-neutral-400 text-center leading-snug" style="margin-top:0.6rem"></div>
             <div id="nextLineEl" class="font-zh text-sm sm:text-base text-neutral-400 dark:text-neutral-500 text-center min-h-[1.5rem] transition-opacity"></div>
           </div>
 
@@ -334,12 +356,12 @@
           <!-- Write Mode Panel -->
           <div id="writePanel" class="hidden bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-5 space-y-3">
             <div class="flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400">
-              <span>Type <strong>Pinyin</strong> (no tones needed) or <strong>汉字</strong></span>
-              <button id="writeHintBtn" type="button" class="text-brand-500 hover:underline font-medium">Hint</button>
+              <span data-i18n-html="writeTypeHint">Type <strong>Pinyin</strong> (no tones needed) or <strong>汉字</strong></span>
+              <button id="writeHintBtn" type="button" class="text-brand-500 hover:underline font-medium" data-i18n="hintBtn">Hint</button>
             </div>
             <div class="flex gap-2">
-              <input id="writeInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="e.g. yueliang or 月亮..." class="flex-1 px-4 py-3 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 text-base font-medium focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
-              <button id="writeSubmitBtn" type="button" class="px-4 py-3 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-sm font-medium hover:opacity-90 transition-opacity">
+              <input id="writeInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="e.g. yueliang or 月亮..." data-i18n-ph="writePh" class="flex-1 px-4 py-3 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 text-base font-medium focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+              <button id="writeSubmitBtn" type="button" class="px-4 py-3 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-sm font-medium hover:opacity-90 transition-opacity" data-i18n="check">
                 Check
               </button>
             </div>
@@ -349,8 +371,8 @@
           <!-- Karaoke Mode Panel -->
           <div id="karaokePanel" class="hidden bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-5">
             <div class="flex items-center justify-between pb-3 mb-3 border-b border-neutral-100 dark:border-neutral-800">
-              <span class="text-xs font-medium text-neutral-500 dark:text-neutral-400">Click any line to jump to that timestamp</span>
-              <span class="text-xs text-brand-500 font-medium">Karaoke Study Mode</span>
+              <span class="text-xs font-medium text-neutral-500 dark:text-neutral-400" data-i18n="karaokeClick">Click any line to jump to that timestamp</span>
+              <span class="text-xs text-brand-500 font-medium" data-i18n="karaokeStudy">Karaoke Study Mode</span>
             </div>
             <div id="karaokeList" class="space-y-2 max-h-[380px] overflow-y-auto custom-scroll pr-1"></div>
           </div>
@@ -362,10 +384,10 @@
   <!-- Minimal Footer -->
   <footer class="border-t border-neutral-200/80 dark:border-neutral-800/80 py-5 mt-8">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-500 dark:text-neutral-400">
-      <p>YueCi (乐词) · Inspired respectfully by LyricsTraining · Powered by YouTube &amp; LRCLIB</p>
+      <p data-i18n="footer">YueCi (乐词) · Inspired by LyricsTraining · Powered by YouTube, LRCLIB &amp; MyMemory</p>
       <div class="flex items-center gap-4">
-        <button id="exportLibraryBtn" type="button" class="hover:text-neutral-900 dark:hover:text-white transition-colors">Export / Import JSON</button>
-        <button id="openDeployModalBtn" type="button" class="hover:text-neutral-900 dark:hover:text-white transition-colors font-medium">Deploy on GitHub Pages</button>
+        <button id="exportLibraryBtn" type="button" class="hover:text-neutral-900 dark:hover:text-white transition-colors" data-i18n="exportImport">Export / Import JSON</button>
+        <button id="openDeployModalBtn" type="button" class="hover:text-neutral-900 dark:hover:text-white transition-colors font-medium" data-i18n="deployGh">Deploy on GitHub Pages</button>
       </div>
     </div>
   </footer>
@@ -385,57 +407,65 @@
 
       <!-- Mode Selector -->
       <div class="space-y-2">
-        <label class="text-xs font-medium uppercase tracking-wider text-neutral-400">Game Mode</label>
+        <label class="text-xs font-medium uppercase tracking-wider text-neutral-400" data-i18n="gameMode">Game Mode</label>
         <div class="grid grid-cols-3 gap-2">
           <button type="button" data-mode="choice" class="setup-mode-btn p-3 rounded-xl border text-left transition-all border-brand-500 bg-brand-50/70 dark:bg-brand-500/15">
-            <div class="text-sm font-semibold">Choice</div>
-            <div class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">Pick 1 of 4</div>
+            <div class="text-sm font-semibold" data-i18n="choice">Choice</div>
+            <div class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5" data-i18n="pick1of4">Pick 1 of 4</div>
           </button>
           <button type="button" data-mode="write" class="setup-mode-btn p-3 rounded-xl border text-left transition-all border-neutral-200 dark:border-neutral-800 hover:border-neutral-300">
-            <div class="text-sm font-semibold">Write</div>
+            <div class="text-sm font-semibold" data-i18n="write">Write</div>
             <div class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">Pinyin / 汉字</div>
           </button>
           <button type="button" data-mode="karaoke" class="setup-mode-btn p-3 rounded-xl border text-left transition-all border-neutral-200 dark:border-neutral-800 hover:border-neutral-300">
-            <div class="text-sm font-semibold">Karaoke</div>
-            <div class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">Full lyrics</div>
+            <div class="text-sm font-semibold" data-i18n="karaoke">Karaoke</div>
+            <div class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5" data-i18n="fullLyrics">Full lyrics</div>
           </button>
         </div>
       </div>
 
       <!-- Difficulty Selector -->
       <div id="setupDifficultyGroup" class="space-y-2">
-        <label class="text-xs font-medium uppercase tracking-wider text-neutral-400">Difficulty (Gaps)</label>
+        <label class="text-xs font-medium uppercase tracking-wider text-neutral-400" data-i18n="difficulty">Difficulty (Gaps)</label>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" data-diff="beginner" class="setup-diff-btn px-3 py-2.5 rounded-xl border text-left transition-all border-brand-500 bg-brand-50/70 dark:bg-brand-500/15">
             <div class="flex items-center justify-between">
-              <span class="text-sm font-medium">Beginner</span>
+              <span class="text-sm font-medium inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-lt-green"></span><span data-i18n="beginner">Beginner</span></span>
               <span class="text-xs text-neutral-500">10%</span>
             </div>
           </button>
           <button type="button" data-diff="intermediate" class="setup-diff-btn px-3 py-2.5 rounded-xl border text-left transition-all border-neutral-200 dark:border-neutral-800">
             <div class="flex items-center justify-between">
-              <span class="text-sm font-medium">Intermediate</span>
+              <span class="text-sm font-medium inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-lt-orange"></span><span data-i18n="intermediate">Intermediate</span></span>
               <span class="text-xs text-neutral-500">25%</span>
             </div>
           </button>
           <button type="button" data-diff="advanced" class="setup-diff-btn px-3 py-2.5 rounded-xl border text-left transition-all border-neutral-200 dark:border-neutral-800">
             <div class="flex items-center justify-between">
-              <span class="text-sm font-medium">Advanced</span>
+              <span class="text-sm font-medium inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-lt-purple"></span><span data-i18n="advanced">Advanced</span></span>
               <span class="text-xs text-neutral-500">50%</span>
             </div>
           </button>
           <button type="button" data-diff="expert" class="setup-diff-btn px-3 py-2.5 rounded-xl border text-left transition-all border-neutral-200 dark:border-neutral-800">
             <div class="flex items-center justify-between">
-              <span class="text-sm font-medium">Expert</span>
+              <span class="text-sm font-medium inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-lt-red"></span><span data-i18n="expert">Expert</span></span>
               <span class="text-xs text-neutral-500">100%</span>
             </div>
           </button>
         </div>
       </div>
 
+      <div class="flex items-center justify-between gap-3" data-i18n-title="scriptHelp" title="Traditional characters in the lyrics are converted to simplified. Choose Original to keep them.">
+        <span class="text-xs font-medium uppercase tracking-wider text-neutral-400" data-i18n="characters">Characters</span>
+        <div class="inline-flex rounded-lg border border-neutral-200 dark:border-neutral-800 p-0.5 text-xs">
+          <button type="button" data-script="simplified" class="script-btn px-2.5 py-1 rounded-md font-medium transition-colors" data-i18n="scriptSimp">简体 Simplified</button>
+          <button type="button" data-script="original" class="script-btn px-2.5 py-1 rounded-md font-medium transition-colors" data-i18n="scriptOrig">Original</button>
+        </div>
+      </div>
+
       <button id="startGameConfirmBtn" type="button" class="w-full py-3 rounded-xl bg-brand-500 text-white font-medium text-sm hover:bg-brand-600 transition-colors flex items-center justify-center gap-2">
         <i data-lucide="play" class="w-4 h-4"></i>
-        Start Playing
+        <span data-i18n="startPlaying">Start Playing</span>
       </button>
     </div>
   </div>
@@ -445,8 +475,8 @@
     <div class="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden">
       <div class="px-6 py-4 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
         <div>
-          <h3 class="text-base font-semibold">Add Any YouTube Chinese Song</h3>
-          <p class="text-xs text-neutral-500 dark:text-neutral-400">Paste a YouTube link, auto-fetch synced lyrics from LRCLIB, or tap to sync.</p>
+          <h3 class="text-base font-semibold" data-i18n="addTitle">Add Any YouTube Chinese Song</h3>
+          <p class="text-xs text-neutral-500 dark:text-neutral-400" data-i18n="addSub">Paste a YouTube link, auto-fetch synced lyrics from LRCLIB, or tap to sync.</p>
         </div>
         <button id="closeAddSongModalBtn" type="button" class="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 dark:hover:text-white">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -457,8 +487,8 @@
         <!-- Step 1: YouTube URL & Metadata -->
         <div class="space-y-3">
           <div class="flex flex-col sm:flex-row gap-2">
-            <input id="addYtUrl" type="text" placeholder="YouTube URL or 11-char Video ID (e.g. https://youtu.be/...)" class="flex-1 px-3 py-2 text-sm rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
-            <button id="fetchYtMetaBtn" type="button" class="px-3.5 py-2 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs font-medium hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors whitespace-nowrap">
+            <input id="addYtUrl" type="text" placeholder="YouTube URL or 11-char Video ID (e.g. https://youtu.be/...)" data-i18n-ph="addYtPh" class="flex-1 px-3 py-2 text-sm rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+            <button id="fetchYtMetaBtn" type="button" class="px-3.5 py-2 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs font-medium hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors whitespace-nowrap" data-i18n="detect">
               Detect Info
             </button>
           </div>
@@ -466,13 +496,13 @@
             <img id="addYtThumb" src="" alt="Video thumbnail" class="w-20 h-12 object-cover rounded-lg bg-neutral-200 dark:bg-neutral-800" />
             <div class="min-w-0 flex-1">
               <div id="addYtIdBadge" class="text-[11px] font-mono text-neutral-500">ID: —</div>
-              <div id="addYtStatus" class="text-xs text-emerald-600 dark:text-emerald-400 truncate">YouTube video ready</div>
+              <div id="addYtStatus" class="text-xs text-lt-green dark:text-lt-green truncate" data-i18n="ytReady">YouTube video ready</div>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <input id="addSongTitle" type="text" placeholder="Song Title (e.g. 晴天)" class="px-3 py-2 text-sm rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent focus:outline-none focus:border-brand-500" />
-            <input id="addSongArtist" type="text" placeholder="Artist (e.g. 周杰伦)" class="px-3 py-2 text-sm rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent focus:outline-none focus:border-brand-500" />
+            <input id="addSongTitle" type="text" placeholder="Song Title (e.g. 晴天)" data-i18n-ph="titlePh" class="px-3 py-2 text-sm rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent focus:outline-none focus:border-brand-500" />
+            <input id="addSongArtist" type="text" placeholder="Artist (e.g. 周杰伦)" data-i18n-ph="artistPh" class="px-3 py-2 text-sm rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent focus:outline-none focus:border-brand-500" />
             <select id="addSongLevel" class="px-3 py-2 text-sm rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 focus:outline-none focus:border-brand-500">
               <option value="beginner">Level: Beginner</option>
               <option value="intermediate" selected>Level: Intermediate</option>
@@ -484,30 +514,30 @@
         <!-- Step 2: Lyrics Source Tabs -->
         <div class="space-y-3">
           <div class="flex items-center gap-1 p-1 rounded-xl bg-neutral-100 dark:bg-neutral-800/80">
-            <button type="button" data-tab="lrclib" class="add-tab-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-medium bg-white dark:bg-neutral-900 shadow-xs transition-colors">1. Search LRCLIB</button>
-            <button type="button" data-tab="lrc" class="add-tab-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-medium text-neutral-500 dark:text-neutral-400 transition-colors">2. Paste / Upload LRC</button>
-            <button type="button" data-tab="sync" class="add-tab-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-medium text-neutral-500 dark:text-neutral-400 transition-colors">3. Tap-to-Sync Studio</button>
+            <button type="button" data-tab="lrclib" class="add-tab-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-medium bg-white dark:bg-neutral-900 shadow-xs transition-colors" data-i18n="tab1">1. Search LRCLIB</button>
+            <button type="button" data-tab="lrc" class="add-tab-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-medium text-neutral-500 dark:text-neutral-400 transition-colors" data-i18n="tab2">2. Paste / Upload LRC</button>
+            <button type="button" data-tab="sync" class="add-tab-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-medium text-neutral-500 dark:text-neutral-400 transition-colors" data-i18n="tab3">3. Tap-to-Sync Studio</button>
           </div>
 
           <!-- Tab 1: LRCLIB Search -->
           <div id="tabLrclib" class="space-y-3">
             <div class="flex gap-2">
-              <input id="lrclibQueryInput" type="text" placeholder="Search Chinese song or artist (e.g. 周杰伦 晴天)..." class="flex-1 px-3 py-2 text-sm rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent focus:outline-none focus:border-brand-500" />
-              <button id="lrclibSearchBtn" type="button" class="px-4 py-2 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs font-medium hover:opacity-90 transition-opacity">
+              <input id="lrclibQueryInput" type="text" placeholder="Search Chinese song or artist (e.g. 周杰伦 晴天)..." data-i18n-ph="lrclibPh" class="flex-1 px-3 py-2 text-sm rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent focus:outline-none focus:border-brand-500" />
+              <button id="lrclibSearchBtn" type="button" class="px-4 py-2 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs font-medium hover:opacity-90 transition-opacity" data-i18n="search">
                 Search
               </button>
             </div>
             <div id="lrclibResults" class="space-y-2 max-h-48 overflow-y-auto custom-scroll">
-              <p class="text-xs text-neutral-400 py-4 text-center">Search LRCLIB's free database to auto-fill timestamped Chinese lyrics.</p>
+              <p class="text-xs text-neutral-400 py-4 text-center" data-i18n="lrclibIntro">Search LRCLIB's free database to auto-fill timestamped Chinese lyrics.</p>
             </div>
           </div>
 
           <!-- Tab 2: Paste / Upload LRC -->
           <div id="tabLrc" class="hidden space-y-2.5">
             <div class="flex items-center justify-between">
-              <span class="text-xs text-neutral-500">Standard <code>[mm:ss.xx] 歌词</code> format</span>
+              <span class="text-xs text-neutral-500" data-i18n-html="lrcFormat">Standard <code>[mm:ss.xx] 歌词</code> format</span>
               <label class="text-xs font-medium text-brand-500 hover:underline cursor-pointer">
-                Upload .lrc file
+                <span data-i18n="uploadLrc">Upload .lrc file</span>
                 <input id="lrcFileInput" type="file" accept=".lrc,.txt" class="hidden" />
               </label>
             </div>
@@ -517,18 +547,18 @@
 
           <!-- Tab 3: Tap-to-Sync Studio -->
           <div id="tabSync" class="hidden space-y-3">
-            <p class="text-xs text-neutral-500 dark:text-neutral-400">
+            <p class="text-xs text-neutral-500 dark:text-neutral-400" data-i18n-html="syncIntro">
               Paste plain Chinese lyrics (one line per line), start the video or timer, and click <strong>Stamp Line</strong> each time a line begins.
             </p>
-            <textarea id="plainLyricsInput" rows="4" placeholder="Paste plain Chinese lyrics here (one line per line)..." class="w-full p-3 text-xs font-zh rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 focus:outline-none focus:border-brand-500"></textarea>
+            <textarea id="plainLyricsInput" rows="4" placeholder="Paste plain Chinese lyrics here (one line per line)..." data-i18n-ph="plainPh" class="w-full p-3 text-xs font-zh rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 focus:outline-none focus:border-brand-500"></textarea>
             <div class="flex flex-wrap items-center gap-2">
-              <button id="startSyncSessionBtn" type="button" class="px-3 py-1.5 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs font-medium">
+              <button id="startSyncSessionBtn" type="button" class="px-3 py-1.5 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs font-medium" data-i18n="startSync">
                 Start Sync Session
               </button>
-              <button id="stampLineBtn" type="button" disabled class="px-3.5 py-1.5 rounded-lg bg-brand-500 text-white text-xs font-medium disabled:opacity-40">
+              <button id="stampLineBtn" type="button" disabled class="px-3.5 py-1.5 rounded-lg bg-brand-500 text-white text-xs font-medium disabled:opacity-40" data-i18n="stampLine">
                 Stamp Current Line
               </button>
-              <button id="stopSyncSessionBtn" type="button" class="hidden px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs font-medium">
+              <button id="stopSyncSessionBtn" type="button" class="hidden px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs font-medium" data-i18n="stop">
                 Stop
               </button>
               <span id="syncClockBadge" class="ml-auto font-mono text-xs text-neutral-500">00:00.0</span>
@@ -538,7 +568,7 @@
                 <div id="syncYtMount" class="w-full h-full"></div>
               </div>
               <div class="text-center py-1">
-                <div class="text-[11px] text-neutral-400">Next line to stamp (<span id="syncLineCounter">0/0</span>):</div>
+                <div class="text-[11px] text-neutral-400"><span data-i18n="nextLineToStamp">Next line to stamp</span> (<span id="syncLineCounter">0/0</span>):</div>
                 <div id="syncCurrentLineText" class="font-zh text-base font-semibold mt-0.5">—</div>
               </div>
             </div>
@@ -547,9 +577,9 @@
       </div>
 
       <div class="px-6 py-4 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between gap-3">
-        <span id="addSongError" class="text-xs text-brand-500 truncate"></span>
+        <span id="addSongError" class="text-xs text-lt-red truncate"></span>
         <div class="flex items-center gap-2">
-          <button id="saveAndPlayBtn" type="button" class="px-4 py-2 rounded-xl bg-brand-500 text-white text-xs sm:text-sm font-medium hover:bg-brand-600 transition-colors">
+          <button id="saveAndPlayBtn" type="button" class="px-4 py-2 rounded-xl bg-brand-500 text-white text-xs sm:text-sm font-medium hover:bg-brand-600 transition-colors" data-i18n="savePlay">
             Save &amp; Play Song
           </button>
         </div>
@@ -561,36 +591,36 @@
   <div id="resultsModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-xl">
       <div class="text-center space-y-1">
-        <div class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 mb-1">
+        <div class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-lt-green/10 dark:bg-lt-green/100/15 text-lt-green dark:text-lt-green mb-1">
           <i data-lucide="trophy" class="w-5 h-5"></i>
         </div>
-        <h3 class="text-xl font-semibold">Song Complete</h3>
+        <h3 class="text-xl font-semibold" data-i18n="songComplete">Song Complete</h3>
         <p id="resSongLabel" class="text-xs text-neutral-500 dark:text-neutral-400"></p>
       </div>
 
       <div class="grid grid-cols-3 gap-2.5 text-center">
         <div class="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200/80 dark:border-neutral-800">
-          <div class="text-[11px] text-neutral-400">Score</div>
+          <div class="text-[11px] text-neutral-400" data-i18n="score">Score</div>
           <div id="resScore" class="text-lg font-semibold tabular-nums mt-0.5">0</div>
         </div>
         <div class="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200/80 dark:border-neutral-800">
-          <div class="text-[11px] text-neutral-400">Accuracy</div>
+          <div class="text-[11px] text-neutral-400" data-i18n="accuracy">Accuracy</div>
           <div id="resAccuracy" class="text-lg font-semibold tabular-nums mt-0.5">0%</div>
         </div>
         <div class="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200/80 dark:border-neutral-800">
-          <div class="text-[11px] text-neutral-400">Best Streak</div>
+          <div class="text-[11px] text-neutral-400" data-i18n="bestStreak">Best Streak</div>
           <div id="resStreak" class="text-lg font-semibold tabular-nums mt-0.5">0</div>
         </div>
       </div>
 
       <div id="resMissedSection" class="space-y-2">
-        <div class="text-xs font-medium text-neutral-500">Words to review</div>
+        <div class="text-xs font-medium text-neutral-500" data-i18n="wordsToReview">Words to review</div>
         <div id="resMissedList" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto custom-scroll"></div>
       </div>
 
       <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <button id="resReplayBtn" type="button" class="py-2.5 rounded-xl bg-brand-500 text-white text-sm font-medium hover:bg-brand-600 transition-colors">Play Again</button>
-        <button id="resLibraryBtn" type="button" class="py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 text-sm font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors">Library</button>
+        <button id="resReplayBtn" type="button" class="py-2.5 rounded-xl bg-brand-500 text-white text-sm font-medium hover:bg-brand-600 transition-colors" data-i18n="playAgain">Play Again</button>
+        <button id="resLibraryBtn" type="button" class="py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 text-sm font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors" data-i18n="library">Library</button>
       </div>
     </div>
   </div>
@@ -599,27 +629,27 @@
   <div id="deployModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-semibold">Deploy on GitHub Pages</h3>
+        <h3 class="text-base font-semibold" data-i18n="deployGh">Deploy on GitHub Pages</h3>
         <button id="closeDeployModalBtn" type="button" class="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 dark:hover:text-white">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <p class="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
+      <p class="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed" data-i18n="deployIntro">
         YueCi is a zero-backend static web app. Everything runs in the browser with YouTube IFrame API, LRCLIB, and pinyin-pro — no server or API keys required.
       </p>
       <ol class="text-xs space-y-2 list-decimal list-inside text-neutral-700 dark:text-neutral-300">
-        <li>Create a new GitHub repository (e.g. <code>yueci</code>).</li>
-        <li>Upload this file as <code>index.html</code> to the root of the <code>main</code> branch.</li>
-        <li>Go to <strong>Settings → Pages</strong>, choose <strong>Deploy from a branch → main / (root)</strong>, and click <strong>Save</strong>.</li>
+        <li data-i18n-html="deploy1">Create a new GitHub repository (e.g. <code>yueci</code>).</li>
+        <li data-i18n-html="deploy2">Upload this file as <code>index.html</code> to the root of the <code>main</code> branch.</li>
+        <li data-i18n-html="deploy3">Go to <strong>Settings → Pages</strong>, choose <strong>Deploy from a branch → main / (root)</strong>, and click <strong>Save</strong>.</li>
       </ol>
       <div class="pt-2 border-t border-neutral-200 dark:border-neutral-800 space-y-2">
-        <div class="text-xs font-medium">Custom Library Backup</div>
+        <div class="text-xs font-medium" data-i18n="backup">Custom Library Backup</div>
         <div class="flex gap-2">
-          <button id="downloadJsonBtn" type="button" class="flex-1 py-2 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800">
+          <button id="downloadJsonBtn" type="button" class="flex-1 py-2 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800" data-i18n="exportJson">
             Export JSON
           </button>
           <label class="flex-1 py-2 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 text-center cursor-pointer">
-            Import JSON
+            <span data-i18n="importJson">Import JSON</span>
             <input id="importJsonInput" type="file" accept=".json" class="hidden" />
           </label>
         </div>
@@ -640,6 +670,7 @@
         youtubeId: 'znX5F09ysr0',
         title: '月亮代表我的心',
         enTitle: 'The Moon Represents My Heart',
+        titles: {"en": "The Moon Represents My Heart", "fr": "La lune représente mon cœur", "es": "La luna representa mi corazón"},
         artist: '邓丽君 Teresa Teng',
         level: 'beginner',
         duration: 206,
@@ -652,6 +683,7 @@
         youtubeId: '0FJ1BCbTlXg',
         title: '童话',
         enTitle: 'Fairy Tale',
+        titles: {"en": "Fairy Tale", "fr": "Conte de fées", "es": "Cuento de hadas"},
         artist: '光良 Michael Wong',
         level: 'beginner',
         duration: 245,
@@ -664,6 +696,7 @@
         youtubeId: '2SYLFTqz9U0',
         title: '演员',
         enTitle: 'Actor',
+        titles: {"en": "Actor", "fr": "L'acteur", "es": "El actor"},
         artist: '薛之谦 Joker Xue',
         level: 'intermediate',
         duration: 261,
@@ -676,6 +709,7 @@
         youtubeId: 'sHD_z90ZKV0',
         title: '稻香',
         enTitle: 'Rice Field',
+        titles: {"en": "Rice Field", "fr": "Le parfum des rizières", "es": "El aroma de los arrozales"},
         artist: '周杰伦 Jay Chou',
         level: 'advanced',
         duration: 224,
@@ -684,6 +718,505 @@
         lrclibQuery: '稻香 周杰伦'
       }
     ];
+
+    // =========================================================================
+    // INTERFACE LANGUAGES (English, French, Spanish)
+    // =========================================================================
+    const I18N = {
+  "en": {
+    "brandSub": "乐词 · Chinese Lyrics Training",
+    "addSong": "Add YouTube Song",
+    "soundTitle": "Toggle sound effects",
+    "themeTitle": "Toggle light/dark mode",
+    "language": "Language",
+    "heroTitle": "Learn Chinese with YouTube songs",
+    "heroText": "Pick a track below or paste any Chinese YouTube link. Fill in missing words by choosing or typing Pinyin & Hanzi as the music plays.",
+    "quickPh": "Paste any YouTube URL...",
+    "load": "Load",
+    "all": "All",
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced",
+    "expert": "Expert",
+    "mySongs": "My Songs",
+    "filterPh": "Filter songs or artists...",
+    "emptyLib": "No matching songs in your library yet.",
+    "emptyAdd": "Add a YouTube Song",
+    "backTitle": "Back to library",
+    "score": "Score",
+    "streak": "Streak",
+    "gaps": "Gaps",
+    "accuracy": "Accuracy",
+    "startTimer": "Start Practice Timer",
+    "openYt": "Open on YouTube ↗",
+    "retry": "Retry",
+    "swapPh": "Or paste another YouTube URL...",
+    "swap": "Swap",
+    "timerMode": "Practice Timer Mode",
+    "jumpFirst": "Jump to First Lyric",
+    "loadLocalAudio": "Load Local Audio (.mp3)",
+    "play": "Play",
+    "pause": "Pause",
+    "replay": "Replay",
+    "replayTitle": "Replay current line (Backspace)",
+    "skip": "Skip",
+    "skipTitle": "Skip current blank (Tab)",
+    "restartTitle": "Restart game",
+    "autoPauseTitle": "Pause video automatically when a blank is missed",
+    "autoPauseOn": "Auto-Pause: ON",
+    "autoPauseOff": "Auto-Pause: OFF",
+    "trTitle": "Show the translation of the lyrics",
+    "speed": "Speed",
+    "lyricsSync": "Lyrics Sync:",
+    "practiceTimer": "Practice Timer",
+    "useYouTube": "Use YouTube",
+    "pickOption": "Pick option",
+    "replayLine": "Replay line",
+    "skipGap": "Skip gap",
+    "waiting": "Paused on missing word — answer to continue, or press Backspace to replay the line.",
+    "writeTypeHint": "Type <strong>Pinyin</strong> (no tones needed) or <strong>汉字</strong>",
+    "hintBtn": "Hint",
+    "writePh": "e.g. yueliang or 月亮...",
+    "check": "Check",
+    "karaokeClick": "Click any line to jump to that timestamp",
+    "karaokeStudy": "Karaoke Study Mode",
+    "footer": "YueCi (乐词) · Inspired by LyricsTraining · Powered by YouTube, LRCLIB & MyMemory",
+    "exportImport": "Export / Import JSON",
+    "deployGh": "Deploy on GitHub Pages",
+    "gameMode": "Game Mode",
+    "choice": "Choice",
+    "pick1of4": "Pick 1 of 4",
+    "write": "Write",
+    "karaoke": "Karaoke",
+    "fullLyrics": "Full lyrics",
+    "difficulty": "Difficulty (Gaps)",
+    "characters": "Characters",
+    "scriptSimp": "简体 Simplified",
+    "scriptOrig": "Original",
+    "scriptHelp": "Traditional characters in the lyrics are converted to simplified. Choose Original to keep them.",
+    "startPlaying": "Start Playing",
+    "addTitle": "Add Any YouTube Chinese Song",
+    "addSub": "Paste a YouTube link, auto-fetch synced lyrics from LRCLIB, or tap to sync.",
+    "addYtPh": "YouTube URL or 11-char Video ID (e.g. https://youtu.be/...)",
+    "detect": "Detect Info",
+    "ytReady": "YouTube video ready",
+    "titlePh": "Song Title (e.g. 晴天)",
+    "artistPh": "Artist (e.g. 周杰伦)",
+    "levelPrefix": "Level: ",
+    "tab1": "1. Search LRCLIB",
+    "tab2": "2. Paste / Upload LRC",
+    "tab3": "3. Tap-to-Sync Studio",
+    "lrclibPh": "Search Chinese song or artist (e.g. 周杰伦 晴天)...",
+    "search": "Search",
+    "lrclibIntro": "Search LRCLIB's free database to auto-fill timestamped Chinese lyrics.",
+    "lrcFormat": "Standard <code>[mm:ss.xx] 歌词</code> format",
+    "uploadLrc": "Upload .lrc file",
+    "syncIntro": "Paste plain Chinese lyrics (one line per line), start the video or timer, and click <strong>Stamp Line</strong> each time a line begins.",
+    "plainPh": "Paste plain Chinese lyrics here (one line per line)...",
+    "startSync": "Start Sync Session",
+    "stampLine": "Stamp Current Line",
+    "stop": "Stop",
+    "nextLineToStamp": "Next line to stamp",
+    "savePlay": "Save & Play Song",
+    "songComplete": "Song Complete",
+    "bestStreak": "Best Streak",
+    "wordsToReview": "Words to review",
+    "playAgain": "Play Again",
+    "library": "Library",
+    "deployIntro": "YueCi is a zero-backend static web app. Everything runs in the browser with YouTube IFrame API, LRCLIB, and pinyin-pro — no server or API keys required.",
+    "deploy1": "Create a new GitHub repository (e.g. <code>yueci</code>).",
+    "deploy2": "Upload this file as <code>index.html</code> to the root of the <code>main</code> branch.",
+    "deploy3": "Go to <strong>Settings → Pages</strong>, choose <strong>Deploy from a branch → main / (root)</strong>, and click <strong>Save</strong>.",
+    "backup": "Custom Library Backup",
+    "exportJson": "Export JSON",
+    "importJson": "Import JSON",
+    "errEmbedTitle": "Embedding Disabled (Error {code})",
+    "errEmbedDesc": "This YouTube upload blocks embedded playback. Paste an embeddable upload link below, or use Practice Timer.",
+    "errRefTitle": "YouTube Referrer Check (Error {code})",
+    "errRefDesc": "YouTube requires an HTTPS domain (like GitHub Pages) or localhost to verify embedded players. Use Practice Timer here, or open the page from GitHub Pages for live YouTube playback.",
+    "errNotFoundTitle": "Video Not Found (Error {code})",
+    "errNotFoundDesc": "This video ID is unavailable or private. Paste a working YouTube link below.",
+    "errGenericTitle": "YouTube Player Error ({code})",
+    "errGenericDesc": "Could not connect to YouTube from this browser. Try Retry, swap the URL, or run Practice Timer.",
+    "removeSong": "Remove custom song",
+    "nLines": "{n} lines",
+    "toastRemoved": "Song removed from your library",
+    "loadingLyrics": "Loading lyrics from LRCLIB...",
+    "lyricsFail": "Could not load lyrics from LRCLIB right now. Please try again later.",
+    "modeChoice": "Choice Mode",
+    "modeWrite": "Write Mode",
+    "modeKaraoke": "Karaoke Mode",
+    "study": "Study",
+    "pressPlay": "Press Play to start",
+    "allDone": "All gaps completed! Enjoy the rest of the song.",
+    "invalidYt": "Enter a valid YouTube link or 11-character Video ID.",
+    "ytIdBadge": "YouTube ID: {id}",
+    "fetchingTitle": "Fetching video title...",
+    "idDetected": "Video ID detected (enter title & artist below)",
+    "searchPrompt": "Type a Chinese song title or artist name to search.",
+    "searching": "Searching LRCLIB...",
+    "noResults": "No results found. Try searching just the Chinese title, or paste lyrics in Tab 2 / Tab 3.",
+    "useSynced": "Use Synced LRC",
+    "sendToSync": "Send to Tap-Sync",
+    "toastSynced": "Synced lyrics loaded from LRCLIB",
+    "toastPlain": "Plain lyrics loaded — tap to sync timestamps",
+    "lrclibDown": "Could not reach LRCLIB right now. You can paste .lrc lyrics or use Tap-to-Sync.",
+    "syncedLine1": "1 synced line detected",
+    "syncedLines": "{n} synced lines detected",
+    "pastePlainFirst": "Paste plain Chinese lyrics first (one line per line).",
+    "allStamped": "All lines stamped! Ready to save & play.",
+    "done": "Done",
+    "needYt": "Please enter a valid YouTube URL or Video ID.",
+    "needTitle": "Please enter a song title.",
+    "needLrc": "Please load or paste synced LRC lyrics (use Search LRCLIB or Tap-to-Sync).",
+    "added": "Added \"{title}\" to your library",
+    "defaultArtist": "YouTube Artist",
+    "exported": "Exported library JSON",
+    "imported": "Imported {n} song(s)",
+    "invalidJson": "Invalid JSON file",
+    "swapped": "Swapped YouTube video",
+    "localAudio": "Local Audio · {name}",
+    "playingFile": "Playing {name}",
+    "loadedFile": "Loaded {name}",
+    "hint": "Hint: {hint} ({n} 字)",
+    "trLoading": "Translating…",
+    "trFail": "Translation is unavailable right now.",
+    "trQuota": "Today's free translation limit has been reached. Try again tomorrow.",
+    "converted": "Traditional characters converted to simplified",
+    "convFail": "Could not load the character converter, so the original characters are shown."
+  },
+  "fr": {
+    "brandSub": "乐词 · Paroles chinoises en chansons",
+    "addSong": "Ajouter une chanson YouTube",
+    "soundTitle": "Activer ou couper les effets sonores",
+    "themeTitle": "Mode clair ou sombre",
+    "language": "Langue",
+    "heroTitle": "Apprenez le chinois avec des chansons YouTube",
+    "heroText": "Choisissez une chanson ci-dessous ou collez un lien YouTube de chanson chinoise. Complétez les mots manquants en choisissant ou en tapant le pinyin et les caractères pendant la musique.",
+    "quickPh": "Collez une URL YouTube...",
+    "load": "Charger",
+    "all": "Toutes",
+    "beginner": "Débutant",
+    "intermediate": "Intermédiaire",
+    "advanced": "Avancé",
+    "expert": "Expert",
+    "mySongs": "Mes chansons",
+    "filterPh": "Filtrer chansons ou artistes...",
+    "emptyLib": "Aucune chanson ne correspond dans votre bibliothèque.",
+    "emptyAdd": "Ajouter une chanson YouTube",
+    "backTitle": "Retour à la bibliothèque",
+    "score": "Score",
+    "streak": "Série",
+    "gaps": "Trous",
+    "accuracy": "Précision",
+    "startTimer": "Lancer le minuteur",
+    "openYt": "Ouvrir sur YouTube ↗",
+    "retry": "Réessayer",
+    "swapPh": "Ou collez une autre URL YouTube...",
+    "swap": "Changer",
+    "timerMode": "Mode minuteur",
+    "jumpFirst": "Aller à la première ligne",
+    "loadLocalAudio": "Charger un audio local (.mp3)",
+    "play": "Lecture",
+    "pause": "Pause",
+    "replay": "Réécouter",
+    "replayTitle": "Réécouter la ligne (Retour arrière)",
+    "skip": "Passer",
+    "skipTitle": "Passer ce trou (Tab)",
+    "restartTitle": "Recommencer",
+    "autoPauseTitle": "Mettre la vidéo en pause quand un mot est manqué",
+    "autoPauseOn": "Pause auto : OUI",
+    "autoPauseOff": "Pause auto : NON",
+    "trTitle": "Afficher la traduction des paroles",
+    "speed": "Vitesse",
+    "lyricsSync": "Synchro :",
+    "practiceTimer": "Minuteur",
+    "useYouTube": "Utiliser YouTube",
+    "pickOption": "Choisir",
+    "replayLine": "Réécouter la ligne",
+    "skipGap": "Passer le trou",
+    "waiting": "En pause sur un mot manquant — répondez pour continuer, ou appuyez sur Retour arrière pour réécouter la ligne.",
+    "writeTypeHint": "Tapez le <strong>pinyin</strong> (sans les tons) ou les <strong>汉字</strong>",
+    "hintBtn": "Indice",
+    "writePh": "ex. yueliang ou 月亮...",
+    "check": "Vérifier",
+    "karaokeClick": "Cliquez sur une ligne pour y aller",
+    "karaokeStudy": "Mode karaoké",
+    "footer": "YueCi (乐词) · Inspiré de LyricsTraining · Avec YouTube, LRCLIB et MyMemory",
+    "exportImport": "Exporter / importer (JSON)",
+    "deployGh": "Publier sur GitHub Pages",
+    "gameMode": "Mode de jeu",
+    "choice": "Choix",
+    "pick1of4": "1 parmi 4",
+    "write": "Écriture",
+    "karaoke": "Karaoké",
+    "fullLyrics": "Paroles complètes",
+    "difficulty": "Difficulté (trous)",
+    "characters": "Caractères",
+    "scriptSimp": "简体 Simplifiés",
+    "scriptOrig": "Originaux",
+    "scriptHelp": "Les caractères traditionnels des paroles sont convertis en simplifiés. Choisissez Originaux pour les garder.",
+    "startPlaying": "Commencer",
+    "addTitle": "Ajouter une chanson chinoise de YouTube",
+    "addSub": "Collez un lien YouTube, récupérez les paroles synchronisées sur LRCLIB ou synchronisez-les en tapant.",
+    "addYtPh": "URL YouTube ou identifiant de 11 caractères (ex. https://youtu.be/...)",
+    "detect": "Détecter",
+    "ytReady": "Vidéo YouTube prête",
+    "titlePh": "Titre (ex. 晴天)",
+    "artistPh": "Artiste (ex. 周杰伦)",
+    "levelPrefix": "Niveau : ",
+    "tab1": "1. Chercher sur LRCLIB",
+    "tab2": "2. Coller / importer un LRC",
+    "tab3": "3. Studio de synchro",
+    "lrclibPh": "Chercher une chanson ou un artiste (ex. 周杰伦 晴天)...",
+    "search": "Chercher",
+    "lrclibIntro": "Cherchez dans la base gratuite de LRCLIB pour remplir automatiquement des paroles chinoises synchronisées.",
+    "lrcFormat": "Format standard <code>[mm:ss.xx] 歌词</code>",
+    "uploadLrc": "Importer un fichier .lrc",
+    "syncIntro": "Collez les paroles chinoises (une ligne par ligne), lancez la vidéo ou le minuteur, puis cliquez sur <strong>Marquer la ligne</strong> au début de chaque ligne.",
+    "plainPh": "Collez ici les paroles chinoises (une ligne par ligne)...",
+    "startSync": "Démarrer la synchro",
+    "stampLine": "Marquer la ligne",
+    "stop": "Arrêter",
+    "nextLineToStamp": "Prochaine ligne à marquer",
+    "savePlay": "Enregistrer et jouer",
+    "songComplete": "Chanson terminée",
+    "bestStreak": "Meilleure série",
+    "wordsToReview": "Mots à revoir",
+    "playAgain": "Rejouer",
+    "library": "Bibliothèque",
+    "deployIntro": "YueCi est une application web statique, sans serveur. Tout fonctionne dans le navigateur avec l'API YouTube IFrame, LRCLIB et pinyin-pro — aucun serveur ni clé d'API nécessaire.",
+    "deploy1": "Créez un nouveau dépôt GitHub (ex. <code>yueci</code>).",
+    "deploy2": "Téléversez ce fichier sous le nom <code>index.html</code> à la racine de la branche <code>main</code>.",
+    "deploy3": "Allez dans <strong>Settings → Pages</strong>, choisissez <strong>Deploy from a branch → main / (root)</strong>, puis cliquez sur <strong>Save</strong>.",
+    "backup": "Sauvegarde de vos chansons",
+    "exportJson": "Exporter (JSON)",
+    "importJson": "Importer (JSON)",
+    "errEmbedTitle": "Intégration désactivée (erreur {code})",
+    "errEmbedDesc": "Cette vidéo YouTube bloque la lecture intégrée. Collez ci-dessous le lien d'une autre version, ou utilisez le minuteur.",
+    "errRefTitle": "Vérification YouTube (erreur {code})",
+    "errRefDesc": "YouTube exige un domaine HTTPS (comme GitHub Pages) ou localhost pour les lecteurs intégrés. Utilisez le minuteur ici, ou ouvrez la page depuis GitHub Pages.",
+    "errNotFoundTitle": "Vidéo introuvable (erreur {code})",
+    "errNotFoundDesc": "Cette vidéo est indisponible ou privée. Collez ci-dessous un lien YouTube qui fonctionne.",
+    "errGenericTitle": "Erreur du lecteur YouTube ({code})",
+    "errGenericDesc": "Impossible de se connecter à YouTube. Réessayez, changez d'URL ou utilisez le minuteur.",
+    "removeSong": "Retirer cette chanson",
+    "nLines": "{n} lignes",
+    "toastRemoved": "Chanson retirée de votre bibliothèque",
+    "loadingLyrics": "Chargement des paroles depuis LRCLIB...",
+    "lyricsFail": "Impossible de charger les paroles depuis LRCLIB pour le moment. Réessayez plus tard.",
+    "modeChoice": "Mode choix",
+    "modeWrite": "Mode écriture",
+    "modeKaraoke": "Mode karaoké",
+    "study": "Étude",
+    "pressPlay": "Appuyez sur Lecture pour commencer",
+    "allDone": "Tous les trous sont remplis ! Profitez de la suite de la chanson.",
+    "invalidYt": "Saisissez un lien YouTube valide ou un identifiant de 11 caractères.",
+    "ytIdBadge": "ID YouTube : {id}",
+    "fetchingTitle": "Récupération du titre...",
+    "idDetected": "Vidéo détectée (saisissez le titre et l'artiste ci-dessous)",
+    "searchPrompt": "Tapez le titre d'une chanson chinoise ou le nom d'un artiste.",
+    "searching": "Recherche sur LRCLIB...",
+    "noResults": "Aucun résultat. Essayez avec le titre chinois seul, ou collez les paroles dans l'onglet 2 ou 3.",
+    "useSynced": "Utiliser ce LRC",
+    "sendToSync": "Envoyer au studio",
+    "toastSynced": "Paroles synchronisées chargées depuis LRCLIB",
+    "toastPlain": "Paroles chargées — synchronisez-les en tapant",
+    "lrclibDown": "LRCLIB est injoignable pour le moment. Vous pouvez coller un .lrc ou utiliser le studio de synchro.",
+    "syncedLine1": "1 ligne synchronisée détectée",
+    "syncedLines": "{n} lignes synchronisées détectées",
+    "pastePlainFirst": "Collez d'abord les paroles chinoises (une ligne par ligne).",
+    "allStamped": "Toutes les lignes sont marquées ! Prêt à enregistrer et jouer.",
+    "done": "Terminé",
+    "needYt": "Saisissez une URL YouTube ou un identifiant valide.",
+    "needTitle": "Saisissez le titre de la chanson.",
+    "needLrc": "Chargez ou collez des paroles LRC synchronisées (LRCLIB ou studio de synchro).",
+    "added": "« {title} » ajoutée à votre bibliothèque",
+    "defaultArtist": "Artiste YouTube",
+    "exported": "Bibliothèque exportée (JSON)",
+    "imported": "{n} chanson(s) importée(s)",
+    "invalidJson": "Fichier JSON invalide",
+    "swapped": "Vidéo YouTube changée",
+    "localAudio": "Audio local · {name}",
+    "playingFile": "Lecture de {name}",
+    "loadedFile": "{name} chargé",
+    "hint": "Indice : {hint} ({n} 字)",
+    "trLoading": "Traduction…",
+    "trFail": "La traduction est indisponible pour le moment.",
+    "trQuota": "La limite quotidienne de traductions gratuites est atteinte. Réessayez demain.",
+    "converted": "Caractères traditionnels convertis en simplifiés",
+    "convFail": "Le convertisseur de caractères n'a pas pu se charger : les caractères originaux sont affichés."
+  },
+  "es": {
+    "brandSub": "乐词 · Aprende chino cantando",
+    "addSong": "Añadir canción de YouTube",
+    "soundTitle": "Activar o silenciar los efectos de sonido",
+    "themeTitle": "Modo claro u oscuro",
+    "language": "Idioma",
+    "heroTitle": "Aprende chino con canciones de YouTube",
+    "heroText": "Elige una canción abajo o pega un enlace de YouTube de una canción china. Completa las palabras que faltan eligiendo o escribiendo el pinyin y los caracteres mientras suena la música.",
+    "quickPh": "Pega una URL de YouTube...",
+    "load": "Cargar",
+    "all": "Todas",
+    "beginner": "Principiante",
+    "intermediate": "Intermedio",
+    "advanced": "Avanzado",
+    "expert": "Experto",
+    "mySongs": "Mis canciones",
+    "filterPh": "Filtrar canciones o artistas...",
+    "emptyLib": "Aún no hay canciones que coincidan en tu biblioteca.",
+    "emptyAdd": "Añadir una canción de YouTube",
+    "backTitle": "Volver a la biblioteca",
+    "score": "Puntos",
+    "streak": "Racha",
+    "gaps": "Huecos",
+    "accuracy": "Precisión",
+    "startTimer": "Iniciar temporizador",
+    "openYt": "Abrir en YouTube ↗",
+    "retry": "Reintentar",
+    "swapPh": "O pega otra URL de YouTube...",
+    "swap": "Cambiar",
+    "timerMode": "Modo temporizador",
+    "jumpFirst": "Ir a la primera línea",
+    "loadLocalAudio": "Cargar audio local (.mp3)",
+    "play": "Reproducir",
+    "pause": "Pausa",
+    "replay": "Repetir",
+    "replayTitle": "Repetir la línea (Retroceso)",
+    "skip": "Saltar",
+    "skipTitle": "Saltar este hueco (Tab)",
+    "restartTitle": "Reiniciar",
+    "autoPauseTitle": "Pausar el vídeo cuando falte una palabra",
+    "autoPauseOn": "Pausa auto: SÍ",
+    "autoPauseOff": "Pausa auto: NO",
+    "trTitle": "Mostrar la traducción de la letra",
+    "speed": "Velocidad",
+    "lyricsSync": "Sincronía:",
+    "practiceTimer": "Temporizador",
+    "useYouTube": "Usar YouTube",
+    "pickOption": "Elegir",
+    "replayLine": "Repetir línea",
+    "skipGap": "Saltar hueco",
+    "waiting": "En pausa en una palabra que falta: responde para continuar o pulsa Retroceso para repetir la línea.",
+    "writeTypeHint": "Escribe el <strong>pinyin</strong> (sin tonos) o los <strong>汉字</strong>",
+    "hintBtn": "Pista",
+    "writePh": "p. ej. yueliang o 月亮...",
+    "check": "Comprobar",
+    "karaokeClick": "Haz clic en una línea para saltar a ella",
+    "karaokeStudy": "Modo karaoke",
+    "footer": "YueCi (乐词) · Inspirado en LyricsTraining · Con YouTube, LRCLIB y MyMemory",
+    "exportImport": "Exportar / importar (JSON)",
+    "deployGh": "Publicar en GitHub Pages",
+    "gameMode": "Modo de juego",
+    "choice": "Elección",
+    "pick1of4": "1 de 4",
+    "write": "Escritura",
+    "karaoke": "Karaoke",
+    "fullLyrics": "Letra completa",
+    "difficulty": "Dificultad (huecos)",
+    "characters": "Caracteres",
+    "scriptSimp": "简体 Simplificados",
+    "scriptOrig": "Originales",
+    "scriptHelp": "Los caracteres tradicionales de la letra se convierten a simplificados. Elige Originales para conservarlos.",
+    "startPlaying": "Empezar",
+    "addTitle": "Añadir una canción china de YouTube",
+    "addSub": "Pega un enlace de YouTube, obtén la letra sincronizada de LRCLIB o sincronízala tocando.",
+    "addYtPh": "URL de YouTube o ID de 11 caracteres (p. ej. https://youtu.be/...)",
+    "detect": "Detectar",
+    "ytReady": "Vídeo de YouTube listo",
+    "titlePh": "Título (p. ej. 晴天)",
+    "artistPh": "Artista (p. ej. 周杰伦)",
+    "levelPrefix": "Nivel: ",
+    "tab1": "1. Buscar en LRCLIB",
+    "tab2": "2. Pegar / subir LRC",
+    "tab3": "3. Estudio de sincronía",
+    "lrclibPh": "Buscar canción o artista (p. ej. 周杰伦 晴天)...",
+    "search": "Buscar",
+    "lrclibIntro": "Busca en la base de datos gratuita de LRCLIB para rellenar automáticamente la letra china sincronizada.",
+    "lrcFormat": "Formato estándar <code>[mm:ss.xx] 歌词</code>",
+    "uploadLrc": "Subir archivo .lrc",
+    "syncIntro": "Pega la letra china (una línea por línea), inicia el vídeo o el temporizador y haz clic en <strong>Marcar línea</strong> cada vez que empiece una línea.",
+    "plainPh": "Pega aquí la letra china (una línea por línea)...",
+    "startSync": "Iniciar sincronía",
+    "stampLine": "Marcar línea",
+    "stop": "Detener",
+    "nextLineToStamp": "Siguiente línea para marcar",
+    "savePlay": "Guardar y jugar",
+    "songComplete": "Canción completada",
+    "bestStreak": "Mejor racha",
+    "wordsToReview": "Palabras para repasar",
+    "playAgain": "Jugar de nuevo",
+    "library": "Biblioteca",
+    "deployIntro": "YueCi es una aplicación web estática, sin servidor. Todo funciona en el navegador con la API IFrame de YouTube, LRCLIB y pinyin-pro: no hace falta servidor ni claves de API.",
+    "deploy1": "Crea un repositorio nuevo en GitHub (p. ej. <code>yueci</code>).",
+    "deploy2": "Sube este archivo como <code>index.html</code> a la raíz de la rama <code>main</code>.",
+    "deploy3": "Ve a <strong>Settings → Pages</strong>, elige <strong>Deploy from a branch → main / (root)</strong> y haz clic en <strong>Save</strong>.",
+    "backup": "Copia de seguridad de tus canciones",
+    "exportJson": "Exportar (JSON)",
+    "importJson": "Importar (JSON)",
+    "errEmbedTitle": "Integración desactivada (error {code})",
+    "errEmbedDesc": "Este vídeo de YouTube bloquea la reproducción integrada. Pega abajo el enlace de otra versión o usa el temporizador.",
+    "errRefTitle": "Comprobación de YouTube (error {code})",
+    "errRefDesc": "YouTube necesita un dominio HTTPS (como GitHub Pages) o localhost para los reproductores integrados. Usa el temporizador aquí o abre la página desde GitHub Pages.",
+    "errNotFoundTitle": "Vídeo no encontrado (error {code})",
+    "errNotFoundDesc": "Este vídeo no está disponible o es privado. Pega abajo un enlace de YouTube que funcione.",
+    "errGenericTitle": "Error del reproductor de YouTube ({code})",
+    "errGenericDesc": "No se pudo conectar con YouTube. Reintenta, cambia la URL o usa el temporizador.",
+    "removeSong": "Quitar esta canción",
+    "nLines": "{n} líneas",
+    "toastRemoved": "Canción quitada de tu biblioteca",
+    "loadingLyrics": "Cargando la letra desde LRCLIB...",
+    "lyricsFail": "No se pudo cargar la letra desde LRCLIB. Inténtalo más tarde.",
+    "modeChoice": "Modo elección",
+    "modeWrite": "Modo escritura",
+    "modeKaraoke": "Modo karaoke",
+    "study": "Estudio",
+    "pressPlay": "Pulsa Reproducir para empezar",
+    "allDone": "¡Todos los huecos completados! Disfruta del resto de la canción.",
+    "invalidYt": "Introduce un enlace de YouTube válido o un ID de 11 caracteres.",
+    "ytIdBadge": "ID de YouTube: {id}",
+    "fetchingTitle": "Obteniendo el título...",
+    "idDetected": "Vídeo detectado (escribe el título y el artista abajo)",
+    "searchPrompt": "Escribe el título de una canción china o el nombre de un artista.",
+    "searching": "Buscando en LRCLIB...",
+    "noResults": "Sin resultados. Prueba solo con el título chino o pega la letra en la pestaña 2 o 3.",
+    "useSynced": "Usar este LRC",
+    "sendToSync": "Enviar al estudio",
+    "toastSynced": "Letra sincronizada cargada desde LRCLIB",
+    "toastPlain": "Letra cargada: sincronízala tocando",
+    "lrclibDown": "No se puede acceder a LRCLIB ahora. Puedes pegar un .lrc o usar el estudio de sincronía.",
+    "syncedLine1": "1 línea sincronizada detectada",
+    "syncedLines": "{n} líneas sincronizadas detectadas",
+    "pastePlainFirst": "Pega primero la letra china (una línea por línea).",
+    "allStamped": "¡Todas las líneas marcadas! Listo para guardar y jugar.",
+    "done": "Listo",
+    "needYt": "Introduce una URL o un ID de YouTube válido.",
+    "needTitle": "Introduce el título de la canción.",
+    "needLrc": "Carga o pega una letra LRC sincronizada (LRCLIB o estudio de sincronía).",
+    "added": "«{title}» añadida a tu biblioteca",
+    "defaultArtist": "Artista de YouTube",
+    "exported": "Biblioteca exportada (JSON)",
+    "imported": "{n} canción(es) importada(s)",
+    "invalidJson": "Archivo JSON no válido",
+    "swapped": "Vídeo de YouTube cambiado",
+    "localAudio": "Audio local · {name}",
+    "playingFile": "Reproduciendo {name}",
+    "loadedFile": "{name} cargado",
+    "hint": "Pista: {hint} ({n} 字)",
+    "trLoading": "Traduciendo…",
+    "trFail": "La traducción no está disponible ahora.",
+    "trQuota": "Se alcanzó el límite diario de traducciones gratuitas. Inténtalo mañana.",
+    "converted": "Caracteres tradicionales convertidos a simplificados",
+    "convFail": "No se pudo cargar el conversor de caracteres; se muestran los caracteres originales."
+  }
+};
+
+    function t(key, vars) {
+      const table = I18N[state.lang] || I18N.en;
+      let str = table[key] !== undefined ? table[key] : (I18N.en[key] !== undefined ? I18N.en[key] : key);
+      if (vars) for (const k in vars) str = str.split('{' + k + '}').join(String(vars[k]));
+      return str;
+    }
 
     const FALLBACK_HSK_WORDS = [
       '爱', '心', '梦', '天', '风', '光', '月', '星', '笑', '哭', '走', '看', '听', '说', '想',
@@ -697,6 +1230,8 @@
     // =========================================================================
     const STORAGE_KEY = 'yueci_custom_songs_v1';
     const THEME_KEY = 'yueci_theme_v1';
+    const PREFS_KEY = 'yueci_prefs_v1';
+    const TRANSLATIONS_KEY = 'yueci_translations_v1';
 
     const state = {
       songs: [],
@@ -704,6 +1239,9 @@
       search: '',
       soundEnabled: true,
       darkMode: false,
+      lang: 'en',
+      showTranslation: false,
+      script: 'simplified', // 'simplified' | 'original'
 
       // Setup modal
       selectedSong: null,
@@ -738,7 +1276,9 @@
         pollId: null,
         finished: false,
         currentOptions: [],
-        currentOptionBlankId: null
+        currentOptionBlankId: null,
+        isTraditional: false,
+        trLoading: false
       },
 
       // Add song / Tap-to-sync state
@@ -831,8 +1371,8 @@
       return {
         text,
         isZh,
-        pinyinTone: isZh ? getPinyin(text, true) : '',
-        pinyinPlain: isZh ? normalizePinyinInput(getPinyin(text, false)) : '',
+        pinyinTone: isZh ? pinyinOf(text, true) : '',
+        pinyinPlain: isZh ? normalizePinyinInput(pinyinOf(text, false)) : '',
         isBlank: false,
         answered: false,
         missed: false,
@@ -957,6 +1497,245 @@
     }
 
     // =========================================================================
+    // 3b. PREFERENCES & LANGUAGE
+    // =========================================================================
+    function loadPrefs() {
+      try { return JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') || {}; } catch (e) { return {}; }
+    }
+
+    function savePrefs() {
+      try {
+        localStorage.setItem(PREFS_KEY, JSON.stringify({ lang: state.lang, showTranslation: state.showTranslation, script: state.script }));
+      } catch (e) {}
+    }
+
+    function initPrefs() {
+      const p = loadPrefs();
+      const nav = ((navigator.languages && navigator.languages[0]) || navigator.language || 'en').slice(0, 2).toLowerCase();
+      state.lang = I18N[p.lang] ? p.lang : (I18N[nav] ? nav : 'en');
+      state.showTranslation = Boolean(p.showTranslation);
+      state.script = p.script === 'original' ? 'original' : 'simplified';
+      const sel = document.getElementById('langSelect');
+      if (sel) sel.value = state.lang;
+    }
+
+    function songSubtitle(song) {
+      if (song.titles) return song.titles[state.lang] || song.titles.en || '';
+      return song.enTitle || '';
+    }
+
+    function applyI18n() {
+      document.documentElement.lang = state.lang;
+      document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+      document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+      document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+      document.querySelectorAll('#addSongLevel option').forEach(o => { o.textContent = t('levelPrefix') + t(o.value); });
+      updateToggleLabels();
+      updatePlayPauseUI();
+      updateLrcParseStatus();
+    }
+
+    function setLanguage(lang) {
+      if (!I18N[lang] || lang === state.lang) return;
+      state.lang = lang;
+      savePrefs();
+      applyI18n();
+      renderLibrary();
+      if (state.selectedSong && !document.getElementById('setupModal').classList.contains('hidden')) {
+        openSetupModal(state.selectedSong);
+      }
+      if (state.view === 'game') {
+        updateGameMeta();
+        if (state.game.mode === 'choice') prepareChoiceOptions();
+        else if (state.game.mode !== 'karaoke') renderLyricStage();
+        refreshTranslationViews();
+        ensureTranslations();
+      }
+    }
+
+    const TOGGLE_ON_CLS = 'px-2.5 py-1 rounded-md border font-medium transition-colors border-brand-500/40 bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-sky-300';
+    const TOGGLE_OFF_CLS = 'px-2.5 py-1 rounded-md border font-medium transition-colors border-neutral-200 dark:border-neutral-700 text-neutral-500';
+
+    function updateToggleLabels() {
+      const g = state.game;
+      const ap = document.getElementById('autoPauseToggleBtn');
+      if (ap) ap.textContent = t(g.autoPause ? 'autoPauseOn' : 'autoPauseOff');
+      const tr = document.getElementById('transToggleBtn');
+      if (tr) {
+        tr.textContent = state.showTranslation ? `译 ${state.lang.toUpperCase()}` : '译 OFF';
+        tr.className = state.showTranslation ? TOGGLE_ON_CLS : TOGGLE_OFF_CLS;
+      }
+      const tm = document.getElementById('toggleTimerModeBtn');
+      if (tm) tm.textContent = t(g.useTimerFallback ? 'useYouTube' : 'practiceTimer');
+    }
+
+    function updateScriptButtons() {
+      document.querySelectorAll('.script-btn').forEach(btn => {
+        const active = btn.dataset.script === state.script;
+        btn.classList.toggle('bg-brand-500', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-neutral-500', !active);
+      });
+    }
+
+    function updateGameMeta() {
+      const g = state.game;
+      if (!g.song) return;
+      const modeLabel = t(g.mode === 'choice' ? 'modeChoice' : g.mode === 'write' ? 'modeWrite' : 'modeKaraoke');
+      const diffLabel = g.mode === 'karaoke' ? t('study') : t(g.difficulty);
+      document.getElementById('gameSongMeta').textContent = `${g.song.artist} · ${modeLabel} · ${diffLabel}`;
+    }
+
+    // =========================================================================
+    // 3c. TRADITIONAL → SIMPLIFIED (OpenCC, loaded only when a song needs it)
+    // =========================================================================
+    // Common characters that exist only in traditional script. One of them in the
+    // lyrics is enough to know the song needs converting.
+    const TRADITIONAL_HINT = /[們這個來說時對會為愛讓過還裡後無與開見東學國聽現樣點頭話發問長經處實從間歡夢淚臉戀憶風飛遠邊嗎麼傷聲寫難離將覺記網鄉燈雲歲紅綠戲陽誰讀許從幾當給錯總靜還樂歸淚擁輕觸夠斷別僅隨嗎鐘]/;
+    let toSimplified = null;
+    let openccPromise = null;
+
+    function hasTraditional(text) {
+      return TRADITIONAL_HINT.test(text || '');
+    }
+
+    function loadScriptTag(src) {
+      return new Promise((resolve, reject) => {
+        const el = document.createElement('script');
+        el.src = src;
+        el.onload = resolve;
+        el.onerror = reject;
+        document.head.appendChild(el);
+      });
+    }
+
+    function loadOpenCC() {
+      if (toSimplified) return Promise.resolve(true);
+      if (!openccPromise) {
+        openccPromise = (async () => {
+          for (const url of ['https://cdn.jsdelivr.net/npm/opencc-js@1/dist/umd/full.js', 'https://unpkg.com/opencc-js@1/dist/umd/full.js']) {
+            try {
+              await loadScriptTag(url);
+              if (window.OpenCC && window.OpenCC.Converter) {
+                toSimplified = window.OpenCC.Converter({ from: 'tw', to: 'cn' });
+                return true;
+              }
+            } catch (e) { /* try the next CDN */ }
+          }
+          openccPromise = null;
+          return false;
+        })();
+      }
+      return openccPromise;
+    }
+
+    // While a traditional song is shown in its original characters, pinyin is
+    // read from the simplified form, which pinyin-pro knows best.
+    let pinyinFromSimplified = false;
+    function pinyinOf(text, withTone = true) {
+      const base = pinyinFromSimplified && toSimplified ? toSimplified(text) : text;
+      return getPinyin(base, withTone);
+    }
+
+    // =========================================================================
+    // 3d. LYRIC TRANSLATIONS (MyMemory, cached in this browser)
+    // =========================================================================
+    let trCache = {};
+    try { trCache = JSON.parse(localStorage.getItem(TRANSLATIONS_KEY) || '{}') || {}; } catch (e) { trCache = {}; }
+    let trJob = 0;
+
+    function saveTrCache() {
+      try { localStorage.setItem(TRANSLATIONS_KEY, JSON.stringify(trCache)); }
+      catch (e) {
+        trCache = {};
+        try { localStorage.removeItem(TRANSLATIONS_KEY); } catch (err) {}
+      }
+    }
+
+    function trKey(lang, raw) { return lang + '|' + raw; }
+
+    function trText(raw) {
+      const v = trCache[trKey(state.lang, raw)];
+      if (v) return v;
+      return state.game.trLoading ? t('trLoading') : '';
+    }
+
+    function decodeEntities(str) {
+      const el = document.createElement('textarea');
+      el.innerHTML = str;
+      return el.value;
+    }
+
+    async function myMemoryTranslate(text, source, target) {
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${source}|${target}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(res.status === 429 ? 'quota' : 'http');
+      const data = await res.json();
+      const out = (data && data.responseData && data.responseData.translatedText) || '';
+      if ((data && data.quotaFinished) || /MYMEMORY WARNING|YOU USED ALL AVAILABLE/i.test(out)) throw new Error('quota');
+      if (String(data && data.responseStatus) !== '200' || !out) throw new Error('translate');
+      return decodeEntities(out);
+    }
+
+    async function translateLines(lines, target, source) {
+      const enc = new TextEncoder();
+      const batches = [];
+      let cur = [];
+      let bytes = 0;
+      for (const line of lines) {
+        const b = enc.encode(line).length + 1;
+        if (cur.length && bytes + b > 450) { batches.push(cur); cur = []; bytes = 0; }
+        cur.push(line);
+        bytes += b;
+      }
+      if (cur.length) batches.push(cur);
+
+      for (const batch of batches) {
+        const parts = (await myMemoryTranslate(batch.join('\n'), source, target)).split('\n').map(p => p.trim());
+        if (parts.length === batch.length && parts.every(Boolean)) {
+          batch.forEach((line, i) => { trCache[trKey(target, line)] = parts[i]; });
+        } else {
+          for (const line of batch) trCache[trKey(target, line)] = (await myMemoryTranslate(line, source, target)).trim();
+        }
+        saveTrCache();
+        refreshTranslationViews();
+      }
+    }
+
+    async function ensureTranslations() {
+      const g = state.game;
+      if (!state.showTranslation || state.view !== 'game' || !g.lines.length) return;
+      const lang = state.lang;
+      const job = ++trJob;
+      const missing = [...new Set(g.lines.map(l => l.raw))].filter(raw => !trCache[trKey(lang, raw)]);
+      if (!missing.length) { g.trLoading = false; refreshTranslationViews(); return; }
+      g.trLoading = true;
+      refreshTranslationViews();
+      try {
+        await translateLines(missing, lang, g.isTraditional ? 'zh-TW' : 'zh-CN');
+      } catch (e) {
+        if (job === trJob) showToast(e && e.message === 'quota' ? t('trQuota') : t('trFail'));
+      }
+      if (job !== trJob) return;
+      g.trLoading = false;
+      refreshTranslationViews();
+    }
+
+    function refreshTranslationViews() {
+      const g = state.game;
+      document.getElementById('gameLyricStage').classList.toggle('show-tr', state.showTranslation);
+      document.getElementById('karaokeList').classList.toggle('show-tr', state.showTranslation);
+      const activeTr = document.getElementById('activeTransEl');
+      const activeLine = g.lines[g.activeLineIdx];
+      if (activeTr) activeTr.textContent = activeLine ? trText(activeLine.raw) : '';
+      document.querySelectorAll('#karaokeList .tr-line').forEach(el => {
+        const line = g.lines[Number(el.dataset.idx)];
+        el.textContent = line ? trText(line.raw) : '';
+      });
+    }
+
+    // =========================================================================
     // 4. STORAGE & THEME
     // =========================================================================
     function loadCustomSongs() {
@@ -1032,17 +1811,17 @@
 
       const isHostedHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
       if (errorCode === 101 || errorCode === 150) {
-        titleEl.textContent = `Embedding Disabled (Error ${errorCode})`;
-        descEl.textContent = 'This YouTube upload blocks embedded playback. Paste an embeddable upload link below, or use Practice Timer.';
+        titleEl.textContent = t('errEmbedTitle', { code: errorCode });
+        descEl.textContent = t('errEmbedDesc');
       } else if (errorCode === 153 || !isHostedHttp) {
-        titleEl.textContent = `YouTube Referrer Check (Error ${errorCode || 153})`;
-        descEl.textContent = 'YouTube requires an HTTPS domain (like GitHub Pages) or localhost to verify embedded players. Use Practice Timer here, or deploy index.html to GitHub Pages for live YouTube playback.';
+        titleEl.textContent = t('errRefTitle', { code: errorCode || 153 });
+        descEl.textContent = t('errRefDesc');
       } else if (errorCode === 100 || errorCode === 2) {
-        titleEl.textContent = `Video Not Found (Error ${errorCode})`;
-        descEl.textContent = 'This video ID is unavailable or private. Paste a working YouTube link below.';
+        titleEl.textContent = t('errNotFoundTitle', { code: errorCode });
+        descEl.textContent = t('errNotFoundDesc');
       } else {
-        titleEl.textContent = `YouTube Player Error (${errorCode || 'network'})`;
-        descEl.textContent = 'Could not connect to YouTube from this browser context. Try Retry, swap the URL, or run Practice Timer.';
+        titleEl.textContent = t('errGenericTitle', { code: errorCode || 'network' });
+        descEl.textContent = t('errGenericDesc');
       }
       overlay.classList.remove('hidden');
     }
@@ -1133,7 +1912,7 @@
         if (state.filter === 'custom' && !song.custom) return false;
         if (['beginner', 'intermediate', 'advanced'].includes(state.filter) && song.level !== state.filter) return false;
         if (q) {
-          const hay = `${song.title} ${song.enTitle || ''} ${song.artist}`.toLowerCase();
+          const hay = `${song.title} ${song.enTitle || ''} ${songSubtitle(song)} ${song.artist}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -1147,9 +1926,9 @@
       emptyEl.classList.add('hidden');
 
       const levelBadge = {
-        beginner: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
-        intermediate: 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
-        advanced: 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
+        beginner: 'bg-lt-green text-white',
+        intermediate: 'bg-lt-orange text-white',
+        advanced: 'bg-lt-purple text-white'
       };
 
       for (const song of filtered) {
@@ -1171,16 +1950,16 @@
             <span class="font-zh text-6xl font-bold text-white/15 select-none tracking-widest">${escapeHtml(leadChar)}</span>
             <img src="${thumbUrl}" alt="" class="card-thumb absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300" loading="lazy" />
             <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-85"></div>
-            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide ${levelBadge[song.level] || levelBadge.intermediate}">${song.level}</span>
-            ${song.custom ? `<button type="button" data-delete-id="${song.id}" title="Remove custom song" class="delete-song-btn absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-black/60 text-white hover:bg-brand-500 transition-colors"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
-            <span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/70 text-white text-[10px] font-mono">${lineCount ? lineCount + ' lines' : 'LRCLIB'}</span>
+            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide ${levelBadge[song.level] || levelBadge.intermediate}">${escapeHtml(t(song.level))}</span>
+            ${song.custom ? `<button type="button" data-delete-id="${song.id}" title="${escapeHtml(t('removeSong'))}" class="delete-song-btn absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-black/60 text-white hover:bg-brand-500 transition-colors"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+            <span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/70 text-white text-[10px] font-mono">${lineCount ? t('nLines', { n: lineCount }) : 'LRCLIB'}</span>
           </div>
           <div class="p-3.5 flex-1 flex flex-col justify-between gap-1.5">
             <div>
               <h3 class="font-zh font-semibold text-sm sm:text-base leading-snug group-hover:text-brand-500 transition-colors truncate">${escapeHtml(song.title)}</h3>
               <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate mt-0.5">${escapeHtml(song.artist)}</p>
             </div>
-            ${song.enTitle ? `<p class="text-[11px] text-neutral-400 dark:text-neutral-500 truncate">${escapeHtml(song.enTitle)}</p>` : ''}
+            ${songSubtitle(song) ? `<p class="text-[11px] text-neutral-400 dark:text-neutral-500 truncate">${escapeHtml(songSubtitle(song))}</p>` : ''}
           </div>
         `;
 
@@ -1192,7 +1971,7 @@
             state.songs = state.songs.filter(s => s.id !== idToDel);
             saveCustomSongs();
             renderLibrary();
-            showToast('Song removed from your library');
+            showToast(t('toastRemoved'));
             return;
           }
           openSetupModal(song);
@@ -1222,8 +2001,9 @@
     function openSetupModal(song) {
       state.selectedSong = song;
       document.getElementById('setupSongTitle').textContent = song.title;
-      document.getElementById('setupSongArtist').textContent = `${song.artist}${song.enTitle ? ' · ' + song.enTitle : ''}`;
+      document.getElementById('setupSongArtist').textContent = `${song.artist}${songSubtitle(song) ? ' · ' + songSubtitle(song) : ''}`;
       updateSetupModalButtons();
+      updateScriptButtons();
       document.getElementById('setupModal').classList.remove('hidden');
     }
 
@@ -1259,7 +2039,7 @@
     // from LRCLIB when someone plays, so no lyrics are stored in this file.
     async function ensureSongLyrics(song) {
       if (song.lrc || !song.lrclibQuery) return true;
-      showToast('Loading lyrics from LRCLIB...');
+      showToast(t('loadingLyrics'));
       try {
         const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(song.lrclibQuery)}`);
         if (!res.ok) throw new Error('LRCLIB unavailable');
@@ -1271,9 +2051,19 @@
         renderLibrary();
         return true;
       } catch (e) {
-        showToast('Could not load lyrics from LRCLIB right now. Please try again later.');
+        showToast(t('lyricsFail'));
         return false;
       }
+    }
+
+    async function prepareSongForPlay(song) {
+      const ok = await ensureSongLyrics(song);
+      if (!ok) return false;
+      if (hasTraditional(song.lrc)) {
+        const loaded = await loadOpenCC();
+        if (state.script === 'simplified') showToast(loaded ? t('converted') : t('convFail'));
+      }
+      return true;
     }
 
     function startGame(song, mode, difficulty) {
@@ -1300,9 +2090,24 @@
       g.finished = false;
       g.currentOptions = [];
       g.currentOptionBlankId = null;
+      g.trLoading = false;
+      trJob++;
+
+      // Traditional lyrics: convert to simplified, or keep the original characters
+      let lrcText = song.lrc || '';
+      g.isTraditional = hasTraditional(lrcText);
+      pinyinFromSimplified = false;
+      if (g.isTraditional && toSimplified) {
+        if (state.script === 'simplified') {
+          lrcText = toSimplified(lrcText);
+          g.isTraditional = false;
+        } else {
+          pinyinFromSimplified = true;
+        }
+      }
 
       // Parse & segment lyrics
-      const parsed = parseLRC(song.lrc);
+      const parsed = parseLRC(lrcText);
       const zhTokensRef = [];
       parsed.forEach((line, lineIdx) => {
         line.tokens = segmentChineseLine(line.raw);
@@ -1361,13 +2166,11 @@
       hideYouTubeErrorOverlay();
       const localAudio = document.getElementById('localAudioEl');
       if (localAudio) { localAudio.pause(); localAudio.removeAttribute('src'); }
-      document.getElementById('timerModeHeading').textContent = 'Practice Timer Mode';
+      document.getElementById('timerModeHeading').textContent = t('timerMode');
 
       // Update header labels
       document.getElementById('gameSongTitle').textContent = song.title;
-      const modeLabel = mode === 'choice' ? 'Choice Mode' : mode === 'write' ? 'Write Mode' : 'Karaoke Mode';
-      const diffLabel = mode === 'karaoke' ? 'Study' : difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
-      document.getElementById('gameSongMeta').textContent = `${song.artist} · ${modeLabel} · ${diffLabel}`;
+      updateGameMeta();
       document.getElementById('offsetDisplay').textContent = '0.0s';
       document.getElementById('speedSelect').value = String(g.playbackRate);
 
@@ -1397,6 +2200,9 @@
 
       mountGameYouTubePlayer(song.youtubeId);
       updatePlayPauseUI();
+      updateToggleLabels();
+      refreshTranslationViews();
+      ensureTranslations();
       startGameLoop();
       if (window.lucide) lucide.createIcons();
     }
@@ -1503,7 +2309,7 @@
       if (enable) {
         destroyGamePlayer();
         overlay.classList.remove('hidden');
-        toggleBtn.textContent = 'Use YouTube';
+        toggleBtn.textContent = t('useYouTube');
         // Jump right before first lyric so the game starts immediately instead of waiting in silence
         const firstLineTime = g.lines.length ? Math.max(0, g.lines[0].time - 1.5) : 0;
         if (g.timerSeconds < firstLineTime && !getLocalAudio()) {
@@ -1518,7 +2324,7 @@
         const audio = getLocalAudio();
         if (audio) audio.pause();
         overlay.classList.add('hidden');
-        toggleBtn.textContent = 'Practice Timer';
+        toggleBtn.textContent = t('practiceTimer');
         g.isPlaying = false;
         updatePlayPauseUI();
         if (g.song) mountGameYouTubePlayer(g.song.youtubeId);
@@ -1615,7 +2421,7 @@
       const icon = document.getElementById('playPauseIcon');
       const label = document.getElementById('playPauseLabel');
       if (icon) icon.setAttribute('data-lucide', g.isPlaying ? 'pause' : 'play');
-      if (label) label.textContent = g.isPlaying ? 'Pause' : 'Play';
+      if (label) label.textContent = t(g.isPlaying ? 'pause' : 'play');
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1630,16 +2436,16 @@
       if (tok.isBlank && !tok.answered && !tok.missed) {
         const dots = '•'.repeat(Math.max(1, tok.text.length));
         const activeClass = isCurrentBlank
-          ? `border-brand-500 bg-brand-50 dark:bg-brand-500/20 text-brand-600 dark:text-red-300 ${isWaiting ? 'blank-waiting' : ''}`
+          ? `border-brand-500 bg-brand-50 dark:bg-brand-500/20 text-brand-600 dark:text-sky-300 ${isWaiting ? 'blank-waiting' : ''}`
           : 'border-neutral-300 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 text-neutral-400';
         return `<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg border-2 border-dashed font-mono text-base sm:text-lg min-w-[2.4rem] ${activeClass}">${dots}</span>`;
       }
 
       let colorClass = '';
       if (tok.isBlank && tok.answered) {
-        colorClass = 'text-emerald-600 dark:text-emerald-400 font-semibold animate-pop';
+        colorClass = 'text-lt-green font-semibold animate-pop';
       } else if (tok.isBlank && tok.missed) {
-        colorClass = 'text-brand-500 underline decoration-dotted underline-offset-4';
+        colorClass = 'text-lt-red underline decoration-dotted underline-offset-4';
       }
 
       const pinyinHtml = tok.pinyinTone ? `<rt>${escapeHtml(tok.pinyinTone)}</rt>` : '';
@@ -1662,9 +2468,12 @@
 
       prevEl.textContent = prevLine ? prevLine.raw : '';
       nextEl.textContent = nextLine ? nextLine.raw : '';
+      stage.classList.toggle('show-tr', state.showTranslation);
+      const trEl = document.getElementById('activeTransEl');
+      if (trEl) trEl.textContent = activeLine ? trText(activeLine.raw) : '';
 
       if (!activeLine) {
-        activeEl.innerHTML = '<span class="text-sm text-neutral-400">Press Play to start</span>';
+        activeEl.innerHTML = `<span class="text-sm text-neutral-400">${escapeHtml(t('pressPlay'))}</span>`;
         return;
       }
 
@@ -1683,7 +2492,7 @@
       if (g.mode !== 'choice') return;
 
       if (g.currentBlankPtr >= g.blanks.length) {
-        panel.innerHTML = '<div class="col-span-2 text-center py-4 text-sm text-emerald-600 dark:text-emerald-400 font-medium">All gaps completed! Enjoy the rest of the song.</div>';
+        panel.innerHTML = '<div class="col-span-2 text-center py-4 text-sm text-lt-green dark:text-lt-green font-medium">' + escapeHtml(t('allDone')) + '</div>';
         return;
       }
 
@@ -1708,7 +2517,9 @@
         const sameLen = songPool.filter(w => w.length === target.text.length);
         const otherLen = songPool.filter(w => w.length !== target.text.length);
         const hskFallback = FALLBACK_HSK_WORDS.filter(w => !seen.has(w) && w.length === target.text.length);
-        const combined = [...shuffle(sameLen), ...shuffle(hskFallback), ...shuffle(otherLen), ...shuffle(FALLBACK_HSK_WORDS)];
+        const combined = g.isTraditional
+          ? [...shuffle(sameLen), ...shuffle(otherLen), ...shuffle(hskFallback), ...shuffle(FALLBACK_HSK_WORDS)]
+          : [...shuffle(sameLen), ...shuffle(hskFallback), ...shuffle(otherLen), ...shuffle(FALLBACK_HSK_WORDS)];
 
         const distractors = [];
         for (const w of combined) {
@@ -1718,7 +2529,7 @@
 
         const opts = shuffle([target.text, ...distractors]).map(text => ({
           text,
-          pinyinTone: getPinyin(text, true),
+          pinyinTone: pinyinOf(text, true),
           isCorrect: text === target.text
         }));
         g.currentOptions = opts;
@@ -1751,7 +2562,7 @@
         g.misses++;
         updateGameStats();
         if (btnEl) {
-          btnEl.classList.add('animate-shake', 'border-brand-500', 'bg-brand-50', 'dark:bg-brand-500/20');
+          btnEl.classList.add('animate-shake', '!border-lt-red', '!bg-lt-red/10');
           setTimeout(() => btnEl.classList.remove('animate-shake'), 350);
         }
       }
@@ -1777,6 +2588,7 @@
 
       const isMatch =
         rawVal === target.text ||
+        (toSimplified && toSimplified(rawVal) === toSimplified(target.text)) ||
         normInput === normHanzi ||
         (normPinyin && (normInput === normPinyin || normInputU === normPinyinU));
 
@@ -1789,8 +2601,8 @@
         g.streak = 0;
         g.misses++;
         updateGameStats();
-        inp.classList.add('animate-shake', 'border-brand-500');
-        setTimeout(() => inp.classList.remove('animate-shake', 'border-brand-500'), 350);
+        inp.classList.add('animate-shake', '!border-lt-red');
+        setTimeout(() => inp.classList.remove('animate-shake', '!border-lt-red'), 350);
       }
     }
 
@@ -1944,6 +2756,7 @@
       const g = state.game;
       const list = document.getElementById('karaokeList');
       list.classList.toggle('hide-pinyin', !g.showPinyin);
+      list.classList.toggle('show-tr', state.showTranslation);
       list.innerHTML = '';
 
       g.lines.forEach((line, idx) => {
@@ -1956,7 +2769,10 @@
           .join('');
         row.innerHTML = `
           <span class="font-mono text-[11px] text-neutral-400 shrink-0">${formatTime(line.time)}</span>
-          <span class="font-zh text-base sm:text-lg leading-loose">${tokensHtml}</span>
+          <span class="min-w-0">
+            <span class="font-zh text-base sm:text-lg leading-loose">${tokensHtml}</span>
+            <span class="tr-line text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 leading-snug pb-1" data-idx="${idx}">${escapeHtml(trText(line.raw))}</span>
+          </span>
         `;
         row.addEventListener('click', () => {
           seekMedia(Math.max(0, line.time - g.syncOffset));
@@ -1974,7 +2790,7 @@
         row.classList.toggle('bg-brand-50', isAct);
         row.classList.toggle('dark:bg-brand-500/15', isAct);
         row.classList.toggle('text-brand-600', isAct);
-        row.classList.toggle('dark:text-red-300', isAct);
+        row.classList.toggle('dark:text-sky-300', isAct);
         if (isAct) {
           row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
@@ -2028,7 +2844,7 @@
       const preview = document.getElementById('addYtPreview');
       if (!ytId) {
         preview.classList.add('hidden');
-        document.getElementById('addSongError').textContent = 'Enter a valid YouTube link or 11-character Video ID.';
+        document.getElementById('addSongError').textContent = t('invalidYt');
         return;
       }
 
@@ -2038,14 +2854,14 @@
       thumbEl.classList.remove('hidden');
       thumbEl.onerror = () => thumbEl.classList.add('hidden');
       thumbEl.src = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
-      document.getElementById('addYtIdBadge').textContent = `YouTube ID: ${ytId}`;
-      document.getElementById('addYtStatus').textContent = 'Fetching video title...';
+      document.getElementById('addYtIdBadge').textContent = t('ytIdBadge', { id: ytId });
+      document.getElementById('addYtStatus').textContent = t('fetchingTitle');
 
       try {
         const res = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${ytId}&format=json`);
         if (!res.ok) throw new Error('oEmbed failed');
         const data = await res.json();
-        document.getElementById('addYtStatus').textContent = data.title || 'YouTube video ready';
+        document.getElementById('addYtStatus').textContent = data.title || t('ytReady');
         if (!document.getElementById('addSongTitle').value && data.title) {
           // Clean common MV suffixes
           const cleanTitle = data.title
@@ -2058,7 +2874,7 @@
           document.getElementById('addSongArtist').value = data.author_name;
         }
       } catch (e) {
-        document.getElementById('addYtStatus').textContent = 'Video ID detected (enter title & artist below)';
+        document.getElementById('addYtStatus').textContent = t('idDetected');
       }
     }
 
@@ -2066,18 +2882,18 @@
       const q = document.getElementById('lrclibQueryInput').value.trim();
       const container = document.getElementById('lrclibResults');
       if (!q) {
-        container.innerHTML = '<p class="text-xs text-brand-500 py-3 text-center">Type a Chinese song title or artist name to search.</p>';
+        container.innerHTML = `<p class="text-xs text-lt-red py-3 text-center">${escapeHtml(t('searchPrompt'))}</p>`;
         return;
       }
 
-      container.innerHTML = '<p class="text-xs text-neutral-400 py-4 text-center">Searching LRCLIB...</p>';
+      container.innerHTML = `<p class="text-xs text-neutral-400 py-4 text-center">${escapeHtml(t('searching'))}</p>`;
       try {
         const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(q)}`);
         if (!res.ok) throw new Error('LRCLIB unavailable');
         const list = await res.json();
 
         if (!Array.isArray(list) || list.length === 0) {
-          container.innerHTML = '<p class="text-xs text-neutral-400 py-4 text-center">No results found. Try searching just the Chinese title, or paste lyrics in Tab 2 / Tab 3.</p>';
+          container.innerHTML = `<p class="text-xs text-neutral-400 py-4 text-center">${escapeHtml(t('noResults'))}</p>`;
           return;
         }
 
@@ -2099,10 +2915,10 @@
             </div>
             <button type="button" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium ${
               hasSynced
-                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 hover:bg-emerald-100'
+                ? 'bg-lt-green/10 text-lt-green dark:bg-lt-green/100/15 dark:text-lt-green hover:bg-lt-green/20'
                 : 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'
             }">
-              ${hasSynced ? 'Use Synced LRC' : 'Send to Tap-Sync'}
+              ${escapeHtml(hasSynced ? t('useSynced') : t('sendToSync'))}
             </button>
           `;
 
@@ -2117,24 +2933,24 @@
               document.getElementById('lrcTextarea').value = item.syncedLyrics;
               updateLrcParseStatus();
               switchAddTab('lrc');
-              showToast('Synced lyrics loaded from LRCLIB');
+              showToast(t('toastSynced'));
             } else {
               document.getElementById('plainLyricsInput').value = item.plainLyrics;
               switchAddTab('sync');
-              showToast('Plain lyrics loaded — tap to sync timestamps');
+              showToast(t('toastPlain'));
             }
           });
 
           container.appendChild(row);
         });
       } catch (e) {
-        container.innerHTML = '<p class="text-xs text-brand-500 py-4 text-center">Could not reach LRCLIB right now. You can paste .lrc lyrics or use Tap-to-Sync.</p>';
+        container.innerHTML = `<p class="text-xs text-lt-red py-4 text-center">${escapeHtml(t('lrclibDown'))}</p>`;
       }
     }
 
     function updateLrcParseStatus() {
       const count = parseLRC(document.getElementById('lrcTextarea').value).length;
-      document.getElementById('lrcParseStatus').textContent = `${count} synced line${count === 1 ? '' : 's'} detected`;
+      document.getElementById('lrcParseStatus').textContent = count === 1 ? t('syncedLine1') : t('syncedLines', { n: count });
     }
 
     // Tap-to-Sync Studio
@@ -2142,7 +2958,7 @@
       const raw = document.getElementById('plainLyricsInput').value.trim();
       const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       if (lines.length === 0) {
-        document.getElementById('addSongError').textContent = 'Paste plain Chinese lyrics first (one line per line).';
+        document.getElementById('addSongError').textContent = t('pastePlainFirst');
         return;
       }
       document.getElementById('addSongError').textContent = '';
@@ -2214,7 +3030,7 @@
         updateLrcParseStatus();
         stopSyncSession();
         switchAddTab('lrc');
-        showToast('All lines stamped! Ready to save & play.');
+        showToast(t('allStamped'));
       } else {
         updateSyncDisplay();
       }
@@ -2223,7 +3039,7 @@
     function updateSyncDisplay() {
       const s = state.sync;
       document.getElementById('syncLineCounter').textContent = `${s.idx + 1} / ${s.lines.length}`;
-      document.getElementById('syncCurrentLineText').textContent = s.lines[s.idx] || 'Done';
+      document.getElementById('syncCurrentLineText').textContent = s.lines[s.idx] || t('done');
     }
 
     function stopSyncSession() {
@@ -2246,21 +3062,21 @@
       const errEl = document.getElementById('addSongError');
       const ytId = extractYouTubeId(document.getElementById('addYtUrl').value);
       const title = document.getElementById('addSongTitle').value.trim();
-      const artist = document.getElementById('addSongArtist').value.trim() || 'YouTube Artist';
+      const artist = document.getElementById('addSongArtist').value.trim() || t('defaultArtist');
       const level = document.getElementById('addSongLevel').value;
       const lrc = document.getElementById('lrcTextarea').value.trim();
 
       if (!ytId) {
-        errEl.textContent = 'Please enter a valid YouTube URL or Video ID.';
+        errEl.textContent = t('needYt');
         return;
       }
       if (!title) {
-        errEl.textContent = 'Please enter a song title.';
+        errEl.textContent = t('needTitle');
         return;
       }
       const parsed = parseLRC(lrc);
       if (parsed.length === 0) {
-        errEl.textContent = 'Please load or paste synced LRC lyrics (use Search LRCLIB or Tap-to-Sync).';
+        errEl.textContent = t('needLrc');
         return;
       }
 
@@ -2280,7 +3096,7 @@
       saveCustomSongs();
       closeAddSongModal();
       renderLibrary();
-      showToast(`Added "${title}" to your library`);
+      showToast(t('added', { title }));
       openSetupModal(newSong);
     }
 
@@ -2299,7 +3115,7 @@
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast('Exported library JSON');
+      showToast(t('exported'));
     }
 
     function importLibraryJson(file) {
@@ -2330,9 +3146,9 @@
           }
           saveCustomSongs();
           renderLibrary();
-          showToast(`Imported ${added} song${added === 1 ? '' : 's'}`);
+          showToast(t('imported', { n: added }));
         } catch (e) {
-          showToast('Invalid JSON file');
+          showToast(t('invalidJson'));
         }
       };
       reader.readAsText(file);
@@ -2349,6 +3165,24 @@
       document.getElementById('themeToggleBtn').addEventListener('click', () => {
         state.darkMode = !state.darkMode;
         applyTheme();
+      });
+
+      document.getElementById('langSelect').addEventListener('change', (e) => setLanguage(e.target.value));
+
+      document.querySelectorAll('.script-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.script = btn.dataset.script;
+          savePrefs();
+          updateScriptButtons();
+        });
+      });
+
+      document.getElementById('transToggleBtn').addEventListener('click', () => {
+        state.showTranslation = !state.showTranslation;
+        savePrefs();
+        updateToggleLabels();
+        refreshTranslationViews();
+        ensureTranslations();
       });
 
       document.getElementById('soundToggleBtn').addEventListener('click', () => {
@@ -2409,7 +3243,7 @@
       document.getElementById('startGameConfirmBtn').addEventListener('click', () => {
         if (state.selectedSong) {
           const song = state.selectedSong;
-          ensureSongLyrics(song).then(ok => {
+          prepareSongForPlay(song).then(ok => {
             if (ok) startGame(song, state.setupMode, state.setupDifficulty);
           });
         }
@@ -2433,8 +3267,8 @@
         const btn = document.getElementById('pinyinToggleBtn');
         btn.textContent = g.showPinyin ? '拼音 ON' : '拼音 OFF';
         btn.className = g.showPinyin
-          ? 'px-2.5 py-1 rounded-md border font-medium transition-colors border-brand-500/40 bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-red-300'
-          : 'px-2.5 py-1 rounded-md border font-medium transition-colors border-neutral-200 dark:border-neutral-700 text-neutral-500';
+          ? TOGGLE_ON_CLS
+          : TOGGLE_OFF_CLS;
         if (g.mode === 'karaoke') {
           document.getElementById('karaokeList').classList.toggle('hide-pinyin', !g.showPinyin);
         } else {
@@ -2447,7 +3281,7 @@
         const g = state.game;
         g.autoPause = !g.autoPause;
         const btn = document.getElementById('autoPauseToggleBtn');
-        btn.textContent = `Auto-Pause: ${g.autoPause ? 'ON' : 'OFF'}`;
+        btn.textContent = t(g.autoPause ? 'autoPauseOn' : 'autoPauseOff');
         btn.className = g.autoPause
           ? 'px-2.5 py-1 rounded-md border font-medium transition-colors border-neutral-200 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200'
           : 'px-2.5 py-1 rounded-md border font-medium transition-colors border-neutral-200 dark:border-neutral-700 text-neutral-400';
@@ -2489,7 +3323,7 @@
         const val = document.getElementById('ytSwapUrlInput').value.trim();
         const newId = extractYouTubeId(val);
         if (!newId) {
-          showToast('Enter a valid YouTube link or 11-char ID');
+          showToast(t('invalidYt'));
           return;
         }
         if (state.game.song) {
@@ -2497,7 +3331,7 @@
           if (state.game.song.custom) saveCustomSongs();
           document.getElementById('ytSwapUrlInput').value = '';
           mountGameYouTubePlayer(newId, false);
-          showToast('Swapped YouTube video');
+          showToast(t('swapped'));
         }
       });
 
@@ -2521,11 +3355,11 @@
         if (audio) {
           audio.src = URL.createObjectURL(file);
           audio.playbackRate = state.game.playbackRate;
-          document.getElementById('timerModeHeading').textContent = `Local Audio · ${file.name}`;
+          document.getElementById('timerModeHeading').textContent = t('localAudio', { name: file.name });
           audio.currentTime = 0;
           state.game.timerSeconds = 0;
           playMedia();
-          showToast(`Playing ${file.name}`);
+          showToast(t('playingFile', { name: file.name }));
         }
       });
 
@@ -2543,7 +3377,7 @@
         if (g.currentBlankPtr >= g.blanks.length) return;
         const tok = g.blanks[g.currentBlankPtr].token;
         const hintPinyin = tok.pinyinTone ? tok.pinyinTone.split(' ').map(w => w[0] + '…').join(' ') : tok.text[0] + '…';
-        document.getElementById('writeHintText').textContent = `Hint: ${hintPinyin} (${tok.text.length} char${tok.text.length > 1 ? 's' : ''})`;
+        document.getElementById('writeHintText').textContent = t('hint', { hint: hintPinyin, n: tok.text.length });
       });
 
       // Add song modal controls
@@ -2572,7 +3406,7 @@
         reader.onload = () => {
           document.getElementById('lrcTextarea').value = String(reader.result || '');
           updateLrcParseStatus();
-          showToast(`Loaded ${file.name}`);
+          showToast(t('loadedFile', { name: file.name }));
         };
         reader.readAsText(file);
       });
@@ -2632,8 +3466,11 @@
 
     function initApp() {
       initTheme();
+      initPrefs();
       state.songs = [...loadCustomSongs(), ...CURATED_SONGS];
       bindEvents();
+      applyI18n();
+      updateScriptButtons();
       renderLibrary();
       loadYouTubeApiScript();
       if (window.lucide) lucide.createIcons();

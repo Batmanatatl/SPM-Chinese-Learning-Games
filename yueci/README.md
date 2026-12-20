@@ -8,7 +8,11 @@ A minimalist, zero-backend Chinese lyrics-training web app inspired by [LyricsTr
 - **Works with any Chinese YouTube song:** paste any YouTube URL or video ID, search LRCLIB for synced `.lrc` lyrics, paste or upload `.lrc` files, or stamp plain lyrics in the built-in Tap-to-Sync Studio.
 - **Three modes:** Choice (keys 1–4), Write (type toneless pinyin or 汉字) and Karaoke Study.
 - **Learner tools:** pinyin ruby annotations you can switch on and off, four difficulty tiers (10% / 25% / 50% / 100% gaps), auto-pause on missed gaps, playback speed, live sync-offset adjustment and a missed-word review.
+- **Traditional or simplified:** lyrics written in traditional characters are converted to simplified ([OpenCC](https://github.com/nk2028/opencc-js), loaded only when a song needs it). Choose **Original** in the start window to keep the traditional characters; the words are still split and given pinyin.
+- **Translations (译):** a small toggle under the video shows each line's translation in the interface language. Translations come from the free [MyMemory](https://mymemory.translated.net/) service and are cached in the browser. The free service has a daily limit per visitor.
+- **English, français, español:** the EN / FR / ES picker in the header switches the whole interface, and the lyric translations follow it. The choice is remembered.
+- **LyricsTraining colours:** sky blue, navy, and the green / orange / purple / red level colours.
 - **Zero backend:** one `index.html` file; your songs are kept in the browser (`localStorage`), with JSON export and import.
 
 ## Lyrics and copyright
-The built-in songs store only a YouTube video ID and an LRCLIB search query, never the lyrics. The timed lyrics are fetched from LRCLIB in the player's browser when someone starts a song. Songs that users add themselves stay in their own browser.
+The built-in songs store only a YouTube video ID and an LRCLIB search query, never the lyrics. The timed lyrics are fetched from LRCLIB in the player's browser when someone starts a song. Songs that users add themselves stay in their own browser. Translations are made in the player's browser when they turn on 译 and are kept only there.
