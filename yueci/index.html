@@ -1,0 +1,2645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>YueCi (乐词) — Chinese Lyrics Training for YouTube</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.29.5/dist/index.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans SC', 'system-ui', 'sans-serif'],
+            zh: ['Noto Sans SC', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#fef2f2',
+              100: '#fee2e2',
+              500: '#dc2626',
+              600: '#b91c1c',
+              700: '#991b1b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { font-family: 'Inter', 'Noto Sans SC', system-ui, sans-serif; }
+    ruby { ruby-align: center; }
+    rt {
+      font-size: 0.44em;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: #6b7280;
+      user-select: none;
+    }
+    .dark rt { color: #9ca3af; }
+    .hide-pinyin rt { display: none; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-5px); }
+      40%, 80% { transform: translateX(5px); }
+    }
+    .animate-shake { animation: shake 0.32s ease-in-out; }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0.5; }
+      60% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.24s ease-out; }
+
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
+      50% { box-shadow: 0 0 0 5px rgba(220, 38, 38, 0); }
+    }
+    .blank-waiting { animation: pulseBorder 1.4s infinite; }
+
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.35); border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(156, 163, 175, 0.55); }
+  </style>
+</head>
+<body class="bg-[#FAFAFA] text-neutral-900 dark:bg-[#0D0D0F] dark:text-neutral-100 antialiased min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 border-b border-neutral-200/80 dark:border-neutral-800/80 bg-[#FAFAFA]/90 dark:bg-[#0D0D0F]/90 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <button id="brandBtn" type="button" class="flex items-center gap-2.5 group focus:outline-none">
+        <span class="w-8 h-8 rounded-lg bg-brand-500 text-white flex items-center justify-center font-zh font-bold text-base shadow-sm group-hover:bg-brand-600 transition-colors">词</span>
+        <div class="text-left leading-tight">
+          <span class="font-semibold tracking-tight text-sm sm:text-base">YueCi</span>
+          <span class="hidden sm:inline text-xs text-neutral-500 dark:text-neutral-400 ml-1.5 font-normal">乐词 · Chinese Lyrics Training</span>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button id="openAddSongBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs sm:text-sm font-medium hover:opacity-90 transition-opacity">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Add YouTube Song</span>
+        </button>
+        <button id="soundToggleBtn" type="button" title="Toggle sound effects" class="p-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+          <i id="soundIcon" data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+        <button id="themeToggleBtn" type="button" title="Toggle light/dark mode" class="p-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+          <i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- LIBRARY VIEW -->
+    <section id="libraryView" class="space-y-6">
+      <!-- Minimal Intro & Quick URL Bar -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2">
+        <div class="space-y-1">
+          <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Learn Chinese with YouTube songs</h1>
+          <p class="text-sm text-neutral-500 dark:text-neutral-400 max-w-xl">
+            Pick a track below or paste any Chinese YouTube link. Fill in missing words by choosing or typing Pinyin &amp; Hanzi as the music plays.
+          </p>
+        </div>
+        <form id="quickUrlForm" class="flex items-center gap-2 w-full md:w-auto">
+          <input id="quickUrlInput" type="text" placeholder="Paste any YouTube URL..." class="w-full md:w-64 px-3 py-2 text-sm rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+          <button type="submit" class="px-3.5 py-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-sm font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors whitespace-nowrap">
+            Load
+          </button>
+        </form>
+      </div>
+
+      <!-- Filter & Search Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div id="filterPills" class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+          <button type="button" data-filter="all" class="filter-pill px-3 py-1.5 rounded-full text-xs font-medium bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 transition-colors">All</button>
+          <button type="button" data-filter="beginner" class="filter-pill px-3 py-1.5 rounded-full text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">Beginner</button>
+          <button type="button" data-filter="intermediate" class="filter-pill px-3 py-1.5 rounded-full text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">Intermediate</button>
+          <button type="button" data-filter="advanced" class="filter-pill px-3 py-1.5 rounded-full text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">Advanced</button>
+          <button type="button" data-filter="custom" class="filter-pill px-3 py-1.5 rounded-full text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">My Songs</button>
+        </div>
+
+        <div class="relative w-full sm:w-56">
+          <i data-lucide="search" class="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="librarySearchInput" type="text" placeholder="Filter songs or artists..." class="w-full pl-9 pr-3 py-1.5 text-sm rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+        </div>
+      </div>
+
+      <!-- Song Grid -->
+      <div id="songGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+      <!-- Empty Filter State -->
+      <div id="emptyLibraryState" class="hidden text-center py-14 border border-dashed border-neutral-200 dark:border-neutral-800 rounded-2xl">
+        <p class="text-sm text-neutral-500 dark:text-neutral-400 mb-3">No matching songs in your library yet.</p>
+        <button id="emptyAddBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-brand-500 text-white text-xs font-medium hover:bg-brand-600 transition-colors">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          Add a YouTube Song
+        </button>
+      </div>
+    </section>
+
+    <!-- GAME VIEW -->
+    <section id="gameView" class="hidden space-y-4">
+      <!-- Compact Game HUD -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-neutral-200/80 dark:border-neutral-800/80">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="backToLibraryBtn" type="button" class="p-2 rounded-lg border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors" title="Back to library">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+          <div class="min-w-0">
+            <h2 id="gameSongTitle" class="font-zh font-semibold text-base sm:text-lg truncate">Song Title</h2>
+            <p id="gameSongMeta" class="text-xs text-neutral-500 dark:text-neutral-400 truncate">Artist · Choice · Beginner</p>
+          </div>
+        </div>
+
+        <!-- Score & Stats -->
+        <div id="gameStatsBar" class="flex items-center gap-3 sm:gap-5 text-xs sm:text-sm">
+          <div class="text-right">
+            <div class="text-[10px] uppercase tracking-wider text-neutral-400">Score</div>
+            <div id="statScore" class="font-semibold tabular-nums">0</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] uppercase tracking-wider text-neutral-400">Streak</div>
+            <div id="statStreak" class="font-semibold tabular-nums text-brand-500">0</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] uppercase tracking-wider text-neutral-400">Gaps</div>
+            <div id="statProgress" class="font-semibold tabular-nums">0 / 0</div>
+          </div>
+          <div class="text-right hidden sm:block">
+            <div class="text-[10px] uppercase tracking-wider text-neutral-400">Accuracy</div>
+            <div id="statAccuracy" class="font-semibold tabular-nums">100%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thin Progress Bar -->
+      <div class="w-full h-1 bg-neutral-200 dark:bg-neutral-800 rounded-full overflow-hidden">
+        <div id="gameProgressBar" class="h-full bg-brand-500 transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <!-- Main Stage: 2 Columns on Desktop -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left Column: YouTube Video + Minimal Controls -->
+        <div class="lg:col-span-5 space-y-3">
+          <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-neutral-950 border border-neutral-200 dark:border-neutral-800 shadow-sm">
+            <div id="ytPlayerMount" class="w-full h-full"></div>
+
+            <!-- YouTube Embed Error Diagnostic Overlay (non-looping, actionable) -->
+            <div id="ytErrorOverlay" class="hidden absolute inset-0 bg-neutral-950/95 text-white flex flex-col items-center justify-center p-4 sm:p-5 text-center gap-2.5 overflow-y-auto">
+              <div class="flex items-center gap-2 text-amber-400 text-xs font-semibold uppercase tracking-wide">
+                <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                <span id="ytErrorTitle">YouTube Embed Restricted</span>
+              </div>
+              <p id="ytErrorDesc" class="text-xs text-neutral-300 max-w-sm leading-relaxed"></p>
+              <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <button id="ytStartTimerFromErrBtn" type="button" class="px-3 py-1.5 rounded-lg bg-brand-500 hover:bg-brand-600 text-white text-xs font-medium transition-colors">
+                  Start Practice Timer
+                </button>
+                <a id="ytOpenExternalLink" href="https://www.youtube.com" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition-colors">
+                  Open on YouTube ↗
+                </a>
+                <button id="ytRetryEmbedBtn" type="button" class="px-3 py-1.5 rounded-lg border border-white/20 hover:bg-white/10 text-neutral-200 text-xs font-medium transition-colors">
+                  Retry
+                </button>
+              </div>
+              <div class="w-full max-w-xs flex items-center gap-1.5 pt-1">
+                <input id="ytSwapUrlInput" type="text" placeholder="Or paste another YouTube URL..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15 text-xs text-white placeholder-neutral-400 focus:outline-none focus:border-brand-500" />
+                <button id="ytSwapUrlBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white text-neutral-900 text-xs font-medium hover:opacity-90">Swap</button>
+              </div>
+            </div>
+
+            <!-- Fallback / Practice Timer Overlay (with scrubber & local audio support) -->
+            <div id="timerFallbackOverlay" class="hidden absolute inset-0 bg-neutral-950/92 text-white flex flex-col items-center justify-center p-5 text-center gap-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+                <p id="timerModeHeading" class="text-xs font-medium uppercase tracking-wider text-neutral-300">Practice Timer Mode</p>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <p id="timerClockDisplay" class="text-3xl font-mono font-semibold tabular-nums">00:00</p>
+                <span id="timerDurationDisplay" class="text-xs font-mono text-neutral-400">/ 00:00</span>
+              </div>
+              <input id="timerScrubber" type="range" min="0" max="240" step="0.5" value="0" class="w-full max-w-xs accent-brand-500 cursor-pointer" />
+              <div class="flex flex-wrap items-center justify-center gap-2">
+                <button id="timerJumpLyricsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium transition-colors">
+                  Jump to First Lyric
+                </button>
+                <label class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium transition-colors cursor-pointer">
+                  Load Local Audio (.mp3)
+                  <input id="localAudioInput" type="file" accept="audio/*" class="hidden" />
+                </label>
+              </div>
+              <audio id="localAudioEl" class="hidden"></audio>
+            </div>
+          </div>
+
+          <!-- Transport & Learning Controls -->
+          <div class="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-3 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <button id="playPauseBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs font-medium hover:opacity-90 transition-opacity">
+                  <i id="playPauseIcon" data-lucide="play" class="w-3.5 h-3.5"></i>
+                  <span id="playPauseLabel">Play</span>
+                </button>
+                <button id="replayLineBtn" type="button" title="Replay current line (Backspace)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors">
+                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                  <span>Replay</span>
+                </button>
+                <button id="skipBlankBtn" type="button" title="Skip current blank (Tab)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors">
+                  <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i>
+                  <span>Skip</span>
+                </button>
+              </div>
+
+              <button id="restartGameBtn" type="button" title="Restart game" class="p-1.5 rounded-lg text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Secondary Toggles Row -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-100 dark:border-neutral-800 text-xs">
+              <div class="flex items-center gap-1.5">
+                <button id="pinyinToggleBtn" type="button" class="px-2.5 py-1 rounded-md border font-medium transition-colors border-brand-500/40 bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-red-300">
+                  拼音 ON
+                </button>
+                <button id="autoPauseToggleBtn" type="button" title="Pause video automatically when a blank is missed" class="px-2.5 py-1 rounded-md border font-medium transition-colors border-neutral-200 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200">
+                  Auto-Pause: ON
+                </button>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <label class="text-neutral-400 text-[11px]">Speed</label>
+                <select id="speedSelect" class="px-2 py-1 rounded-md border border-neutral-200 dark:border-neutral-700 bg-transparent text-xs font-medium focus:outline-none">
+                  <option value="0.75">0.75x</option>
+                  <option value="0.85">0.85x</option>
+                  <option value="1" selected>1.0x</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Sync Offset & Fallback Row -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-100 dark:border-neutral-800 text-xs">
+              <div class="flex items-center gap-1.5">
+                <span class="text-neutral-400 text-[11px]">Lyrics Sync:</span>
+                <button id="offsetMinusBtn" type="button" class="px-2 py-0.5 rounded border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 font-mono">-0.5s</button>
+                <span id="offsetDisplay" class="font-mono text-[11px] w-11 text-center text-neutral-600 dark:text-neutral-300">0.0s</span>
+                <button id="offsetPlusBtn" type="button" class="px-2 py-0.5 rounded border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 font-mono">+0.5s</button>
+              </div>
+              <button id="toggleTimerModeBtn" type="button" class="text-[11px] text-neutral-500 hover:text-neutral-900 dark:hover:text-white underline underline-offset-2">
+                Practice Timer
+              </button>
+            </div>
+          </div>
+
+          <!-- Keyboard Shortcuts Hint -->
+          <div class="hidden sm:flex items-center justify-between text-[11px] text-neutral-400 px-1">
+            <span><kbd class="px-1.5 py-0.5 rounded border border-neutral-200 dark:border-neutral-800 font-mono">1-4</kbd> Pick option</span>
+            <span><kbd class="px-1.5 py-0.5 rounded border border-neutral-200 dark:border-neutral-800 font-mono">Backspace</kbd> Replay line</span>
+            <span><kbd class="px-1.5 py-0.5 rounded border border-neutral-200 dark:border-neutral-800 font-mono">Tab</kbd> Skip gap</span>
+          </div>
+        </div>
+
+        <!-- Right Column: Focused Lyric Stage & Interactive Input -->
+        <div class="lg:col-span-7 space-y-4">
+          <!-- Waiting / Auto-Pause Banner -->
+          <div id="waitingBanner" class="hidden items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-brand-50 dark:bg-brand-500/15 border border-brand-500/30 text-brand-600 dark:text-red-300 text-xs font-medium">
+            <span class="flex items-center gap-2">
+              <i data-lucide="pause-circle" class="w-4 h-4"></i>
+              Paused on missing word — answer to continue, or press Backspace to replay the line.
+            </span>
+          </div>
+
+          <!-- Game Lyric Stage (Choice & Write Modes) -->
+          <div id="gameLyricStage" class="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-5 sm:p-7 min-h-[220px] flex flex-col justify-center space-y-5 shadow-sm">
+            <div id="prevLineEl" class="font-zh text-sm sm:text-base text-neutral-400 dark:text-neutral-500 text-center min-h-[1.5rem] transition-opacity"></div>
+            <div id="activeLineEl" class="font-zh text-2xl sm:text-3xl font-medium text-center leading-relaxed tracking-wide min-h-[3.5rem] flex flex-wrap items-end justify-center gap-x-1.5 gap-y-3"></div>
+            <div id="nextLineEl" class="font-zh text-sm sm:text-base text-neutral-400 dark:text-neutral-500 text-center min-h-[1.5rem] transition-opacity"></div>
+          </div>
+
+          <!-- Choice Mode Panel -->
+          <div id="choicePanel" class="grid grid-cols-2 gap-3"></div>
+
+          <!-- Write Mode Panel -->
+          <div id="writePanel" class="hidden bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400">
+              <span>Type <strong>Pinyin</strong> (no tones needed) or <strong>汉字</strong></span>
+              <button id="writeHintBtn" type="button" class="text-brand-500 hover:underline font-medium">Hint</button>
+            </div>
+            <div class="flex gap-2">
+              <input id="writeInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="e.g. yueliang or 月亮..." class="flex-1 px-4 py-3 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 text-base font-medium focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+              <button id="writeSubmitBtn" type="button" class="px-4 py-3 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-sm font-medium hover:opacity-90 transition-opacity">
+                Check
+              </button>
+            </div>
+            <div id="writeHintText" class="text-xs text-neutral-500 dark:text-neutral-400 min-h-[1rem]"></div>
+          </div>
+
+          <!-- Karaoke Mode Panel -->
+          <div id="karaokePanel" class="hidden bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-5">
+            <div class="flex items-center justify-between pb-3 mb-3 border-b border-neutral-100 dark:border-neutral-800">
+              <span class="text-xs font-medium text-neutral-500 dark:text-neutral-400">Click any line to jump to that timestamp</span>
+              <span class="text-xs text-brand-500 font-medium">Karaoke Study Mode</span>
+            </div>
+            <div id="karaokeList" class="space-y-2 max-h-[380px] overflow-y-auto custom-scroll pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="border-t border-neutral-200/80 dark:border-neutral-800/80 py-5 mt-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-500 dark:text-neutral-400">
+      <p>YueCi (乐词) · Inspired respectfully by LyricsTraining · Powered by YouTube &amp; LRCLIB</p>
+      <div class="flex items-center gap-4">
+        <button id="exportLibraryBtn" type="button" class="hover:text-neutral-900 dark:hover:text-white transition-colors">Export / Import JSON</button>
+        <button id="openDeployModalBtn" type="button" class="hover:text-neutral-900 dark:hover:text-white transition-colors font-medium">Deploy on GitHub Pages</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: Start Game Setup -->
+  <div id="setupModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 id="setupSongTitle" class="font-zh text-lg font-semibold">Song Title</h3>
+          <p id="setupSongArtist" class="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">Artist</p>
+        </div>
+        <button id="closeSetupModalBtn" type="button" class="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 dark:hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Mode Selector -->
+      <div class="space-y-2">
+        <label class="text-xs font-medium uppercase tracking-wider text-neutral-400">Game Mode</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-mode="choice" class="setup-mode-btn p-3 rounded-xl border text-left transition-all border-brand-500 bg-brand-50/70 dark:bg-brand-500/15">
+            <div class="text-sm font-semibold">Choice</div>
+            <div class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">Pick 1 of 4</div>
+          </button>
+          <button type="button" data-mode="write" class="setup-mode-btn p-3 rounded-xl border text-left transition-all border-neutral-200 dark:border-neutral-800 hover:border-neutral-300">
+            <div class="text-sm font-semibold">Write</div>
+            <div class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">Pinyin / 汉字</div>
+          </button>
+          <button type="button" data-mode="karaoke" class="setup-mode-btn p-3 rounded-xl border text-left transition-all border-neutral-200 dark:border-neutral-800 hover:border-neutral-300">
+            <div class="text-sm font-semibold">Karaoke</div>
+            <div class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">Full lyrics</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Difficulty Selector -->
+      <div id="setupDifficultyGroup" class="space-y-2">
+        <label class="text-xs font-medium uppercase tracking-wider text-neutral-400">Difficulty (Gaps)</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-diff="beginner" class="setup-diff-btn px-3 py-2.5 rounded-xl border text-left transition-all border-brand-500 bg-brand-50/70 dark:bg-brand-500/15">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-medium">Beginner</span>
+              <span class="text-xs text-neutral-500">10%</span>
+            </div>
+          </button>
+          <button type="button" data-diff="intermediate" class="setup-diff-btn px-3 py-2.5 rounded-xl border text-left transition-all border-neutral-200 dark:border-neutral-800">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-medium">Intermediate</span>
+              <span class="text-xs text-neutral-500">25%</span>
+            </div>
+          </button>
+          <button type="button" data-diff="advanced" class="setup-diff-btn px-3 py-2.5 rounded-xl border text-left transition-all border-neutral-200 dark:border-neutral-800">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-medium">Advanced</span>
+              <span class="text-xs text-neutral-500">50%</span>
+            </div>
+          </button>
+          <button type="button" data-diff="expert" class="setup-diff-btn px-3 py-2.5 rounded-xl border text-left transition-all border-neutral-200 dark:border-neutral-800">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-medium">Expert</span>
+              <span class="text-xs text-neutral-500">100%</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <button id="startGameConfirmBtn" type="button" class="w-full py-3 rounded-xl bg-brand-500 text-white font-medium text-sm hover:bg-brand-600 transition-colors flex items-center justify-center gap-2">
+        <i data-lucide="play" class="w-4 h-4"></i>
+        Start Playing
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Add Any YouTube Chinese Song -->
+  <div id="addSongModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-semibold">Add Any YouTube Chinese Song</h3>
+          <p class="text-xs text-neutral-500 dark:text-neutral-400">Paste a YouTube link, auto-fetch synced lyrics from LRCLIB, or tap to sync.</p>
+        </div>
+        <button id="closeAddSongModalBtn" type="button" class="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 dark:hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto custom-scroll space-y-5">
+        <!-- Step 1: YouTube URL & Metadata -->
+        <div class="space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="addYtUrl" type="text" placeholder="YouTube URL or 11-char Video ID (e.g. https://youtu.be/...)" class="flex-1 px-3 py-2 text-sm rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+            <button id="fetchYtMetaBtn" type="button" class="px-3.5 py-2 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs font-medium hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors whitespace-nowrap">
+              Detect Info
+            </button>
+          </div>
+          <div id="addYtPreview" class="hidden flex items-center gap-3 p-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
+            <img id="addYtThumb" src="" alt="Video thumbnail" class="w-20 h-12 object-cover rounded-lg bg-neutral-200 dark:bg-neutral-800" />
+            <div class="min-w-0 flex-1">
+              <div id="addYtIdBadge" class="text-[11px] font-mono text-neutral-500">ID: —</div>
+              <div id="addYtStatus" class="text-xs text-emerald-600 dark:text-emerald-400 truncate">YouTube video ready</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input id="addSongTitle" type="text" placeholder="Song Title (e.g. 晴天)" class="px-3 py-2 text-sm rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent focus:outline-none focus:border-brand-500" />
+            <input id="addSongArtist" type="text" placeholder="Artist (e.g. 周杰伦)" class="px-3 py-2 text-sm rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent focus:outline-none focus:border-brand-500" />
+            <select id="addSongLevel" class="px-3 py-2 text-sm rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 focus:outline-none focus:border-brand-500">
+              <option value="beginner">Level: Beginner</option>
+              <option value="intermediate" selected>Level: Intermediate</option>
+              <option value="advanced">Level: Advanced</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Step 2: Lyrics Source Tabs -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-1 p-1 rounded-xl bg-neutral-100 dark:bg-neutral-800/80">
+            <button type="button" data-tab="lrclib" class="add-tab-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-medium bg-white dark:bg-neutral-900 shadow-xs transition-colors">1. Search LRCLIB</button>
+            <button type="button" data-tab="lrc" class="add-tab-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-medium text-neutral-500 dark:text-neutral-400 transition-colors">2. Paste / Upload LRC</button>
+            <button type="button" data-tab="sync" class="add-tab-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-medium text-neutral-500 dark:text-neutral-400 transition-colors">3. Tap-to-Sync Studio</button>
+          </div>
+
+          <!-- Tab 1: LRCLIB Search -->
+          <div id="tabLrclib" class="space-y-3">
+            <div class="flex gap-2">
+              <input id="lrclibQueryInput" type="text" placeholder="Search Chinese song or artist (e.g. 周杰伦 晴天)..." class="flex-1 px-3 py-2 text-sm rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent focus:outline-none focus:border-brand-500" />
+              <button id="lrclibSearchBtn" type="button" class="px-4 py-2 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs font-medium hover:opacity-90 transition-opacity">
+                Search
+              </button>
+            </div>
+            <div id="lrclibResults" class="space-y-2 max-h-48 overflow-y-auto custom-scroll">
+              <p class="text-xs text-neutral-400 py-4 text-center">Search LRCLIB's free database to auto-fill timestamped Chinese lyrics.</p>
+            </div>
+          </div>
+
+          <!-- Tab 2: Paste / Upload LRC -->
+          <div id="tabLrc" class="hidden space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-neutral-500">Standard <code>[mm:ss.xx] 歌词</code> format</span>
+              <label class="text-xs font-medium text-brand-500 hover:underline cursor-pointer">
+                Upload .lrc file
+                <input id="lrcFileInput" type="file" accept=".lrc,.txt" class="hidden" />
+              </label>
+            </div>
+            <textarea id="lrcTextarea" rows="7" placeholder="[00:12.00] 第一句歌词&#10;[00:16.50] 第二句歌词&#10;[00:21.00] 第三句歌词" class="w-full p-3 text-xs font-mono rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 focus:outline-none focus:border-brand-500"></textarea>
+            <div id="lrcParseStatus" class="text-xs text-neutral-500">0 synced lines detected</div>
+          </div>
+
+          <!-- Tab 3: Tap-to-Sync Studio -->
+          <div id="tabSync" class="hidden space-y-3">
+            <p class="text-xs text-neutral-500 dark:text-neutral-400">
+              Paste plain Chinese lyrics (one line per line), start the video or timer, and click <strong>Stamp Line</strong> each time a line begins.
+            </p>
+            <textarea id="plainLyricsInput" rows="4" placeholder="Paste plain Chinese lyrics here (one line per line)..." class="w-full p-3 text-xs font-zh rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 focus:outline-none focus:border-brand-500"></textarea>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="startSyncSessionBtn" type="button" class="px-3 py-1.5 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs font-medium">
+                Start Sync Session
+              </button>
+              <button id="stampLineBtn" type="button" disabled class="px-3.5 py-1.5 rounded-lg bg-brand-500 text-white text-xs font-medium disabled:opacity-40">
+                Stamp Current Line
+              </button>
+              <button id="stopSyncSessionBtn" type="button" class="hidden px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs font-medium">
+                Stop
+              </button>
+              <span id="syncClockBadge" class="ml-auto font-mono text-xs text-neutral-500">00:00.0</span>
+            </div>
+            <div id="syncPreviewBox" class="hidden p-3 rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 space-y-2">
+              <div class="w-full aspect-video max-h-40 rounded-lg overflow-hidden bg-black">
+                <div id="syncYtMount" class="w-full h-full"></div>
+              </div>
+              <div class="text-center py-1">
+                <div class="text-[11px] text-neutral-400">Next line to stamp (<span id="syncLineCounter">0/0</span>):</div>
+                <div id="syncCurrentLineText" class="font-zh text-base font-semibold mt-0.5">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between gap-3">
+        <span id="addSongError" class="text-xs text-brand-500 truncate"></span>
+        <div class="flex items-center gap-2">
+          <button id="saveAndPlayBtn" type="button" class="px-4 py-2 rounded-xl bg-brand-500 text-white text-xs sm:text-sm font-medium hover:bg-brand-600 transition-colors">
+            Save &amp; Play Song
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Results Summary -->
+  <div id="resultsModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-xl">
+      <div class="text-center space-y-1">
+        <div class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 mb-1">
+          <i data-lucide="trophy" class="w-5 h-5"></i>
+        </div>
+        <h3 class="text-xl font-semibold">Song Complete</h3>
+        <p id="resSongLabel" class="text-xs text-neutral-500 dark:text-neutral-400"></p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5 text-center">
+        <div class="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200/80 dark:border-neutral-800">
+          <div class="text-[11px] text-neutral-400">Score</div>
+          <div id="resScore" class="text-lg font-semibold tabular-nums mt-0.5">0</div>
+        </div>
+        <div class="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200/80 dark:border-neutral-800">
+          <div class="text-[11px] text-neutral-400">Accuracy</div>
+          <div id="resAccuracy" class="text-lg font-semibold tabular-nums mt-0.5">0%</div>
+        </div>
+        <div class="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200/80 dark:border-neutral-800">
+          <div class="text-[11px] text-neutral-400">Best Streak</div>
+          <div id="resStreak" class="text-lg font-semibold tabular-nums mt-0.5">0</div>
+        </div>
+      </div>
+
+      <div id="resMissedSection" class="space-y-2">
+        <div class="text-xs font-medium text-neutral-500">Words to review</div>
+        <div id="resMissedList" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto custom-scroll"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="resReplayBtn" type="button" class="py-2.5 rounded-xl bg-brand-500 text-white text-sm font-medium hover:bg-brand-600 transition-colors">Play Again</button>
+        <button id="resLibraryBtn" type="button" class="py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 text-sm font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors">Library</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Deploy on GitHub Pages / Export JSON -->
+  <div id="deployModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold">Deploy on GitHub Pages</h3>
+        <button id="closeDeployModalBtn" type="button" class="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 dark:hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
+        YueCi is a zero-backend static web app. Everything runs in the browser with YouTube IFrame API, LRCLIB, and pinyin-pro — no server or API keys required.
+      </p>
+      <ol class="text-xs space-y-2 list-decimal list-inside text-neutral-700 dark:text-neutral-300">
+        <li>Create a new GitHub repository (e.g. <code>yueci</code>).</li>
+        <li>Upload this file as <code>index.html</code> to the root of the <code>main</code> branch.</li>
+        <li>Go to <strong>Settings → Pages</strong>, choose <strong>Deploy from a branch → main / (root)</strong>, and click <strong>Save</strong>.</li>
+      </ol>
+      <div class="pt-2 border-t border-neutral-200 dark:border-neutral-800 space-y-2">
+        <div class="text-xs font-medium">Custom Library Backup</div>
+        <div class="flex gap-2">
+          <button id="downloadJsonBtn" type="button" class="flex-1 py-2 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800">
+            Export JSON
+          </button>
+          <label class="flex-1 py-2 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 text-center cursor-pointer">
+            Import JSON
+            <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtle Toast -->
+  <div id="toastEl" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs font-medium shadow-lg transition-all"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CURATED STARTER SONGS (Verified YouTube IDs + Timed LRC)
+    // =========================================================================
+    const CURATED_SONGS = [
+      {
+        id: 'curated-moon',
+        youtubeId: 'znX5F09ysr0',
+        title: '月亮代表我的心',
+        enTitle: 'The Moon Represents My Heart',
+        artist: '邓丽君 Teresa Teng',
+        level: 'beginner',
+        duration: 206,
+        custom: false,
+        lrc: '',
+        lrclibQuery: '月亮代表我的心 邓丽君'
+      },
+      {
+        id: 'curated-tonghua',
+        youtubeId: '0FJ1BCbTlXg',
+        title: '童话',
+        enTitle: 'Fairy Tale',
+        artist: '光良 Michael Wong',
+        level: 'beginner',
+        duration: 245,
+        custom: false,
+        lrc: '',
+        lrclibQuery: '童话 光良'
+      },
+      {
+        id: 'curated-yanyuan',
+        youtubeId: '2SYLFTqz9U0',
+        title: '演员',
+        enTitle: 'Actor',
+        artist: '薛之谦 Joker Xue',
+        level: 'intermediate',
+        duration: 261,
+        custom: false,
+        lrc: '',
+        lrclibQuery: '演员 薛之谦'
+      },
+      {
+        id: 'curated-daoxiang',
+        youtubeId: 'sHD_z90ZKV0',
+        title: '稻香',
+        enTitle: 'Rice Field',
+        artist: '周杰伦 Jay Chou',
+        level: 'advanced',
+        duration: 224,
+        custom: false,
+        lrc: '',
+        lrclibQuery: '稻香 周杰伦'
+      }
+    ];
+
+    const FALLBACK_HSK_WORDS = [
+      '爱', '心', '梦', '天', '风', '光', '月', '星', '笑', '哭', '走', '看', '听', '说', '想',
+      '时间', '世界', '自己', '我们', '你们', '他们', '如果', '因为', '所以', '但是', '已经',
+      '永远', '快乐', '幸福', '希望', '回忆', '明天', '今天', '过去', '未来', '温柔', '安静',
+      '眼泪', '微笑', '故事', '天空', '海洋', '城市', '阳光', '夜晚', '声音', '朋友', '青春'
+    ];
+
+    // =========================================================================
+    // 2. APP STATE
+    // =========================================================================
+    const STORAGE_KEY = 'yueci_custom_songs_v1';
+    const THEME_KEY = 'yueci_theme_v1';
+
+    const state = {
+      songs: [],
+      filter: 'all',
+      search: '',
+      soundEnabled: true,
+      darkMode: false,
+
+      // Setup modal
+      selectedSong: null,
+      setupMode: 'choice',
+      setupDifficulty: 'beginner',
+
+      // Active game state
+      view: 'library', // 'library' | 'game'
+      game: {
+        song: null,
+        mode: 'choice',
+        difficulty: 'beginner',
+        lines: [],         // [{ time, endTime, raw, tokens: [{ text, isZh, pinyinTone, pinyinPlain, isBlank, answered, missed, id }] }]
+        blanks: [],        // flat list of { blankId, lineIdx, tokenIdx, token }
+        currentBlankPtr: 0,
+        activeLineIdx: 0,
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+        hits: 0,
+        misses: 0,
+        missedWords: [],
+        showPinyin: true,
+        autoPause: true,
+        waitingForBlank: false,
+        syncOffset: 0,
+        playbackRate: 1,
+        isPlaying: false,
+        useTimerFallback: false,
+        timerSeconds: 0,
+        lastTickMs: 0,
+        pollId: null,
+        finished: false,
+        currentOptions: [],
+        currentOptionBlankId: null
+      },
+
+      // Add song / Tap-to-sync state
+      addTab: 'lrclib',
+      sync: {
+        active: false,
+        lines: [],
+        idx: 0,
+        stamped: [],
+        seconds: 0,
+        intervalId: null,
+        ytPlayer: null
+      }
+    };
+
+    let ytApiReady = false;
+    let ytPlayer = null;
+    let audioCtx = null;
+
+    // =========================================================================
+    // 3. UTILITIES: PINYIN, SEGMENTATION, LRC PARSER, AUDIO FX, YOUTUBE ID
+    // =========================================================================
+    function getPinyin(text, withTone = true) {
+      if (window.pinyinPro && typeof window.pinyinPro.pinyin === 'function') {
+        try {
+          return window.pinyinPro.pinyin(text, {
+            toneType: withTone ? 'symbol' : 'none',
+            v: true
+          });
+        } catch (e) {}
+      }
+      return '';
+    }
+
+    function normalizePinyinInput(str) {
+      return (str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/ü/g, 'v')
+        .replace(/[^a-z0-9\u4e00-\u9fff]/g, '');
+    }
+
+    function isChineseChar(ch) {
+      return /[\u4e00-\u9fff]/.test(ch);
+    }
+
+    function segmentChineseLine(line) {
+      const tokens = [];
+      if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+        const segmenter = new Intl.Segmenter('zh', { granularity: 'word' });
+        for (const seg of segmenter.segment(line)) {
+          const text = seg.segment;
+          if (!text) continue;
+          const isZh = /[\u4e00-\u9fff]/.test(text);
+          // Break very long Chinese segments (>3 chars) into 2-char chunks for better gameplay
+          if (isZh && text.length > 3) {
+            for (let i = 0; i < text.length; i += 2) {
+              const part = text.slice(i, i + 2);
+              tokens.push(makeToken(part, true));
+            }
+          } else {
+            tokens.push(makeToken(text, isZh));
+          }
+        }
+      } else {
+        // Fallback: group consecutive Chinese characters in pairs
+        let buf = '';
+        for (const ch of line) {
+          if (isChineseChar(ch)) {
+            buf += ch;
+            if (buf.length === 2) {
+              tokens.push(makeToken(buf, true));
+              buf = '';
+            }
+          } else {
+            if (buf) {
+              tokens.push(makeToken(buf, true));
+              buf = '';
+            }
+            tokens.push(makeToken(ch, false));
+          }
+        }
+        if (buf) tokens.push(makeToken(buf, true));
+      }
+      return tokens;
+    }
+
+    function makeToken(text, isZh) {
+      return {
+        text,
+        isZh,
+        pinyinTone: isZh ? getPinyin(text, true) : '',
+        pinyinPlain: isZh ? normalizePinyinInput(getPinyin(text, false)) : '',
+        isBlank: false,
+        answered: false,
+        missed: false,
+        blankId: null
+      };
+    }
+
+    function parseLRC(lrcText) {
+      const lines = [];
+      const regex = /\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]/g;
+      const rawLines = (lrcText || '').split(/\r?\n/);
+
+      for (const rawLine of rawLines) {
+        const timestamps = [];
+        let match;
+        regex.lastIndex = 0;
+        while ((match = regex.exec(rawLine)) !== null) {
+          const min = parseInt(match[1], 10);
+          const sec = parseInt(match[2], 10);
+          const msStr = match[3] || '0';
+          const ms = parseInt(msStr.padEnd(3, '0'), 10);
+          timestamps.push(min * 60 + sec + ms / 1000);
+        }
+        const text = rawLine.replace(regex, '').trim();
+        if (!text || timestamps.length === 0) continue;
+        // Skip metadata-only or instrumental markers
+        if (/^(作词|作曲|编曲|演唱|制作|混音|词|曲)\s*[:：]/.test(text)) continue;
+
+        for (const t of timestamps) {
+          lines.push({ time: t, endTime: t + 5, raw: text, tokens: [] });
+        }
+      }
+
+      lines.sort((a, b) => a.time - b.time);
+      for (let i = 0; i < lines.length; i++) {
+        const nextTime = i < lines.length - 1 ? lines[i + 1].time : lines[i].time + 6;
+        lines[i].endTime = Math.max(lines[i].time + 1.5, nextTime - 0.15);
+      }
+      return lines;
+    }
+
+    function extractYouTubeId(input) {
+      const str = (input || '').trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(str)) return str;
+      const patterns = [
+        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
+        /[?&]v=([a-zA-Z0-9_-]{11})/
+      ];
+      for (const re of patterns) {
+        const m = str.match(re);
+        if (m) return m[1];
+      }
+      return null;
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function formatLrcTimestamp(sec) {
+      const total = Math.max(0, sec || 0);
+      const m = Math.floor(total / 60);
+      const s = Math.floor(total % 60);
+      const cs = Math.floor((total % 1) * 100);
+      return `[${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}]`;
+    }
+
+    function playFx(type) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+
+        if (type === 'hit') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(587.33, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.09);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        } else if (type === 'miss') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.14);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        } else if (type === 'complete') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now);
+          osc.stop(now + 0.46);
+        }
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastEl');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // =========================================================================
+    // 4. STORAGE & THEME
+    // =========================================================================
+    function loadCustomSongs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCustomSongs() {
+      try {
+        const customs = state.songs.filter(s => s.custom);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(customs));
+      } catch (e) {}
+    }
+
+    function initTheme() {
+      let saved = null;
+      try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+      state.darkMode = saved === 'dark';
+      applyTheme();
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.darkMode);
+      const icon = document.getElementById('themeIcon');
+      if (icon) {
+        icon.setAttribute('data-lucide', state.darkMode ? 'sun' : 'moon');
+        if (window.lucide) lucide.createIcons();
+      }
+      try { localStorage.setItem(THEME_KEY, state.darkMode ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    // =========================================================================
+    // 5. YOUTUBE IFRAME API LOADER
+    // =========================================================================
+    window.onYouTubeIframeAPIReady = function () {
+      ytApiReady = true;
+      if (state.view === 'game' && state.game.song && !state.game.useTimerFallback) {
+        mountGameYouTubePlayer(state.game.song.youtubeId);
+      }
+    };
+
+    function loadYouTubeApiScript() {
+      if (window.YT && window.YT.Player) {
+        ytApiReady = true;
+        return;
+      }
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(tag);
+    }
+
+    function destroyGamePlayer() {
+      if (ytPlayer && typeof ytPlayer.destroy === 'function') {
+        try { ytPlayer.destroy(); } catch (e) {}
+      }
+      ytPlayer = null;
+      const mount = document.getElementById('ytPlayerMount');
+      if (mount) mount.innerHTML = '';
+    }
+
+    function showYouTubeErrorOverlay(errorCode, youtubeId) {
+      const overlay = document.getElementById('ytErrorOverlay');
+      const titleEl = document.getElementById('ytErrorTitle');
+      const descEl = document.getElementById('ytErrorDesc');
+      const extLink = document.getElementById('ytOpenExternalLink');
+      if (extLink) extLink.href = `https://www.youtube.com/watch?v=${youtubeId}`;
+
+      const isHostedHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+      if (errorCode === 101 || errorCode === 150) {
+        titleEl.textContent = `Embedding Disabled (Error ${errorCode})`;
+        descEl.textContent = 'This YouTube upload blocks embedded playback. Paste an embeddable upload link below, or use Practice Timer.';
+      } else if (errorCode === 153 || !isHostedHttp) {
+        titleEl.textContent = `YouTube Referrer Check (Error ${errorCode || 153})`;
+        descEl.textContent = 'YouTube requires an HTTPS domain (like GitHub Pages) or localhost to verify embedded players. Use Practice Timer here, or deploy index.html to GitHub Pages for live YouTube playback.';
+      } else if (errorCode === 100 || errorCode === 2) {
+        titleEl.textContent = `Video Not Found (Error ${errorCode})`;
+        descEl.textContent = 'This video ID is unavailable or private. Paste a working YouTube link below.';
+      } else {
+        titleEl.textContent = `YouTube Player Error (${errorCode || 'network'})`;
+        descEl.textContent = 'Could not connect to YouTube from this browser context. Try Retry, swap the URL, or run Practice Timer.';
+      }
+      overlay.classList.remove('hidden');
+    }
+
+    function hideYouTubeErrorOverlay() {
+      const overlay = document.getElementById('ytErrorOverlay');
+      if (overlay) overlay.classList.add('hidden');
+    }
+
+    function mountGameYouTubePlayer(youtubeId, useNoCookie = false) {
+      destroyGamePlayer();
+      hideYouTubeErrorOverlay();
+      const mount = document.getElementById('ytPlayerMount');
+      if (!mount) return;
+
+      const host = useNoCookie ? 'https://www.youtube-nocookie.com' : 'https://www.youtube.com';
+      const params = new URLSearchParams({
+        enablejsapi: '1',
+        rel: '0',
+        playsinline: '1',
+        cc_load_policy: '0'
+      });
+      if ((window.location.protocol === 'http:' || window.location.protocol === 'https:') && window.location.origin && window.location.origin !== 'null') {
+        params.set('origin', window.location.origin);
+      }
+
+      const iframe = document.createElement('iframe');
+      iframe.id = 'ytPlayerInner';
+      iframe.className = 'w-full h-full border-0';
+      iframe.src = `${host}/embed/${encodeURIComponent(youtubeId)}?${params.toString()}`;
+      iframe.title = 'YouTube video player';
+      iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+      iframe.allowFullscreen = true;
+      mount.appendChild(iframe);
+
+      if (!ytApiReady || !window.YT || !window.YT.Player) return;
+
+      try {
+        ytPlayer = new YT.Player('ytPlayerInner', {
+          events: {
+            onReady: (e) => {
+              hideYouTubeErrorOverlay();
+              try { e.target.setPlaybackRate(state.game.playbackRate); } catch (err) {}
+            },
+            onStateChange: (e) => {
+              if (e.data === YT.PlayerState.PLAYING) {
+                hideYouTubeErrorOverlay();
+                state.game.isPlaying = true;
+                updatePlayPauseUI();
+              } else if (e.data === YT.PlayerState.PAUSED) {
+                state.game.isPlaying = false;
+                updatePlayPauseUI();
+              } else if (e.data === YT.PlayerState.ENDED) {
+                state.game.isPlaying = false;
+                updatePlayPauseUI();
+                if (!state.game.finished && state.game.mode !== 'karaoke') {
+                  finishGame();
+                }
+              }
+            },
+            onError: (e) => {
+              const code = e && e.data ? e.data : 153;
+              if (!useNoCookie && code === 153) {
+                mountGameYouTubePlayer(youtubeId, true);
+                return;
+              }
+              state.game.isPlaying = false;
+              updatePlayPauseUI();
+              showYouTubeErrorOverlay(code, youtubeId);
+            }
+          }
+        });
+      } catch (err) {
+        showYouTubeErrorOverlay('init', youtubeId);
+      }
+    }
+
+    // =========================================================================
+    // 6. LIBRARY RENDERING & FILTERING
+    // =========================================================================
+    function renderLibrary() {
+      const grid = document.getElementById('songGrid');
+      const emptyEl = document.getElementById('emptyLibraryState');
+      const q = state.search.trim().toLowerCase();
+
+      const filtered = state.songs.filter(song => {
+        if (state.filter === 'custom' && !song.custom) return false;
+        if (['beginner', 'intermediate', 'advanced'].includes(state.filter) && song.level !== state.filter) return false;
+        if (q) {
+          const hay = `${song.title} ${song.enTitle || ''} ${song.artist}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      grid.innerHTML = '';
+      if (filtered.length === 0) {
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      const levelBadge = {
+        beginner: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+        intermediate: 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
+        advanced: 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
+      };
+
+      for (const song of filtered) {
+        const card = document.createElement('div');
+        card.className = 'group bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl overflow-hidden hover:border-neutral-300 dark:hover:border-neutral-700 hover:shadow-md transition-all cursor-pointer flex flex-col';
+        card.dataset.songId = song.id;
+
+        const thumbUrl = `https://i.ytimg.com/vi/${song.youtubeId}/hqdefault.jpg`;
+        const lineCount = song.lrc ? parseLRC(song.lrc).length : 0;
+        const gradients = {
+          beginner: 'from-neutral-900 via-neutral-800 to-stone-800',
+          intermediate: 'from-zinc-900 via-neutral-800 to-neutral-900',
+          advanced: 'from-stone-900 via-neutral-900 to-zinc-800'
+        };
+        const leadChar = (song.title || '词').trim().charAt(0);
+
+        card.innerHTML = `
+          <div class="relative aspect-video bg-gradient-to-br ${gradients[song.level] || gradients.intermediate} overflow-hidden flex items-center justify-center">
+            <span class="font-zh text-6xl font-bold text-white/15 select-none tracking-widest">${escapeHtml(leadChar)}</span>
+            <img src="${thumbUrl}" alt="" class="card-thumb absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300" loading="lazy" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-85"></div>
+            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide ${levelBadge[song.level] || levelBadge.intermediate}">${song.level}</span>
+            ${song.custom ? `<button type="button" data-delete-id="${song.id}" title="Remove custom song" class="delete-song-btn absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-black/60 text-white hover:bg-brand-500 transition-colors"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+            <span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/70 text-white text-[10px] font-mono">${lineCount ? lineCount + ' lines' : 'LRCLIB'}</span>
+          </div>
+          <div class="p-3.5 flex-1 flex flex-col justify-between gap-1.5">
+            <div>
+              <h3 class="font-zh font-semibold text-sm sm:text-base leading-snug group-hover:text-brand-500 transition-colors truncate">${escapeHtml(song.title)}</h3>
+              <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate mt-0.5">${escapeHtml(song.artist)}</p>
+            </div>
+            ${song.enTitle ? `<p class="text-[11px] text-neutral-400 dark:text-neutral-500 truncate">${escapeHtml(song.enTitle)}</p>` : ''}
+          </div>
+        `;
+
+        card.addEventListener('click', (e) => {
+          const delBtn = e.target.closest('.delete-song-btn');
+          if (delBtn) {
+            e.stopPropagation();
+            const idToDel = delBtn.dataset.deleteId;
+            state.songs = state.songs.filter(s => s.id !== idToDel);
+            saveCustomSongs();
+            renderLibrary();
+            showToast('Song removed from your library');
+            return;
+          }
+          openSetupModal(song);
+        });
+
+        const imgEl = card.querySelector('.card-thumb');
+        if (imgEl) {
+          imgEl.addEventListener('error', () => imgEl.classList.add('hidden'));
+        }
+        grid.appendChild(card);
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 7. SETUP MODAL & GAME INITIALIZATION
+    // =========================================================================
+    function openSetupModal(song) {
+      state.selectedSong = song;
+      document.getElementById('setupSongTitle').textContent = song.title;
+      document.getElementById('setupSongArtist').textContent = `${song.artist}${song.enTitle ? ' · ' + song.enTitle : ''}`;
+      updateSetupModalButtons();
+      document.getElementById('setupModal').classList.remove('hidden');
+    }
+
+    function closeSetupModal() {
+      document.getElementById('setupModal').classList.add('hidden');
+    }
+
+    function updateSetupModalButtons() {
+      document.querySelectorAll('.setup-mode-btn').forEach(btn => {
+        const active = btn.dataset.mode === state.setupMode;
+        btn.className = `setup-mode-btn p-3 rounded-xl border text-left transition-all ${
+          active
+            ? 'border-brand-500 bg-brand-50/70 dark:bg-brand-500/15'
+            : 'border-neutral-200 dark:border-neutral-800 hover:border-neutral-300 dark:hover:border-neutral-700'
+        }`;
+      });
+
+      const diffGroup = document.getElementById('setupDifficultyGroup');
+      diffGroup.classList.toggle('opacity-40', state.setupMode === 'karaoke');
+      diffGroup.classList.toggle('pointer-events-none', state.setupMode === 'karaoke');
+
+      document.querySelectorAll('.setup-diff-btn').forEach(btn => {
+        const active = btn.dataset.diff === state.setupDifficulty;
+        btn.className = `setup-diff-btn px-3 py-2.5 rounded-xl border text-left transition-all ${
+          active
+            ? 'border-brand-500 bg-brand-50/70 dark:bg-brand-500/15'
+            : 'border-neutral-200 dark:border-neutral-800 hover:border-neutral-300 dark:hover:border-neutral-700'
+        }`;
+      });
+    }
+
+    // Built-in songs keep only a search query; their timed lyrics are fetched
+    // from LRCLIB when someone plays, so no lyrics are stored in this file.
+    async function ensureSongLyrics(song) {
+      if (song.lrc || !song.lrclibQuery) return true;
+      showToast('Loading lyrics from LRCLIB...');
+      try {
+        const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(song.lrclibQuery)}`);
+        if (!res.ok) throw new Error('LRCLIB unavailable');
+        const list = (await res.json()).filter(it => it && it.syncedLyrics);
+        if (!list.length) throw new Error('No synced lyrics');
+        const target = song.duration || 0;
+        list.sort((a, b) => Math.abs((a.duration || 0) - target) - Math.abs((b.duration || 0) - target));
+        song.lrc = list[0].syncedLyrics;
+        renderLibrary();
+        return true;
+      } catch (e) {
+        showToast('Could not load lyrics from LRCLIB right now. Please try again later.');
+        return false;
+      }
+    }
+
+    function startGame(song, mode, difficulty) {
+      closeSetupModal();
+      clearGameLoop();
+
+      const g = state.game;
+      g.song = song;
+      g.mode = mode;
+      g.difficulty = difficulty;
+      g.score = 0;
+      g.streak = 0;
+      g.bestStreak = 0;
+      g.hits = 0;
+      g.misses = 0;
+      g.missedWords = [];
+      g.currentBlankPtr = 0;
+      g.activeLineIdx = 0;
+      g.waitingForBlank = false;
+      g.syncOffset = 0;
+      g.isPlaying = false;
+      g.useTimerFallback = false;
+      g.timerSeconds = 0;
+      g.finished = false;
+      g.currentOptions = [];
+      g.currentOptionBlankId = null;
+
+      // Parse & segment lyrics
+      const parsed = parseLRC(song.lrc);
+      const zhTokensRef = [];
+      parsed.forEach((line, lineIdx) => {
+        line.tokens = segmentChineseLine(line.raw);
+        line.tokens.forEach((tok, tokenIdx) => {
+          if (tok.isZh) zhTokensRef.push({ lineIdx, tokenIdx, tok });
+        });
+      });
+
+      // Select blanks according to difficulty ratio
+      const ratios = { beginner: 0.12, intermediate: 0.26, advanced: 0.50, expert: 1.0 };
+      const ratio = ratios[difficulty] || 0.15;
+      g.blanks = [];
+
+      if (mode !== 'karaoke' && zhTokensRef.length > 0) {
+        if (difficulty === 'expert') {
+          zhTokensRef.forEach((ref, idx) => {
+            ref.tok.isBlank = true;
+            ref.tok.blankId = idx;
+            g.blanks.push({ blankId: idx, lineIdx: ref.lineIdx, tokenIdx: ref.tokenIdx, token: ref.tok });
+          });
+        } else {
+          // Evenly distributed + slightly randomized selection across lines
+          const targetCount = Math.max(1, Math.round(zhTokensRef.length * ratio));
+          const step = zhTokensRef.length / targetCount;
+          let blankCounter = 0;
+          const used = new Set();
+          for (let i = 0; i < targetCount; i++) {
+            const base = Math.floor(i * step);
+            const windowEnd = Math.min(zhTokensRef.length - 1, Math.floor((i + 1) * step) - 1);
+            const pick = base + Math.floor(Math.random() * Math.max(1, windowEnd - base + 1));
+            if (!used.has(pick)) {
+              used.add(pick);
+              const ref = zhTokensRef[pick];
+              ref.tok.isBlank = true;
+              ref.tok.blankId = blankCounter;
+              g.blanks.push({ blankId: blankCounter, lineIdx: ref.lineIdx, tokenIdx: ref.tokenIdx, token: ref.tok });
+              blankCounter++;
+            }
+          }
+          g.blanks.sort((a, b) => a.lineIdx - b.lineIdx || a.tokenIdx - b.tokenIdx);
+          g.blanks.forEach((b, idx) => {
+            b.blankId = idx;
+            b.token.blankId = idx;
+          });
+        }
+      }
+
+      g.lines = parsed;
+
+      // Switch views
+      state.view = 'game';
+      document.getElementById('libraryView').classList.add('hidden');
+      document.getElementById('gameView').classList.remove('hidden');
+      document.getElementById('resultsModal').classList.add('hidden');
+      document.getElementById('timerFallbackOverlay').classList.add('hidden');
+      hideYouTubeErrorOverlay();
+      const localAudio = document.getElementById('localAudioEl');
+      if (localAudio) { localAudio.pause(); localAudio.removeAttribute('src'); }
+      document.getElementById('timerModeHeading').textContent = 'Practice Timer Mode';
+
+      // Update header labels
+      document.getElementById('gameSongTitle').textContent = song.title;
+      const modeLabel = mode === 'choice' ? 'Choice Mode' : mode === 'write' ? 'Write Mode' : 'Karaoke Mode';
+      const diffLabel = mode === 'karaoke' ? 'Study' : difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
+      document.getElementById('gameSongMeta').textContent = `${song.artist} · ${modeLabel} · ${diffLabel}`;
+      document.getElementById('offsetDisplay').textContent = '0.0s';
+      document.getElementById('speedSelect').value = String(g.playbackRate);
+
+      // Show/hide mode panels
+      const isKaraoke = mode === 'karaoke';
+      document.getElementById('gameStatsBar').classList.toggle('hidden', isKaraoke);
+      document.getElementById('gameLyricStage').classList.toggle('hidden', isKaraoke);
+      document.getElementById('choicePanel').classList.toggle('hidden', mode !== 'choice');
+      document.getElementById('writePanel').classList.toggle('hidden', mode !== 'write');
+      document.getElementById('karaokePanel').classList.toggle('hidden', !isKaraoke);
+      document.getElementById('skipBlankBtn').classList.toggle('hidden', isKaraoke);
+      document.getElementById('waitingBanner').classList.add('hidden');
+
+      if (isKaraoke) {
+        renderKaraokeList();
+      } else {
+        updateGameStats();
+        renderLyricStage();
+        if (mode === 'choice') prepareChoiceOptions();
+        if (mode === 'write') {
+          const inp = document.getElementById('writeInput');
+          inp.value = '';
+          document.getElementById('writeHintText').textContent = '';
+          setTimeout(() => inp.focus(), 120);
+        }
+      }
+
+      mountGameYouTubePlayer(song.youtubeId);
+      updatePlayPauseUI();
+      startGameLoop();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function exitGame() {
+      clearGameLoop();
+      destroyGamePlayer();
+      state.view = 'library';
+      document.getElementById('gameView').classList.add('hidden');
+      document.getElementById('resultsModal').classList.add('hidden');
+      document.getElementById('libraryView').classList.remove('hidden');
+      renderLibrary();
+    }
+
+    // =========================================================================
+    // 8. PLAYBACK CONTROL & SYNC LOOP
+    // =========================================================================
+    function getLocalAudio() {
+      const el = document.getElementById('localAudioEl');
+      return el && el.src ? el : null;
+    }
+
+    function getPlaybackTime() {
+      const g = state.game;
+      if (g.useTimerFallback) {
+        const audio = getLocalAudio();
+        if (audio) return audio.currentTime || 0;
+        return g.timerSeconds;
+      }
+      if (ytPlayer && typeof ytPlayer.getCurrentTime === 'function') {
+        try { return ytPlayer.getCurrentTime() || 0; } catch (e) { return 0; }
+      }
+      return 0;
+    }
+
+    function playMedia() {
+      const g = state.game;
+      if (g.useTimerFallback) {
+        const audio = getLocalAudio();
+        if (audio) {
+          audio.playbackRate = g.playbackRate;
+          audio.play().catch(() => {});
+        }
+        g.isPlaying = true;
+        g.lastTickMs = performance.now();
+        updatePlayPauseUI();
+        return;
+      }
+      if (ytPlayer && typeof ytPlayer.playVideo === 'function') {
+        try { ytPlayer.playVideo(); } catch (e) {}
+      }
+    }
+
+    function pauseMedia() {
+      const g = state.game;
+      if (g.useTimerFallback) {
+        const audio = getLocalAudio();
+        if (audio) audio.pause();
+        g.isPlaying = false;
+        updatePlayPauseUI();
+        return;
+      }
+      if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+        try { ytPlayer.pauseVideo(); } catch (e) {}
+      }
+    }
+
+    function seekMedia(seconds) {
+      const g = state.game;
+      const target = Math.max(0, seconds);
+      if (g.useTimerFallback) {
+        g.timerSeconds = target;
+        g.lastTickMs = performance.now();
+        const audio = getLocalAudio();
+        if (audio) audio.currentTime = target;
+        updateTimerUI(target);
+        return;
+      }
+      if (ytPlayer && typeof ytPlayer.seekTo === 'function') {
+        try { ytPlayer.seekTo(target, true); } catch (e) {}
+      }
+    }
+
+    function updateTimerUI(sec) {
+      const g = state.game;
+      const total = (g.lines.length ? Math.ceil(g.lines[g.lines.length - 1].endTime + 2) : (g.song && g.song.duration) || 200);
+      const clock = document.getElementById('timerClockDisplay');
+      const dur = document.getElementById('timerDurationDisplay');
+      const scrub = document.getElementById('timerScrubber');
+      if (clock) clock.textContent = formatTime(sec);
+      if (dur) dur.textContent = `/ ${formatTime(total)}`;
+      if (scrub) {
+        scrub.max = String(total);
+        scrub.value = String(Math.min(total, sec));
+      }
+    }
+
+    function enableTimerFallback(enable, autoStart = false) {
+      const g = state.game;
+      g.useTimerFallback = enable;
+      hideYouTubeErrorOverlay();
+      const overlay = document.getElementById('timerFallbackOverlay');
+      const toggleBtn = document.getElementById('toggleTimerModeBtn');
+      if (enable) {
+        destroyGamePlayer();
+        overlay.classList.remove('hidden');
+        toggleBtn.textContent = 'Use YouTube';
+        // Jump right before first lyric so the game starts immediately instead of waiting in silence
+        const firstLineTime = g.lines.length ? Math.max(0, g.lines[0].time - 1.5) : 0;
+        if (g.timerSeconds < firstLineTime && !getLocalAudio()) {
+          g.timerSeconds = firstLineTime;
+        }
+        g.lastTickMs = performance.now();
+        updateTimerUI(g.timerSeconds);
+        if (autoStart) {
+          playMedia();
+        }
+      } else {
+        const audio = getLocalAudio();
+        if (audio) audio.pause();
+        overlay.classList.add('hidden');
+        toggleBtn.textContent = 'Practice Timer';
+        g.isPlaying = false;
+        updatePlayPauseUI();
+        if (g.song) mountGameYouTubePlayer(g.song.youtubeId);
+      }
+    }
+
+    function clearGameLoop() {
+      if (state.game.pollId) {
+        clearInterval(state.game.pollId);
+        state.game.pollId = null;
+      }
+    }
+
+    function startGameLoop() {
+      clearGameLoop();
+      state.game.lastTickMs = performance.now();
+      state.game.pollId = setInterval(gameTick, 100);
+    }
+
+    function gameTick() {
+      const g = state.game;
+      if (state.view !== 'game' || g.finished) return;
+
+      // Advance fallback timer (or local audio) if active
+      if (g.useTimerFallback && g.isPlaying) {
+        const audio = getLocalAudio();
+        if (audio) {
+          g.timerSeconds = audio.currentTime || 0;
+        } else {
+          const now = performance.now();
+          const dt = (now - g.lastTickMs) / 1000;
+          g.lastTickMs = now;
+          g.timerSeconds += dt * g.playbackRate;
+        }
+        updateTimerUI(g.timerSeconds);
+
+        const lastLine = g.lines[g.lines.length - 1];
+        if (lastLine && g.timerSeconds > lastLine.endTime + 3) {
+          pauseMedia();
+          if (g.mode !== 'karaoke') finishGame();
+          return;
+        }
+      }
+
+      const t = getPlaybackTime() + g.syncOffset;
+      if (g.lines.length === 0) return;
+
+      // Determine current line by timestamp
+      let lineIdx = 0;
+      for (let i = 0; i < g.lines.length; i++) {
+        if (t >= g.lines[i].time - 0.15) {
+          lineIdx = i;
+        } else {
+          break;
+        }
+      }
+
+      // Check LyricsTraining Auto-Pause rule
+      if (g.mode !== 'karaoke' && g.currentBlankPtr < g.blanks.length) {
+        const curBlank = g.blanks[g.currentBlankPtr];
+        const blankLine = g.lines[curBlank.lineIdx];
+
+        // Lock displayed line to the unanswered blank's line if playback passed it
+        if (t >= blankLine.endTime && !curBlank.token.answered && !curBlank.token.missed) {
+          if (g.autoPause) {
+            if (!g.waitingForBlank) {
+              g.waitingForBlank = true;
+              pauseMedia();
+              document.getElementById('waitingBanner').classList.remove('hidden');
+              document.getElementById('waitingBanner').classList.add('flex');
+              g.activeLineIdx = curBlank.lineIdx;
+              renderLyricStage();
+            }
+            return;
+          } else {
+            // Flow mode: mark as missed and advance
+            markBlankMissed(true);
+          }
+        }
+      }
+
+      if (lineIdx !== g.activeLineIdx) {
+        g.activeLineIdx = lineIdx;
+        if (g.mode === 'karaoke') {
+          highlightKaraokeLine(lineIdx);
+        } else {
+          renderLyricStage();
+        }
+      }
+    }
+
+    function updatePlayPauseUI() {
+      const g = state.game;
+      const icon = document.getElementById('playPauseIcon');
+      const label = document.getElementById('playPauseLabel');
+      if (icon) icon.setAttribute('data-lucide', g.isPlaying ? 'pause' : 'play');
+      if (label) label.textContent = g.isPlaying ? 'Pause' : 'Play';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 9. LYRIC STAGE, CHOICE MODE, WRITE MODE & KARAOKE RENDERING
+    // =========================================================================
+    function renderTokenHtml(tok, isCurrentBlank, isWaiting) {
+      if (!tok.isZh) {
+        return `<span class="text-neutral-400 dark:text-neutral-500">${escapeHtml(tok.text)}</span>`;
+      }
+
+      if (tok.isBlank && !tok.answered && !tok.missed) {
+        const dots = '•'.repeat(Math.max(1, tok.text.length));
+        const activeClass = isCurrentBlank
+          ? `border-brand-500 bg-brand-50 dark:bg-brand-500/20 text-brand-600 dark:text-red-300 ${isWaiting ? 'blank-waiting' : ''}`
+          : 'border-neutral-300 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 text-neutral-400';
+        return `<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg border-2 border-dashed font-mono text-base sm:text-lg min-w-[2.4rem] ${activeClass}">${dots}</span>`;
+      }
+
+      let colorClass = '';
+      if (tok.isBlank && tok.answered) {
+        colorClass = 'text-emerald-600 dark:text-emerald-400 font-semibold animate-pop';
+      } else if (tok.isBlank && tok.missed) {
+        colorClass = 'text-brand-500 underline decoration-dotted underline-offset-4';
+      }
+
+      const pinyinHtml = tok.pinyinTone ? `<rt>${escapeHtml(tok.pinyinTone)}</rt>` : '';
+      return `<ruby class="${colorClass}">${escapeHtml(tok.text)}${pinyinHtml}</ruby>`;
+    }
+
+    function renderLyricStage() {
+      const g = state.game;
+      const stage = document.getElementById('gameLyricStage');
+      stage.classList.toggle('hide-pinyin', !g.showPinyin);
+
+      const prevEl = document.getElementById('prevLineEl');
+      const activeEl = document.getElementById('activeLineEl');
+      const nextEl = document.getElementById('nextLineEl');
+
+      const idx = g.activeLineIdx;
+      const prevLine = idx > 0 ? g.lines[idx - 1] : null;
+      const activeLine = g.lines[idx] || null;
+      const nextLine = idx < g.lines.length - 1 ? g.lines[idx + 1] : null;
+
+      prevEl.textContent = prevLine ? prevLine.raw : '';
+      nextEl.textContent = nextLine ? nextLine.raw : '';
+
+      if (!activeLine) {
+        activeEl.innerHTML = '<span class="text-sm text-neutral-400">Press Play to start</span>';
+        return;
+      }
+
+      const curBlank = g.currentBlankPtr < g.blanks.length ? g.blanks[g.currentBlankPtr] : null;
+      activeEl.innerHTML = activeLine.tokens
+        .map(tok => {
+          const isCur = curBlank && tok.blankId === curBlank.blankId;
+          return renderTokenHtml(tok, isCur, g.waitingForBlank);
+        })
+        .join('');
+    }
+
+    function prepareChoiceOptions() {
+      const g = state.game;
+      const panel = document.getElementById('choicePanel');
+      if (g.mode !== 'choice') return;
+
+      if (g.currentBlankPtr >= g.blanks.length) {
+        panel.innerHTML = '<div class="col-span-2 text-center py-4 text-sm text-emerald-600 dark:text-emerald-400 font-medium">All gaps completed! Enjoy the rest of the song.</div>';
+        return;
+      }
+
+      const curBlank = g.blanks[g.currentBlankPtr];
+      if (g.currentOptionBlankId !== curBlank.blankId) {
+        g.currentOptionBlankId = curBlank.blankId;
+        const target = curBlank.token;
+
+        // Collect distractor pool from song's other Chinese tokens
+        const songPool = [];
+        const seen = new Set([target.text]);
+        for (const line of g.lines) {
+          for (const t of line.tokens) {
+            if (t.isZh && !seen.has(t.text)) {
+              seen.add(t.text);
+              songPool.push(t.text);
+            }
+          }
+        }
+
+        // Prefer distractors of same character length
+        const sameLen = songPool.filter(w => w.length === target.text.length);
+        const otherLen = songPool.filter(w => w.length !== target.text.length);
+        const hskFallback = FALLBACK_HSK_WORDS.filter(w => !seen.has(w) && w.length === target.text.length);
+        const combined = [...shuffle(sameLen), ...shuffle(hskFallback), ...shuffle(otherLen), ...shuffle(FALLBACK_HSK_WORDS)];
+
+        const distractors = [];
+        for (const w of combined) {
+          if (distractors.length >= 3) break;
+          if (w !== target.text && !distractors.includes(w)) distractors.push(w);
+        }
+
+        const opts = shuffle([target.text, ...distractors]).map(text => ({
+          text,
+          pinyinTone: getPinyin(text, true),
+          isCorrect: text === target.text
+        }));
+        g.currentOptions = opts;
+      }
+
+      panel.innerHTML = '';
+      g.currentOptions.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-opt-btn relative p-4 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 hover:border-brand-500 dark:hover:border-brand-500 hover:bg-brand-50/40 dark:hover:bg-brand-500/10 transition-all text-center group focus:outline-none';
+        btn.innerHTML = `
+          <span class="absolute top-2.5 left-3 text-[11px] font-mono text-neutral-400">${i + 1}</span>
+          <div class="font-zh text-xl sm:text-2xl font-medium">${escapeHtml(opt.text)}</div>
+          ${g.showPinyin && opt.pinyinTone ? `<div class="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">${escapeHtml(opt.pinyinTone)}</div>` : ''}
+        `;
+        btn.addEventListener('click', () => handleChoiceClick(opt, btn));
+        panel.appendChild(btn);
+      });
+    }
+
+    function handleChoiceClick(opt, btnEl) {
+      const g = state.game;
+      if (g.finished || g.currentBlankPtr >= g.blanks.length) return;
+
+      if (opt.isCorrect) {
+        acceptCurrentBlank();
+      } else {
+        playFx('miss');
+        g.streak = 0;
+        g.misses++;
+        updateGameStats();
+        if (btnEl) {
+          btnEl.classList.add('animate-shake', 'border-brand-500', 'bg-brand-50', 'dark:bg-brand-500/20');
+          setTimeout(() => btnEl.classList.remove('animate-shake'), 350);
+        }
+      }
+    }
+
+    function checkWriteInput(isManualSubmit = false) {
+      const g = state.game;
+      if (g.mode !== 'write' || g.finished || g.currentBlankPtr >= g.blanks.length) return;
+
+      const inp = document.getElementById('writeInput');
+      const rawVal = inp.value.trim();
+      if (!rawVal) return;
+
+      const curBlank = g.blanks[g.currentBlankPtr];
+      const target = curBlank.token;
+      const normInput = normalizePinyinInput(rawVal);
+      const normHanzi = normalizePinyinInput(target.text);
+      const normPinyin = target.pinyinPlain;
+
+      // Also accept 'u' where target has 'v' (e.g., lv vs lu / nv vs nu)
+      const normPinyinU = normPinyin.replace(/v/g, 'u');
+      const normInputU = normInput.replace(/v/g, 'u');
+
+      const isMatch =
+        rawVal === target.text ||
+        normInput === normHanzi ||
+        (normPinyin && (normInput === normPinyin || normInputU === normPinyinU));
+
+      if (isMatch) {
+        inp.value = '';
+        document.getElementById('writeHintText').textContent = '';
+        acceptCurrentBlank();
+      } else if (isManualSubmit) {
+        playFx('miss');
+        g.streak = 0;
+        g.misses++;
+        updateGameStats();
+        inp.classList.add('animate-shake', 'border-brand-500');
+        setTimeout(() => inp.classList.remove('animate-shake', 'border-brand-500'), 350);
+      }
+    }
+
+    function acceptCurrentBlank() {
+      const g = state.game;
+      const curBlank = g.blanks[g.currentBlankPtr];
+      if (!curBlank) return;
+
+      curBlank.token.answered = true;
+      g.hits++;
+      g.streak++;
+      if (g.streak > g.bestStreak) g.bestStreak = g.streak;
+      g.score += 100 + Math.min(g.streak, 10) * 15;
+      playFx('hit');
+
+      g.currentBlankPtr++;
+      const wasWaiting = g.waitingForBlank;
+      g.waitingForBlank = false;
+      document.getElementById('waitingBanner').classList.add('hidden');
+      document.getElementById('waitingBanner').classList.remove('flex');
+
+      updateGameStats();
+      renderLyricStage();
+      if (g.mode === 'choice') prepareChoiceOptions();
+
+      if (wasWaiting) {
+        // Resume playback smoothly if no more unanswered blanks on this same line
+        const nextBlank = g.blanks[g.currentBlankPtr];
+        if (!nextBlank || nextBlank.lineIdx !== curBlank.lineIdx) {
+          playMedia();
+        }
+      }
+
+      if (g.currentBlankPtr >= g.blanks.length) {
+        setTimeout(() => finishGame(), 900);
+      }
+    }
+
+    function markBlankMissed(silent = false) {
+      const g = state.game;
+      if (g.currentBlankPtr >= g.blanks.length) return;
+
+      const curBlank = g.blanks[g.currentBlankPtr];
+      curBlank.token.missed = true;
+      g.misses++;
+      g.streak = 0;
+      g.missedWords.push({
+        text: curBlank.token.text,
+        pinyin: curBlank.token.pinyinTone
+      });
+      if (!silent) playFx('miss');
+
+      g.currentBlankPtr++;
+      const wasWaiting = g.waitingForBlank;
+      g.waitingForBlank = false;
+      document.getElementById('waitingBanner').classList.add('hidden');
+      document.getElementById('waitingBanner').classList.remove('flex');
+
+      if (g.mode === 'write') {
+        document.getElementById('writeInput').value = '';
+        document.getElementById('writeHintText').textContent = '';
+      }
+
+      updateGameStats();
+      renderLyricStage();
+      if (g.mode === 'choice') prepareChoiceOptions();
+
+      if (wasWaiting) playMedia();
+
+      if (g.currentBlankPtr >= g.blanks.length) {
+        setTimeout(() => finishGame(), 900);
+      }
+    }
+
+    function replayCurrentLine() {
+      const g = state.game;
+      if (g.lines.length === 0) return;
+      const targetLineIdx =
+        g.waitingForBlank && g.currentBlankPtr < g.blanks.length
+          ? g.blanks[g.currentBlankPtr].lineIdx
+          : g.activeLineIdx;
+      const line = g.lines[targetLineIdx];
+      if (!line) return;
+
+      g.waitingForBlank = false;
+      document.getElementById('waitingBanner').classList.add('hidden');
+      document.getElementById('waitingBanner').classList.remove('flex');
+      seekMedia(Math.max(0, line.time - g.syncOffset - 0.35));
+      playMedia();
+    }
+
+    function updateGameStats() {
+      const g = state.game;
+      const totalBlanks = g.blanks.length;
+      const done = g.currentBlankPtr;
+      const attempts = g.hits + g.misses;
+      const acc = attempts > 0 ? Math.round((g.hits / attempts) * 100) : 100;
+
+      document.getElementById('statScore').textContent = g.score.toLocaleString();
+      document.getElementById('statStreak').textContent = g.streak > 1 ? `x${g.streak}` : String(g.streak);
+      document.getElementById('statProgress').textContent = `${done} / ${totalBlanks}`;
+      document.getElementById('statAccuracy').textContent = `${acc}%`;
+
+      const pct = totalBlanks > 0 ? Math.round((done / totalBlanks) * 100) : 0;
+      document.getElementById('gameProgressBar').style.width = `${pct}%`;
+    }
+
+    function finishGame() {
+      const g = state.game;
+      if (g.finished) return;
+      g.finished = true;
+      pauseMedia();
+      playFx('complete');
+
+      const attempts = g.hits + g.misses;
+      const acc = attempts > 0 ? Math.round((g.hits / attempts) * 100) : 100;
+
+      document.getElementById('resSongLabel').textContent = `${g.song.title} · ${g.song.artist}`;
+      document.getElementById('resScore').textContent = g.score.toLocaleString();
+      document.getElementById('resAccuracy').textContent = `${acc}%`;
+      document.getElementById('resStreak').textContent = String(g.bestStreak);
+
+      const missedSection = document.getElementById('resMissedSection');
+      const missedList = document.getElementById('resMissedList');
+      missedList.innerHTML = '';
+
+      if (g.missedWords.length === 0) {
+        missedSection.classList.add('hidden');
+      } else {
+        missedSection.classList.remove('hidden');
+        const unique = [];
+        const seen = new Set();
+        for (const m of g.missedWords) {
+          if (!seen.has(m.text)) {
+            seen.add(m.text);
+            unique.push(m);
+          }
+        }
+        for (const item of unique) {
+          const pill = document.createElement('span');
+          pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-neutral-800 text-xs';
+          pill.innerHTML = `<span class="font-zh font-medium">${escapeHtml(item.text)}</span><span class="text-neutral-500">${escapeHtml(item.pinyin)}</span>`;
+          missedList.appendChild(pill);
+        }
+      }
+
+      document.getElementById('resultsModal').classList.remove('hidden');
+    }
+
+    function renderKaraokeList() {
+      const g = state.game;
+      const list = document.getElementById('karaokeList');
+      list.classList.toggle('hide-pinyin', !g.showPinyin);
+      list.innerHTML = '';
+
+      g.lines.forEach((line, idx) => {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.dataset.lineIdx = idx;
+        row.className = 'karaoke-row w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-neutral-50 dark:hover:bg-neutral-800/70 transition-colors flex items-baseline gap-3';
+        const tokensHtml = line.tokens
+          .map(t => t.isZh ? `<ruby>${escapeHtml(t.text)}<rt>${escapeHtml(t.pinyinTone)}</rt></ruby>` : escapeHtml(t.text))
+          .join('');
+        row.innerHTML = `
+          <span class="font-mono text-[11px] text-neutral-400 shrink-0">${formatTime(line.time)}</span>
+          <span class="font-zh text-base sm:text-lg leading-loose">${tokensHtml}</span>
+        `;
+        row.addEventListener('click', () => {
+          seekMedia(Math.max(0, line.time - g.syncOffset));
+          playMedia();
+          highlightKaraokeLine(idx);
+        });
+        list.appendChild(row);
+      });
+    }
+
+    function highlightKaraokeLine(activeIdx) {
+      const rows = document.querySelectorAll('.karaoke-row');
+      rows.forEach((row, i) => {
+        const isAct = i === activeIdx;
+        row.classList.toggle('bg-brand-50', isAct);
+        row.classList.toggle('dark:bg-brand-500/15', isAct);
+        row.classList.toggle('text-brand-600', isAct);
+        row.classList.toggle('dark:text-red-300', isAct);
+        if (isAct) {
+          row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // =========================================================================
+    // 10. ADD ANY YOUTUBE SONG MODAL (LRCLIB + LRC + TAP-TO-SYNC)
+    // =========================================================================
+    function openAddSongModal(prefillUrl = '') {
+      document.getElementById('addSongError').textContent = '';
+      document.getElementById('addSongModal').classList.remove('hidden');
+      if (prefillUrl) {
+        document.getElementById('addYtUrl').value = prefillUrl;
+        detectYouTubeMetadata();
+      }
+    }
+
+    function closeAddSongModal() {
+      stopSyncSession();
+      document.getElementById('addSongModal').classList.add('hidden');
+    }
+
+    function switchAddTab(tabName) {
+      state.addTab = tabName;
+      document.querySelectorAll('.add-tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = `add-tab-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-medium transition-colors ${
+          active
+            ? 'bg-white dark:bg-neutral-900 text-neutral-900 dark:text-white shadow-xs'
+            : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200'
+        }`;
+      });
+      document.getElementById('tabLrclib').classList.toggle('hidden', tabName !== 'lrclib');
+      document.getElementById('tabLrc').classList.toggle('hidden', tabName !== 'lrc');
+      document.getElementById('tabSync').classList.toggle('hidden', tabName !== 'sync');
+    }
+
+    async function detectYouTubeMetadata() {
+      const urlVal = document.getElementById('addYtUrl').value.trim();
+      const ytId = extractYouTubeId(urlVal);
+      const preview = document.getElementById('addYtPreview');
+      if (!ytId) {
+        preview.classList.add('hidden');
+        document.getElementById('addSongError').textContent = 'Enter a valid YouTube link or 11-character Video ID.';
+        return;
+      }
+
+      document.getElementById('addSongError').textContent = '';
+      preview.classList.remove('hidden');
+      const thumbEl = document.getElementById('addYtThumb');
+      thumbEl.classList.remove('hidden');
+      thumbEl.onerror = () => thumbEl.classList.add('hidden');
+      thumbEl.src = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
+      document.getElementById('addYtIdBadge').textContent = `YouTube ID: ${ytId}`;
+      document.getElementById('addYtStatus').textContent = 'Fetching video title...';
+
+      try {
+        const res = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${ytId}&format=json`);
+        if (!res.ok) throw new Error('oEmbed failed');
+        const data = await res.json();
+        document.getElementById('addYtStatus').textContent = data.title || 'YouTube video ready';
+        if (!document.getElementById('addSongTitle').value && data.title) {
+          // Clean common MV suffixes
+          const cleanTitle = data.title
+            .replace(/[\(\[【].*?(Official|MV|Lyrics|歌词|字幕|HD|4K).*?[\)\]】]/gi, '')
+            .trim();
+          document.getElementById('addSongTitle').value = cleanTitle || data.title;
+          document.getElementById('lrclibQueryInput').value = cleanTitle || data.title;
+        }
+        if (!document.getElementById('addSongArtist').value && data.author_name) {
+          document.getElementById('addSongArtist').value = data.author_name;
+        }
+      } catch (e) {
+        document.getElementById('addYtStatus').textContent = 'Video ID detected (enter title & artist below)';
+      }
+    }
+
+    async function searchLrclib() {
+      const q = document.getElementById('lrclibQueryInput').value.trim();
+      const container = document.getElementById('lrclibResults');
+      if (!q) {
+        container.innerHTML = '<p class="text-xs text-brand-500 py-3 text-center">Type a Chinese song title or artist name to search.</p>';
+        return;
+      }
+
+      container.innerHTML = '<p class="text-xs text-neutral-400 py-4 text-center">Searching LRCLIB...</p>';
+      try {
+        const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(q)}`);
+        if (!res.ok) throw new Error('LRCLIB unavailable');
+        const list = await res.json();
+
+        if (!Array.isArray(list) || list.length === 0) {
+          container.innerHTML = '<p class="text-xs text-neutral-400 py-4 text-center">No results found. Try searching just the Chinese title, or paste lyrics in Tab 2 / Tab 3.</p>';
+          return;
+        }
+
+        // Prioritize results with syncedLyrics
+        list.sort((a, b) => (b.syncedLyrics ? 1 : 0) - (a.syncedLyrics ? 1 : 0));
+        container.innerHTML = '';
+
+        list.slice(0, 10).forEach(item => {
+          const hasSynced = Boolean(item.syncedLyrics);
+          const hasPlain = Boolean(item.plainLyrics);
+          if (!hasSynced && !hasPlain) return;
+
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-3 p-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:border-brand-500 transition-colors';
+          row.innerHTML = `
+            <div class="min-w-0">
+              <div class="font-zh text-xs font-semibold truncate">${escapeHtml(item.trackName)}</div>
+              <div class="text-[11px] text-neutral-500 truncate">${escapeHtml(item.artistName)} · ${formatTime(item.duration)}</div>
+            </div>
+            <button type="button" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium ${
+              hasSynced
+                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 hover:bg-emerald-100'
+                : 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'
+            }">
+              ${hasSynced ? 'Use Synced LRC' : 'Send to Tap-Sync'}
+            </button>
+          `;
+
+          row.querySelector('button').addEventListener('click', () => {
+            if (!document.getElementById('addSongTitle').value) {
+              document.getElementById('addSongTitle').value = item.trackName || '';
+            }
+            if (!document.getElementById('addSongArtist').value) {
+              document.getElementById('addSongArtist').value = item.artistName || '';
+            }
+            if (hasSynced) {
+              document.getElementById('lrcTextarea').value = item.syncedLyrics;
+              updateLrcParseStatus();
+              switchAddTab('lrc');
+              showToast('Synced lyrics loaded from LRCLIB');
+            } else {
+              document.getElementById('plainLyricsInput').value = item.plainLyrics;
+              switchAddTab('sync');
+              showToast('Plain lyrics loaded — tap to sync timestamps');
+            }
+          });
+
+          container.appendChild(row);
+        });
+      } catch (e) {
+        container.innerHTML = '<p class="text-xs text-brand-500 py-4 text-center">Could not reach LRCLIB right now. You can paste .lrc lyrics or use Tap-to-Sync.</p>';
+      }
+    }
+
+    function updateLrcParseStatus() {
+      const count = parseLRC(document.getElementById('lrcTextarea').value).length;
+      document.getElementById('lrcParseStatus').textContent = `${count} synced line${count === 1 ? '' : 's'} detected`;
+    }
+
+    // Tap-to-Sync Studio
+    function startSyncSession() {
+      const raw = document.getElementById('plainLyricsInput').value.trim();
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length === 0) {
+        document.getElementById('addSongError').textContent = 'Paste plain Chinese lyrics first (one line per line).';
+        return;
+      }
+      document.getElementById('addSongError').textContent = '';
+
+      stopSyncSession();
+      const s = state.sync;
+      s.active = true;
+      s.lines = lines;
+      s.idx = 0;
+      s.stamped = [];
+      s.seconds = 0;
+
+      document.getElementById('syncPreviewBox').classList.remove('hidden');
+      document.getElementById('stampLineBtn').disabled = false;
+      document.getElementById('stopSyncSessionBtn').classList.remove('hidden');
+      updateSyncDisplay();
+
+      const ytId = extractYouTubeId(document.getElementById('addYtUrl').value);
+      const mount = document.getElementById('syncYtMount');
+      mount.innerHTML = '';
+
+      if (ytId) {
+        const params = new URLSearchParams({ enablejsapi: '1', rel: '0', playsinline: '1' });
+        if ((window.location.protocol === 'http:' || window.location.protocol === 'https:') && window.location.origin && window.location.origin !== 'null') {
+          params.set('origin', window.location.origin);
+        }
+        const iframe = document.createElement('iframe');
+        iframe.id = 'syncYtInner';
+        iframe.className = 'w-full h-full border-0';
+        iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(ytId)}?${params.toString()}`;
+        iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+        iframe.allowFullscreen = true;
+        mount.appendChild(iframe);
+
+        if (ytApiReady && window.YT && window.YT.Player) {
+          try {
+            s.ytPlayer = new YT.Player('syncYtInner', {
+              events: {
+                onReady: (e) => { try { e.target.playVideo(); } catch (err) {} }
+              }
+            });
+          } catch (err) {}
+        }
+      }
+
+      const startMs = performance.now();
+      s.intervalId = setInterval(() => {
+        if (s.ytPlayer && typeof s.ytPlayer.getCurrentTime === 'function') {
+          try { s.seconds = s.ytPlayer.getCurrentTime() || 0; } catch (e) {}
+        } else {
+          s.seconds = (performance.now() - startMs) / 1000;
+        }
+        document.getElementById('syncClockBadge').textContent = formatLrcTimestamp(s.seconds).slice(1, -1);
+      }, 80);
+    }
+
+    function stampSyncLine() {
+      const s = state.sync;
+      if (!s.active || s.idx >= s.lines.length) return;
+      const lineText = s.lines[s.idx];
+      s.stamped.push(`${formatLrcTimestamp(s.seconds)} ${lineText}`);
+      s.idx++;
+      playFx('hit');
+
+      if (s.idx >= s.lines.length) {
+        const finalLrc = s.stamped.join('\n');
+        document.getElementById('lrcTextarea').value = finalLrc;
+        updateLrcParseStatus();
+        stopSyncSession();
+        switchAddTab('lrc');
+        showToast('All lines stamped! Ready to save & play.');
+      } else {
+        updateSyncDisplay();
+      }
+    }
+
+    function updateSyncDisplay() {
+      const s = state.sync;
+      document.getElementById('syncLineCounter').textContent = `${s.idx + 1} / ${s.lines.length}`;
+      document.getElementById('syncCurrentLineText').textContent = s.lines[s.idx] || 'Done';
+    }
+
+    function stopSyncSession() {
+      const s = state.sync;
+      s.active = false;
+      if (s.intervalId) {
+        clearInterval(s.intervalId);
+        s.intervalId = null;
+      }
+      if (s.ytPlayer && typeof s.ytPlayer.destroy === 'function') {
+        try { s.ytPlayer.destroy(); } catch (e) {}
+      }
+      s.ytPlayer = null;
+      document.getElementById('stampLineBtn').disabled = true;
+      document.getElementById('stopSyncSessionBtn').classList.add('hidden');
+      document.getElementById('syncPreviewBox').classList.add('hidden');
+    }
+
+    function saveAndPlayCustomSong() {
+      const errEl = document.getElementById('addSongError');
+      const ytId = extractYouTubeId(document.getElementById('addYtUrl').value);
+      const title = document.getElementById('addSongTitle').value.trim();
+      const artist = document.getElementById('addSongArtist').value.trim() || 'YouTube Artist';
+      const level = document.getElementById('addSongLevel').value;
+      const lrc = document.getElementById('lrcTextarea').value.trim();
+
+      if (!ytId) {
+        errEl.textContent = 'Please enter a valid YouTube URL or Video ID.';
+        return;
+      }
+      if (!title) {
+        errEl.textContent = 'Please enter a song title.';
+        return;
+      }
+      const parsed = parseLRC(lrc);
+      if (parsed.length === 0) {
+        errEl.textContent = 'Please load or paste synced LRC lyrics (use Search LRCLIB or Tap-to-Sync).';
+        return;
+      }
+
+      const newSong = {
+        id: 'custom-' + Date.now(),
+        youtubeId: ytId,
+        title,
+        enTitle: '',
+        artist,
+        level,
+        duration: Math.ceil(parsed[parsed.length - 1].endTime),
+        custom: true,
+        lrc
+      };
+
+      state.songs.unshift(newSong);
+      saveCustomSongs();
+      closeAddSongModal();
+      renderLibrary();
+      showToast(`Added "${title}" to your library`);
+      openSetupModal(newSong);
+    }
+
+    // =========================================================================
+    // 11. EXPORT / IMPORT JSON
+    // =========================================================================
+    function exportLibraryJson() {
+      const customs = state.songs.filter(s => s.custom);
+      const payload = JSON.stringify(customs.length ? customs : state.songs, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'yueci-songs.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Exported library JSON');
+    }
+
+    function importLibraryJson(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || '[]'));
+          if (!Array.isArray(data)) throw new Error('Invalid format');
+          let added = 0;
+          for (const item of data) {
+            if (item && item.youtubeId && item.title && item.lrc) {
+              const exists = state.songs.some(s => s.youtubeId === item.youtubeId && s.title === item.title);
+              if (!exists) {
+                state.songs.unshift({
+                  id: item.id || ('custom-' + Date.now() + '-' + added),
+                  youtubeId: item.youtubeId,
+                  title: item.title,
+                  enTitle: item.enTitle || '',
+                  artist: item.artist || 'Unknown',
+                  level: item.level || 'intermediate',
+                  duration: item.duration || 200,
+                  custom: true,
+                  lrc: item.lrc
+                });
+                added++;
+              }
+            }
+          }
+          saveCustomSongs();
+          renderLibrary();
+          showToast(`Imported ${added} song${added === 1 ? '' : 's'}`);
+        } catch (e) {
+          showToast('Invalid JSON file');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 12. EVENT LISTENERS & BOOTSTRAP
+    // =========================================================================
+    function bindEvents() {
+      document.getElementById('brandBtn').addEventListener('click', () => {
+        if (state.view === 'game') exitGame();
+      });
+
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        applyTheme();
+      });
+
+      document.getElementById('soundToggleBtn').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        const icon = document.getElementById('soundIcon');
+        icon.setAttribute('data-lucide', state.soundEnabled ? 'volume-2' : 'volume-x');
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('openAddSongBtn').addEventListener('click', () => openAddSongModal());
+      document.getElementById('emptyAddBtn').addEventListener('click', () => openAddSongModal());
+      document.getElementById('closeAddSongModalBtn').addEventListener('click', closeAddSongModal);
+
+      document.getElementById('quickUrlForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = document.getElementById('quickUrlInput').value.trim();
+        if (!val) {
+          openAddSongModal();
+          return;
+        }
+        document.getElementById('quickUrlInput').value = '';
+        openAddSongModal(val);
+      });
+
+      // Library filters
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.dataset.filter;
+          document.querySelectorAll('.filter-pill').forEach(b => {
+            const active = b.dataset.filter === state.filter;
+            b.className = active
+              ? 'filter-pill px-3 py-1.5 rounded-full text-xs font-medium bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 transition-colors'
+              : 'filter-pill px-3 py-1.5 rounded-full text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors';
+          });
+          renderLibrary();
+        });
+      });
+
+      document.getElementById('librarySearchInput').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderLibrary();
+      });
+
+      // Setup modal
+      document.getElementById('closeSetupModalBtn').addEventListener('click', closeSetupModal);
+      document.querySelectorAll('.setup-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.setupMode = btn.dataset.mode;
+          updateSetupModalButtons();
+        });
+      });
+      document.querySelectorAll('.setup-diff-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.setupDifficulty = btn.dataset.diff;
+          updateSetupModalButtons();
+        });
+      });
+      document.getElementById('startGameConfirmBtn').addEventListener('click', () => {
+        if (state.selectedSong) {
+          const song = state.selectedSong;
+          ensureSongLyrics(song).then(ok => {
+            if (ok) startGame(song, state.setupMode, state.setupDifficulty);
+          });
+        }
+      });
+
+      // Game controls
+      document.getElementById('backToLibraryBtn').addEventListener('click', exitGame);
+      document.getElementById('playPauseBtn').addEventListener('click', () => {
+        if (state.game.isPlaying) pauseMedia();
+        else playMedia();
+      });
+      document.getElementById('replayLineBtn').addEventListener('click', replayCurrentLine);
+      document.getElementById('skipBlankBtn').addEventListener('click', () => markBlankMissed(false));
+      document.getElementById('restartGameBtn').addEventListener('click', () => {
+        if (state.game.song) startGame(state.game.song, state.game.mode, state.game.difficulty);
+      });
+
+      document.getElementById('pinyinToggleBtn').addEventListener('click', () => {
+        const g = state.game;
+        g.showPinyin = !g.showPinyin;
+        const btn = document.getElementById('pinyinToggleBtn');
+        btn.textContent = g.showPinyin ? '拼音 ON' : '拼音 OFF';
+        btn.className = g.showPinyin
+          ? 'px-2.5 py-1 rounded-md border font-medium transition-colors border-brand-500/40 bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-red-300'
+          : 'px-2.5 py-1 rounded-md border font-medium transition-colors border-neutral-200 dark:border-neutral-700 text-neutral-500';
+        if (g.mode === 'karaoke') {
+          document.getElementById('karaokeList').classList.toggle('hide-pinyin', !g.showPinyin);
+        } else {
+          renderLyricStage();
+          if (g.mode === 'choice') prepareChoiceOptions();
+        }
+      });
+
+      document.getElementById('autoPauseToggleBtn').addEventListener('click', () => {
+        const g = state.game;
+        g.autoPause = !g.autoPause;
+        const btn = document.getElementById('autoPauseToggleBtn');
+        btn.textContent = `Auto-Pause: ${g.autoPause ? 'ON' : 'OFF'}`;
+        btn.className = g.autoPause
+          ? 'px-2.5 py-1 rounded-md border font-medium transition-colors border-neutral-200 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200'
+          : 'px-2.5 py-1 rounded-md border font-medium transition-colors border-neutral-200 dark:border-neutral-700 text-neutral-400';
+      });
+
+      document.getElementById('speedSelect').addEventListener('change', (e) => {
+        const rate = parseFloat(e.target.value) || 1;
+        state.game.playbackRate = rate;
+        if (ytPlayer && typeof ytPlayer.setPlaybackRate === 'function') {
+          try { ytPlayer.setPlaybackRate(rate); } catch (err) {}
+        }
+        const audio = getLocalAudio();
+        if (audio) audio.playbackRate = rate;
+      });
+
+      document.getElementById('offsetMinusBtn').addEventListener('click', () => {
+        state.game.syncOffset = Math.round((state.game.syncOffset - 0.5) * 10) / 10;
+        document.getElementById('offsetDisplay').textContent = `${state.game.syncOffset >= 0 ? '+' : ''}${state.game.syncOffset.toFixed(1)}s`;
+      });
+
+      document.getElementById('offsetPlusBtn').addEventListener('click', () => {
+        state.game.syncOffset = Math.round((state.game.syncOffset + 0.5) * 10) / 10;
+        document.getElementById('offsetDisplay').textContent = `${state.game.syncOffset >= 0 ? '+' : ''}${state.game.syncOffset.toFixed(1)}s`;
+      });
+
+      document.getElementById('toggleTimerModeBtn').addEventListener('click', () => {
+        enableTimerFallback(!state.game.useTimerFallback, !state.game.useTimerFallback);
+      });
+
+      document.getElementById('ytStartTimerFromErrBtn').addEventListener('click', () => {
+        enableTimerFallback(true, true);
+      });
+
+      document.getElementById('ytRetryEmbedBtn').addEventListener('click', () => {
+        if (state.game.song) mountGameYouTubePlayer(state.game.song.youtubeId, false);
+      });
+
+      document.getElementById('ytSwapUrlBtn').addEventListener('click', () => {
+        const val = document.getElementById('ytSwapUrlInput').value.trim();
+        const newId = extractYouTubeId(val);
+        if (!newId) {
+          showToast('Enter a valid YouTube link or 11-char ID');
+          return;
+        }
+        if (state.game.song) {
+          state.game.song.youtubeId = newId;
+          if (state.game.song.custom) saveCustomSongs();
+          document.getElementById('ytSwapUrlInput').value = '';
+          mountGameYouTubePlayer(newId, false);
+          showToast('Swapped YouTube video');
+        }
+      });
+
+      document.getElementById('timerScrubber').addEventListener('input', (e) => {
+        const sec = parseFloat(e.target.value) || 0;
+        seekMedia(sec);
+      });
+
+      document.getElementById('timerJumpLyricsBtn').addEventListener('click', () => {
+        const g = state.game;
+        if (g.lines.length > 0) {
+          seekMedia(Math.max(0, g.lines[0].time - 1.2));
+          playMedia();
+        }
+      });
+
+      document.getElementById('localAudioInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const audio = document.getElementById('localAudioEl');
+        if (audio) {
+          audio.src = URL.createObjectURL(file);
+          audio.playbackRate = state.game.playbackRate;
+          document.getElementById('timerModeHeading').textContent = `Local Audio · ${file.name}`;
+          audio.currentTime = 0;
+          state.game.timerSeconds = 0;
+          playMedia();
+          showToast(`Playing ${file.name}`);
+        }
+      });
+
+      // Write mode input
+      document.getElementById('writeInput').addEventListener('input', () => checkWriteInput(false));
+      document.getElementById('writeInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          checkWriteInput(true);
+        }
+      });
+      document.getElementById('writeSubmitBtn').addEventListener('click', () => checkWriteInput(true));
+      document.getElementById('writeHintBtn').addEventListener('click', () => {
+        const g = state.game;
+        if (g.currentBlankPtr >= g.blanks.length) return;
+        const tok = g.blanks[g.currentBlankPtr].token;
+        const hintPinyin = tok.pinyinTone ? tok.pinyinTone.split(' ').map(w => w[0] + '…').join(' ') : tok.text[0] + '…';
+        document.getElementById('writeHintText').textContent = `Hint: ${hintPinyin} (${tok.text.length} char${tok.text.length > 1 ? 's' : ''})`;
+      });
+
+      // Add song modal controls
+      document.getElementById('fetchYtMetaBtn').addEventListener('click', detectYouTubeMetadata);
+      document.getElementById('addYtUrl').addEventListener('blur', () => {
+        if (extractYouTubeId(document.getElementById('addYtUrl').value)) detectYouTubeMetadata();
+      });
+
+      document.querySelectorAll('.add-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchAddTab(btn.dataset.tab));
+      });
+
+      document.getElementById('lrclibSearchBtn').addEventListener('click', searchLrclib);
+      document.getElementById('lrclibQueryInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          searchLrclib();
+        }
+      });
+
+      document.getElementById('lrcTextarea').addEventListener('input', updateLrcParseStatus);
+      document.getElementById('lrcFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          document.getElementById('lrcTextarea').value = String(reader.result || '');
+          updateLrcParseStatus();
+          showToast(`Loaded ${file.name}`);
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('startSyncSessionBtn').addEventListener('click', startSyncSession);
+      document.getElementById('stampLineBtn').addEventListener('click', stampSyncLine);
+      document.getElementById('stopSyncSessionBtn').addEventListener('click', stopSyncSession);
+      document.getElementById('saveAndPlayBtn').addEventListener('click', saveAndPlayCustomSong);
+
+      // Results modal
+      document.getElementById('resReplayBtn').addEventListener('click', () => {
+        if (state.game.song) startGame(state.game.song, state.game.mode, state.game.difficulty);
+      });
+      document.getElementById('resLibraryBtn').addEventListener('click', exitGame);
+
+      // Deploy & Export modal
+      document.getElementById('openDeployModalBtn').addEventListener('click', () => {
+        document.getElementById('deployModal').classList.remove('hidden');
+      });
+      document.getElementById('exportLibraryBtn').addEventListener('click', () => {
+        document.getElementById('deployModal').classList.remove('hidden');
+      });
+      document.getElementById('closeDeployModalBtn').addEventListener('click', () => {
+        document.getElementById('deployModal').classList.add('hidden');
+      });
+      document.getElementById('downloadJsonBtn').addEventListener('click', exportLibraryJson);
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) importLibraryJson(file);
+      });
+
+      // Global keyboard shortcuts during gameplay
+      document.addEventListener('keydown', (e) => {
+        if (state.view !== 'game' || state.game.finished) return;
+        const tag = (e.target && e.target.tagName) || '';
+        const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+        if (e.key === 'Tab' && state.game.mode !== 'karaoke') {
+          e.preventDefault();
+          markBlankMissed(false);
+          return;
+        }
+        if (e.key === 'Backspace' && !isTyping) {
+          e.preventDefault();
+          replayCurrentLine();
+          return;
+        }
+        if (!isTyping && state.game.mode === 'choice' && ['1', '2', '3', '4'].includes(e.key)) {
+          const idx = parseInt(e.key, 10) - 1;
+          const btns = document.querySelectorAll('.choice-opt-btn');
+          if (state.game.currentOptions[idx]) {
+            handleChoiceClick(state.game.currentOptions[idx], btns[idx]);
+          }
+        }
+      });
+    }
+
+    function initApp() {
+      initTheme();
+      state.songs = [...loadCustomSongs(), ...CURATED_SONGS];
+      bindEvents();
+      renderLibrary();
+      loadYouTubeApiScript();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

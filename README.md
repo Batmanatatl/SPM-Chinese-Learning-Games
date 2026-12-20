@@ -7,6 +7,7 @@ HTML5 games for drilling the Spanish Phonetic Alphabet and Peg Words from Harry 
 | Game | Folder | Link |
 |---|---|---|
 | Super Peg Bros — Peg Words Platformer | `super-peg-bros/` | https://batmanatatl.github.io/SPM-Chinese-Learning-Games/super-peg-bros/ |
+| YueCi 乐词 — Chinese Lyrics Training | `yueci/` | https://batmanatatl.github.io/SPM-Chinese-Learning-Games/yueci/ |
 
 ## Adding a new game
 1. Create a new folder (lowercase, hyphens, e.g. `my-new-game/`) and put the game's `index.html` inside it.
