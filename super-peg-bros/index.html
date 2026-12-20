@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SUPER PEG BROS — Harry Lorayne Peg Word Trainer</title>
+<style>
+  :root {
+    --sky: #5c94fc;
+    --brick: #c84c0c;
+    --brick-dark: #882c00;
+    --gold: #f8b800;
+    --gold-light: #fcf478;
+    --red: #e52521;
+    --green: #00a800;
+    --panel: #14182b;
+    --panel-2: #1f2644;
+    --border: #364173;
+    --text: #f7f9ff;
+    --muted: #a6b2db;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%;
+    background: #0d1021;
+    color: var(--text);
+    font-family: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+    overflow: hidden;
+    user-select: none;
+  }
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 8px;
+    gap: 8px;
+  }
+  /* HUD */
+  .hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: linear-gradient(180deg, #1d2342 0%, #12162c 100%);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 12px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+  }
+  .stats {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .stat { display: flex; flex-direction: column; line-height: 1.1; }
+  .stat-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+  .stat-val { font-size: 15px; font-weight: 800; }
+  .v-score { color: var(--gold-light); }
+  .v-hi { color: #ff9f43; }
+  .v-streak { color: #4cd137; }
+  .v-lives { color: #ff5252; letter-spacing: 2px; }
+  .actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .btn {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid #45538f;
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.15s, border-color 0.15s;
+  }
+  .btn:hover { background: #2b355e; border-color: var(--gold); }
+  .btn:active { transform: scale(0.95); }
+  .btn-primary {
+    background: linear-gradient(180deg, #ff3b30 0%, #c81d18 100%);
+    border-color: #ff7b74;
+    color: #fff;
+    padding: 10px 20px;
+    font-size: 15px;
+    box-shadow: 0 4px 0 #7a0c09;
+  }
+  .btn-primary:hover { background: linear-gradient(180deg, #ff5247 0%, #d9231d 100%); }
+  .btn-primary:active { transform: translateY(2px); box-shadow: 0 2px 0 #7a0c09; }
+  .btn-gold {
+    background: linear-gradient(180deg, #ffd32a 0%, #e19d00 100%);
+    border-color: #fff3b0;
+    color: #1b1200;
+  }
+
+  /* Stage */
+  .stage-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 260px;
+    border: 3px solid #2e3866;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--sky);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+  }
+  canvas#gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: pointer;
+  }
+
+  /* Prompt Card */
+  .prompt-card {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    background: rgba(15, 20, 40, 0.9);
+    border: 2px solid var(--gold);
+    border-radius: 10px;
+    padding: 6px 18px;
+    text-align: center;
+    min-width: 220px;
+    max-width: calc(100% - 24px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    pointer-events: none;
+  }
+  .prompt-card.hidden { display: none; }
+  .prompt-sub { font-size: 10px; color: #74b9ff; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 700; }
+  .prompt-q { font-size: clamp(20px, 3.6vw, 32px); font-weight: 900; color: #fff; text-shadow: 0 2px 0 #000; margin-top: 2px; }
+  .prompt-hint { font-size: 11px; color: var(--gold-light); margin-top: 3px; font-style: italic; }
+
+  /* Toast */
+  .toast {
+    position: absolute;
+    top: 90px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.92);
+    z-index: 6;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.16s, transform 0.16s;
+    text-align: center;
+    max-width: calc(100% - 24px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
+  .toast.ok { background: #10ac84; color: #fff; border: 2px solid #55efc4; }
+  .toast.err { background: #ee5253; color: #fff; border: 2px solid #ff9ff3; }
+
+  /* Overlays */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    background: rgba(11, 14, 28, 0.88);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    overflow-y: auto;
+  }
+  .overlay.hidden { display: none; }
+  .card {
+    background: var(--panel);
+    border: 2px solid var(--gold);
+    border-radius: 14px;
+    padding: 18px 20px;
+    width: 100%;
+    max-width: 580px;
+    max-height: 92%;
+    overflow-y: auto;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.7);
+  }
+  .title-badge { font-size: 11px; color: var(--gold); letter-spacing: 1.5px; text-transform: uppercase; font-weight: 800; }
+  h1 {
+    font-size: clamp(24px, 4.5vw, 34px);
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 3px 0 #c81d18;
+    margin: 4px 0 6px;
+  }
+  .subtitle { font-size: 12px; color: var(--muted); margin-bottom: 14px; line-height: 1.4; }
+  .section-lbl { font-size: 11px; color: var(--gold-light); text-transform: uppercase; letter-spacing: 1px; margin: 12px 0 6px; font-weight: 800; }
+  .grid-opts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+    gap: 6px;
+  }
+  .opt-btn {
+    background: var(--panel-2);
+    border: 2px solid #354175;
+    color: var(--text);
+    border-radius: 8px;
+    padding: 7px 8px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .opt-btn:hover { border-color: #74b9ff; }
+  .opt-btn.selected { border-color: var(--gold); background: #2c3563; color: var(--gold-light); }
+  .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; align-items: center; justify-content: center; }
+
+  /* Reference Modal */
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+  .ref-search {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #0d1021;
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+  .ref-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .ref-table th, .ref-table td {
+    border-bottom: 1px solid #262f57;
+    padding: 6px 8px;
+    text-align: left;
+  }
+  .ref-table th { color: var(--gold); position: sticky; top: 0; background: var(--panel); }
+  .ref-scroll { max-height: 300px; overflow-y: auto; border: 1px solid #262f57; border-radius: 8px; }
+
+  /* Mobile / Touch Controls */
+  .controls-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 10px;
+  }
+  .touch-group { display: flex; gap: 8px; }
+  .t-btn {
+    background: #252e59;
+    color: #fff;
+    border: 2px solid #4c5da8;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .t-btn:active, .t-btn.pressed { background: var(--gold); color: #1b1200; border-color: #fff; }
+  .t-jump { background: #d63031; border-color: #ff7675; padding: 10px 22px; }
+  .keys-tip { font-size: 11px; color: var(--muted); text-align: center; flex: 1; }
+  @media (max-width: 680px) {
+    .keys-tip { display: none; }
+    .t-btn { padding: 12px 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- HUD -->
+  <div class="hud">
+    <div class="stats">
+      <div class="stat"><span class="stat-lbl">Score</span><span class="stat-val v-score" id="hudScore">00000</span></div>
+      <div class="stat"><span class="stat-lbl">Best</span><span class="stat-val v-hi" id="hudBest">00000</span></div>
+      <div class="stat"><span class="stat-lbl">Streak</span><span class="stat-val v-streak" id="hudStreak">x0</span></div>
+      <div class="stat"><span class="stat-lbl">Lives</span><span class="stat-val v-lives" id="hudLives">∞</span></div>
+      <div class="stat"><span class="stat-lbl">Pool</span><span class="stat-val" id="hudPool">1–100</span></div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btnHint" title="Toggle Visual Notes Hint">💡 Hint: ON</button>
+      <button class="btn" id="btnRef" title="Phonetic Code & Peg List (H)">📖 Code</button>
+      <button class="btn" id="btnSfx" title="Toggle Sound">🔊 SFX</button>
+      <button class="btn" id="btnMenu" title="Pause / Menu (P)">⏸ Menu</button>
+    </div>
+  </div>
+
+  <!-- Stage -->
+  <div class="stage-wrap">
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="prompt-card hidden" id="promptCard">
+      <div class="prompt-sub" id="promptSub">NUMBER → PEG WORD</div>
+      <div class="prompt-q" id="promptQ">47</div>
+      <div class="prompt-hint" id="promptHint"></div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- Start / Menu Overlay -->
+    <div class="overlay" id="menuOverlay">
+      <div class="card">
+        <div class="title-badge">🍄 HARRY LORAYNE • SPANISH PEG TRAINER</div>
+        <h1>SUPER PEG BROS</h1>
+        <p class="subtitle">Jump and hit the matching <strong>?</strong> block (or tap/press <strong>1, 2, 3</strong>) to drill all 200 of your custom Spanish peg words!</p>
+
+        <div class="section-lbl">1. Select Peg Range</div>
+        <div class="grid-opts" id="rangeOpts">
+          <button class="opt-btn" data-range="00-09">00–09 (10)</button>
+          <button class="opt-btn" data-range="1-25">1–25</button>
+          <button class="opt-btn" data-range="26-50">26–50</button>
+          <button class="opt-btn" data-range="51-75">51–75</button>
+          <button class="opt-btn" data-range="76-100">76–100</button>
+          <button class="opt-btn selected" data-range="1-100">1–100</button>
+          <button class="opt-btn" data-range="101-125">101–125</button>
+          <button class="opt-btn" data-range="126-150">126–150</button>
+          <button class="opt-btn" data-range="151-175">151–175</button>
+          <button class="opt-btn" data-range="176-200">176–200</button>
+          <button class="opt-btn" data-range="101-200">101–200</button>
+          <button class="opt-btn" data-range="1-200">All 1–200</button>
+          <button class="opt-btn" data-range="missed" id="btnMissedOpt">Missed (0)</button>
+        </div>
+
+        <div class="section-lbl">2. Drill Direction</div>
+        <div class="grid-opts" id="dirOpts">
+          <button class="opt-btn selected" data-dir="num2word">Number → Word</button>
+          <button class="opt-btn" data-dir="word2num">Word → Number</button>
+          <button class="opt-btn" data-dir="mixed">Mixed</button>
+        </div>
+
+        <div class="section-lbl">3. Game Mode</div>
+        <div class="grid-opts" id="modeOpts">
+          <button class="opt-btn selected" data-mode="drill">⚡ Pure Drill (Endless)</button>
+          <button class="opt-btn" data-mode="arcade">🍄 Arcade (3 Lives + Enemies)</button>
+        </div>
+
+        <div class="row-actions">
+          <button class="btn btn-primary" id="btnStart">▶ START GAME</button>
+          <button class="btn btn-gold" id="btnOpenRefMenu">📖 Phonetic Code & List</button>
+          <button class="btn" id="btnClearMissed">🗑 Clear Missed</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div class="overlay hidden" id="gameOverOverlay">
+      <div class="card" style="text-align:center;">
+        <div class="title-badge">GAME OVER</div>
+        <h1>LEVEL COMPLETE!</h1>
+        <p class="subtitle" id="goSummary">Great run!</p>
+        <div class="stats" style="justify-content:center; margin: 14px 0;">
+          <div class="stat"><span class="stat-lbl">Final Score</span><span class="stat-val v-score" id="goScore">0</span></div>
+          <div class="stat"><span class="stat-lbl">Best Streak</span><span class="stat-val v-streak" id="goStreak">0</span></div>
+          <div class="stat"><span class="stat-lbl">Accuracy</span><span class="stat-val" id="goAcc">100%</span></div>
+        </div>
+        <div class="row-actions">
+          <button class="btn btn-primary" id="btnRetry">🔄 PLAY AGAIN</button>
+          <button class="btn" id="btnGoMenu">🏠 MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reference Modal -->
+    <div class="overlay hidden" id="refOverlay">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div class="title-badge">CHEAT SHEET</div>
+            <h2 style="font-size:18px; margin-top:2px;">Phonetic Code & Peg Words</h2>
+          </div>
+          <button class="btn" id="btnCloseRef">✕ Close</button>
+        </div>
+        <div class="tabs" id="refTabs">
+          <button class="opt-btn selected" data-tab="code">0–9 Code</button>
+          <button class="opt-btn" data-tab="00-09">00–09</button>
+          <button class="opt-btn" data-tab="1-100">1–100</button>
+          <button class="opt-btn" data-tab="101-200">101–200</button>
+        </div>
+        <input class="ref-search" id="refSearch" type="text" placeholder="Filter by number or word...">
+        <div class="ref-scroll">
+          <table class="ref-table">
+            <thead id="refThead"></thead>
+            <tbody id="refTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Touch & Keyboard Controls -->
+  <div class="controls-bar">
+    <div class="touch-group">
+      <button class="t-btn" id="tLeft">◀ LEFT</button>
+      <button class="t-btn" id="tRight">RIGHT ▶</button>
+    </div>
+    <div class="keys-tip">Move: ←/→ or A/D • Jump: Space/↑/W • Quick Hit: 1 / 2 / 3 • Or tap any <strong>?</strong> block!</div>
+    <div class="touch-group">
+      <button class="t-btn t-jump" id="tJump">⬆ JUMP</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PHONETIC_CODE = [{"d": "1", "s": "T, D"}, {"d": "2", "s": "N, Ñ"}, {"d": "3", "s": "M"}, {"d": "4", "s": "C (ca, co, cu), K, Q"}, {"d": "5", "s": "L, Ll"}, {"d": "6", "s": "S, C (ce, ci), Z"}, {"d": "7", "s": "F, J, G (ge, gi)"}, {"d": "8", "s": "Ch, G (ga, go, gu)"}, {"d": "9", "s": "V, B, P"}, {"d": "0", "s": "R, RR"}];
+const PEGS_00_09 = [{"id": "00", "n": 0, "w": "Rorro", "h": ""}, {"id": "01", "n": 1, "w": "Rata", "h": ""}, {"id": "02", "n": 2, "w": "Rana", "h": ""}, {"id": "03", "n": 3, "w": "Remo", "h": ""}, {"id": "04", "n": 4, "w": "Roca", "h": ""}, {"id": "05", "n": 5, "w": "Rollo", "h": ""}, {"id": "06", "n": 6, "w": "Rosa", "h": ""}, {"id": "07", "n": 7, "w": "Rifa", "h": ""}, {"id": "08", "n": 8, "w": "Racha", "h": ""}, {"id": "09", "n": 9, "w": "Robo", "h": ""}];
+const PEGS_1_100 = [{"id": "1", "n": 1, "w": "Tea", "h": ""}, {"id": "2", "n": 2, "w": "Noé", "h": ""}, {"id": "3", "n": 3, "w": "Amo", "h": ""}, {"id": "4", "n": 4, "w": "Oca", "h": ""}, {"id": "5", "n": 5, "w": "Ley", "h": ""}, {"id": "6", "n": 6, "w": "Oso", "h": ""}, {"id": "7", "n": 7, "w": "Fea", "h": ""}, {"id": "8", "n": 8, "w": "Hucha", "h": ""}, {"id": "9", "n": 9, "w": "Ave", "h": ""}, {"id": "10", "n": 10, "w": "Toro", "h": ""}, {"id": "11", "n": 11, "w": "Teta", "h": ""}, {"id": "12", "n": 12, "w": "Tina", "h": ""}, {"id": "13", "n": 13, "w": "Tomo", "h": ""}, {"id": "14", "n": 14, "w": "Taco", "h": ""}, {"id": "15", "n": 15, "w": "Tela", "h": ""}, {"id": "16", "n": 16, "w": "Taza", "h": ""}, {"id": "17", "n": 17, "w": "Tufo", "h": ""}, {"id": "18", "n": 18, "w": "Techo", "h": ""}, {"id": "19", "n": 19, "w": "Tubo", "h": ""}, {"id": "20", "n": 20, "w": "Ñero", "h": ""}, {"id": "21", "n": 21, "w": "Nido", "h": ""}, {"id": "22", "n": 22, "w": "Ñoño", "h": ""}, {"id": "23", "n": 23, "w": "Nomo", "h": ""}, {"id": "24", "n": 24, "w": "Eunuco", "h": ""}, {"id": "25", "n": 25, "w": "Nilo", "h": ""}, {"id": "26", "n": 26, "w": "Nuez", "h": ""}, {"id": "27", "n": 27, "w": "Naife", "h": ""}, {"id": "28", "n": 28, "w": "Nacho", "h": ""}, {"id": "29", "n": 29, "w": "Nube", "h": ""}, {"id": "30", "n": 30, "w": "Mar", "h": ""}, {"id": "31", "n": 31, "w": "Mata", "h": ""}, {"id": "32", "n": 32, "w": "Mono", "h": ""}, {"id": "33", "n": 33, "w": "Mimo", "h": ""}, {"id": "34", "n": 34, "w": "Moco", "h": ""}, {"id": "35", "n": 35, "w": "Mula", "h": ""}, {"id": "36", "n": 36, "w": "Misa", "h": ""}, {"id": "37", "n": 37, "w": "Mofa", "h": ""}, {"id": "38", "n": 38, "w": "Mecha", "h": ""}, {"id": "39", "n": 39, "w": "Mapa", "h": ""}, {"id": "40", "n": 40, "w": "Carro", "h": ""}, {"id": "41", "n": 41, "w": "Cata", "h": ""}, {"id": "42", "n": 42, "w": "Cuna", "h": ""}, {"id": "43", "n": 43, "w": "Cama", "h": ""}, {"id": "44", "n": 44, "w": "Coco", "h": ""}, {"id": "45", "n": 45, "w": "Culo", "h": ""}, {"id": "46", "n": 46, "w": "Casa", "h": ""}, {"id": "47", "n": 47, "w": "Café", "h": ""}, {"id": "48", "n": 48, "w": "Coche de bebé", "h": ""}, {"id": "49", "n": 49, "w": "Cubo", "h": ""}, {"id": "50", "n": 50, "w": "Lira", "h": ""}, {"id": "51", "n": 51, "w": "Lata", "h": ""}, {"id": "52", "n": 52, "w": "Luna", "h": ""}, {"id": "53", "n": 53, "w": "Lima", "h": ""}, {"id": "54", "n": 54, "w": "Loco", "h": ""}, {"id": "55", "n": 55, "w": "Lulo", "h": ""}, {"id": "56", "n": 56, "w": "Lazo", "h": ""}, {"id": "57", "n": 57, "w": "Lofio", "h": ""}, {"id": "58", "n": 58, "w": "Lucha", "h": ""}, {"id": "59", "n": 59, "w": "Lupa", "h": ""}, {"id": "60", "n": 60, "w": "Suero", "h": ""}, {"id": "61", "n": 61, "w": "Sota", "h": ""}, {"id": "62", "n": 62, "w": "Zona", "h": ""}, {"id": "63", "n": 63, "w": "Sima", "h": ""}, {"id": "64", "n": 64, "w": "Saco", "h": ""}, {"id": "65", "n": 65, "w": "Sol", "h": ""}, {"id": "66", "n": 66, "w": "Seso", "h": ""}, {"id": "67", "n": 67, "w": "Sofá", "h": ""}, {"id": "68", "n": 68, "w": "Acecho", "h": ""}, {"id": "69", "n": 69, "w": "Sapo", "h": ""}, {"id": "70", "n": 70, "w": "Faro", "h": ""}, {"id": "71", "n": 71, "w": "Foto", "h": ""}, {"id": "72", "n": 72, "w": "Faena", "h": ""}, {"id": "73", "n": 73, "w": "Fama", "h": ""}, {"id": "74", "n": 74, "w": "Foca", "h": ""}, {"id": "75", "n": 75, "w": "Fiel", "h": ""}, {"id": "76", "n": 76, "w": "Fosa", "h": ""}, {"id": "77", "n": 77, "w": "Fofo", "h": ""}, {"id": "78", "n": 78, "w": "Ficha", "h": ""}, {"id": "79", "n": 79, "w": "Fobia", "h": ""}, {"id": "80", "n": 80, "w": "Chorro", "h": ""}, {"id": "81", "n": 81, "w": "Choto", "h": ""}, {"id": "82", "n": 82, "w": "Chino", "h": ""}, {"id": "83", "n": 83, "w": "Chama", "h": ""}, {"id": "84", "n": 84, "w": "Cheque", "h": ""}, {"id": "85", "n": 85, "w": "Chal", "h": ""}, {"id": "86", "n": 86, "w": "Choza", "h": ""}, {"id": "87", "n": 87, "w": "Chufa", "h": ""}, {"id": "88", "n": 88, "w": "Chacha", "h": ""}, {"id": "89", "n": 89, "w": "Chapa", "h": ""}, {"id": "90", "n": 90, "w": "Burra", "h": ""}, {"id": "91", "n": 91, "w": "Pito", "h": ""}, {"id": "92", "n": 92, "w": "Pene", "h": ""}, {"id": "93", "n": 93, "w": "Puma", "h": ""}, {"id": "94", "n": 94, "w": "Vaca", "h": ""}, {"id": "95", "n": 95, "w": "Bala", "h": ""}, {"id": "96", "n": 96, "w": "Buzo", "h": ""}, {"id": "97", "n": 97, "w": "Befi", "h": ""}, {"id": "98", "n": 98, "w": "Bicho", "h": ""}, {"id": "99", "n": 99, "w": "Pipa", "h": ""}, {"id": "100", "n": 100, "w": "Torero", "h": ""}];
+const PEGS_101_200 = [{"id": "101", "n": 101, "w": "Torta", "h": ""}, {"id": "102", "n": 102, "w": "Trueno", "h": ""}, {"id": "103", "n": 103, "w": "Termo", "h": ""}, {"id": "104", "n": 104, "w": "Turco", "h": ""}, {"id": "105", "n": 105, "w": "Trol", "h": ""}, {"id": "106", "n": 106, "w": "Teresa", "h": ""}, {"id": "107", "n": 107, "w": "Trofeo", "h": ""}, {"id": "108", "n": 108, "w": "Trucha", "h": ""}, {"id": "109", "n": 109, "w": "Tribu", "h": ""}, {"id": "110", "n": 110, "w": "Títere", "h": ""}, {"id": "111", "n": 111, "w": "Dotado", "h": ""}, {"id": "112", "n": 112, "w": "Titán", "h": ""}, {"id": "113", "n": 113, "w": "Totuma", "h": ""}, {"id": "114", "n": 114, "w": "Tatacoa", "h": ""}, {"id": "115", "n": 115, "w": "Dátil", "h": ""}, {"id": "116", "n": 116, "w": "Dedos", "h": ""}, {"id": "117", "n": 117, "w": "Tatuafe", "h": ""}, {"id": "118", "n": 118, "w": "Te y dacha", "h": ""}, {"id": "119", "n": 119, "w": "Titubea", "h": ""}, {"id": "120", "n": 120, "w": "Deniro", "h": ""}, {"id": "121", "n": 121, "w": "Dante", "h": ""}, {"id": "122", "n": 122, "w": "Tonina (delfín)", "h": ""}, {"id": "123", "n": 123, "w": "Dinamo", "h": ""}, {"id": "124", "n": 124, "w": "Donkey", "h": ""}, {"id": "125", "n": 125, "w": "Daniel", "h": ""}, {"id": "126", "n": 126, "w": "Dennis", "h": ""}, {"id": "127", "n": 127, "w": "Tonfa", "h": ""}, {"id": "128", "n": 128, "w": "Tanga", "h": ""}, {"id": "129", "n": 129, "w": "Tonbo", "h": ""}, {"id": "130", "n": 130, "w": "Tamara", "h": ""}, {"id": "131", "n": 131, "w": "Tomate", "h": ""}, {"id": "132", "n": 132, "w": "Timón", "h": ""}, {"id": "133", "n": 133, "w": "Tamama", "h": ""}, {"id": "134", "n": 134, "w": "Tumaco", "h": ""}, {"id": "135", "n": 135, "w": "Tamal", "h": ""}, {"id": "136", "n": 136, "w": "Tomás", "h": ""}, {"id": "137", "n": 137, "w": "Tamufo", "h": ""}, {"id": "138", "n": 138, "w": "TíoMacho*", "h": ""}, {"id": "139", "n": 139, "w": "Tumba", "h": ""}, {"id": "140", "n": 140, "w": "Taquero", "h": ""}, {"id": "141", "n": 141, "w": "Taquito*", "h": ""}, {"id": "142", "n": 142, "w": "Tucán", "h": ""}, {"id": "143", "n": 143, "w": "Tócame,", "h": ""}, {"id": "144", "n": 144, "w": "Tío Cuco*", "h": ""}, {"id": "145", "n": 145, "w": "Tequila*", "h": ""}, {"id": "146", "n": 146, "w": "Duquesa", "h": ""}, {"id": "147", "n": 147, "w": "Decaf", "h": ""}, {"id": "148", "n": 148, "w": "Tío Coche*", "h": ""}, {"id": "149", "n": 149, "w": "Tacuba", "h": ""}, {"id": "150", "n": 150, "w": "Dólar", "h": ""}, {"id": "151", "n": 151, "w": "Toldo*", "h": ""}, {"id": "152", "n": 152, "w": "Telón", "h": ""}, {"id": "153", "n": 153, "w": "Dilema", "h": ""}, {"id": "154", "n": 154, "w": "Talco", "h": ""}, {"id": "155", "n": 155, "w": "Delulu *", "h": ""}, {"id": "156", "n": 156, "w": "Dulce", "h": ""}, {"id": "157", "n": 157, "w": "Teología*", "h": ""}, {"id": "158", "n": 158, "w": "Talocha", "h": ""}, {"id": "159", "n": 159, "w": "Tolva", "h": ""}, {"id": "160", "n": 160, "w": "Tesoro", "h": ""}, {"id": "161", "n": 161, "w": "Tostado", "h": ""}, {"id": "162", "n": 162, "w": "tocino", "h": ""}, {"id": "163", "n": 163, "w": "Diezmo", "h": ""}, {"id": "164", "n": 164, "w": "Disco", "h": ""}, {"id": "165", "n": 165, "w": "Tesol", "h": ""}, {"id": "166", "n": 166, "w": "Dosis", "h": ""}, {"id": "167", "n": 167, "w": "Desafío", "h": ""}, {"id": "168", "n": 168, "w": "Desecho", "h": ""}, {"id": "169", "n": 169, "w": "TíoSopa*", "h": ""}, {"id": "170", "n": 170, "w": "Tafur", "h": ""}, {"id": "171", "n": 171, "w": "Tejado", "h": ""}, {"id": "172", "n": 172, "w": "Tifón", "h": ""}, {"id": "173", "n": 173, "w": "Difama", "h": ""}, {"id": "174", "n": 174, "w": "Tío Foco", "h": ""}, {"id": "175", "n": 175, "w": "Tefal (sartén)", "h": ""}, {"id": "176", "n": 176, "w": "Tifus", "h": ""}, {"id": "177", "n": 177, "w": "Tío Jefe", "h": ""}, {"id": "178", "n": 178, "w": "Tío Fuego", "h": ""}, {"id": "179", "n": 179, "w": "Tajibo (árbol)", "h": ""}, {"id": "180", "n": 180, "w": "Tigre", "h": ""}, {"id": "181", "n": 181, "w": "Tachado", "h": ""}, {"id": "182", "n": 182, "w": "Tachón", "h": ""}, {"id": "183", "n": 183, "w": "Dogma", "h": ""}, {"id": "184", "n": 184, "w": "Tío Chico", "h": ""}, {"id": "185", "n": 185, "w": "Tachuela", "h": ""}, {"id": "186", "n": 186, "w": "Dagas", "h": ""}, {"id": "187", "n": 187, "w": "Toga Fea", "h": ""}, {"id": "188", "n": 188, "w": "Tío Chucho", "h": ""}, {"id": "189", "n": 189, "w": "Tío Chivo", "h": ""}, {"id": "190", "n": 190, "w": "Taper (tupperware)", "h": ""}, {"id": "191", "n": 191, "w": "Tapete", "h": ""}, {"id": "192", "n": 192, "w": "Tapón", "h": ""}, {"id": "193", "n": 193, "w": "Tío Puma", "h": ""}, {"id": "194", "n": 194, "w": "Tabaco", "h": ""}, {"id": "195", "n": 195, "w": "Diablo", "h": ""}, {"id": "196", "n": 196, "w": "Tapiz", "h": ""}, {"id": "197", "n": 197, "w": "Dibujo", "h": ""}, {"id": "198", "n": 198, "w": "Tepache", "h": ""}, {"id": "199", "n": 199, "w": "Tío Papa", "h": ""}, {"id": "200", "n": 200, "w": "Narrar (narrador)", "h": ""}];
+
+const ALL_PEGS = [...PEGS_1_100, ...PEGS_101_200];
+
+// Persistent State
+const STORE_KEY = 'super_peg_bros_v2';
+let saved = { bestScore: 0, bestStreak: 0, missedIds: [] };
+try {
+  const raw = localStorage.getItem(STORE_KEY);
+  if (raw) saved = { ...saved, ...JSON.parse(raw) };
+} catch(e) {}
+function persist() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(saved)); } catch(e) {}
+}
+
+// Sound Engine (Web Audio API Chiptune)
+let sfxOn = true;
+let audioCtx = null;
+function ensureAudio() {
+  if (!sfxOn) return null;
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function playTone(freq, dur, type='square', vol=0.08, slideTo=null, delay=0) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const t = ctx.currentTime + delay;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  gain.gain.setValueAtTime(vol, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + dur);
+}
+const SFX = {
+  jump: () => playTone(260, 0.14, 'square', 0.06, 560),
+  coin: () => { playTone(988, 0.08, 'square', 0.07); playTone(1319, 0.22, 'square', 0.07, null, 0.07); },
+  wrong: () => { playTone(220, 0.14, 'sawtooth', 0.08, 120); playTone(140, 0.22, 'sawtooth', 0.08, 80, 0.12); },
+  stomp: () => playTone(440, 0.1, 'triangle', 0.1, 140),
+  oneUp: () => [659,784,1319,1047,1175,1568].forEach((f,i)=>playTone(f,0.08,'square',0.06,null,i*0.07))
+};
+
+// Game Config & State
+let cfg = { range: '1-100', dir: 'num2word', mode: 'drill', showHint: true };
+let state = {
+  running: false,
+  paused: false,
+  score: 0,
+  streak: 0,
+  sessionBestStreak: 0,
+  correctCount: 0,
+  totalAttempts: 0,
+  lives: 3,
+  pool: [],
+  currentQ: null,
+  currentDir: 'num2word',
+  blocks: [],
+  particles: [],
+  enemies: [],
+  clouds: [],
+  lockUntil: 0,
+  autoTargetX: null,
+  autoJump: false
+};
+
+// Canvas setup
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+let W = 900, H = 460, GROUND_Y = 385;
+
+function resizeCanvas() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  W = Math.max(360, Math.floor(rect.width));
+  H = Math.max(260, Math.floor(rect.height));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  GROUND_Y = H - 64;
+  layoutBlocks();
+  if (player.y > GROUND_Y - player.h) player.y = GROUND_Y - player.h;
+}
+
+const player = {
+  x: 120, y: 200, w: 34, h: 42,
+  vx: 0, vy: 0,
+  speed: 340,
+  jumpVel: -610,
+  gravity: 1650,
+  onGround: false,
+  facing: 1,
+  walkTimer: 0,
+  invulnUntil: 0
+};
+
+const keys = { left: false, right: false, jump: false };
+
+function initClouds() {
+  state.clouds = [
+    { x: 90, y: 70, s: 1.0, spd: 12 },
+    { x: 340, y: 110, s: 0.75, spd: 8 },
+    { x: 650, y: 60, s: 1.15, spd: 14 },
+    { x: 860, y: 120, s: 0.8, spd: 10 }
+  ];
+}
+
+function getPool(range) {
+  if (range === '00-09') return [...PEGS_00_09];
+  if (range === '1-25') return PEGS_1_100.filter(p => p.n >= 1 && p.n <= 25);
+  if (range === '26-50') return PEGS_1_100.filter(p => p.n >= 26 && p.n <= 50);
+  if (range === '51-75') return PEGS_1_100.filter(p => p.n >= 51 && p.n <= 75);
+  if (range === '76-100') return PEGS_1_100.filter(p => p.n >= 76 && p.n <= 100);
+  if (range === '1-100') return [...PEGS_1_100];
+  if (range === '101-125') return PEGS_101_200.filter(p => p.n >= 101 && p.n <= 125);
+  if (range === '126-150') return PEGS_101_200.filter(p => p.n >= 126 && p.n <= 150);
+  if (range === '151-175') return PEGS_101_200.filter(p => p.n >= 151 && p.n <= 175);
+  if (range === '176-200') return PEGS_101_200.filter(p => p.n >= 176 && p.n <= 200);
+  if (range === '101-200') return [...PEGS_101_200];
+  if (range === '1-200') return [...ALL_PEGS];
+  if (range === 'missed') {
+    const allWith00 = [...PEGS_00_09, ...ALL_PEGS];
+    const m = allWith00.filter(p => saved.missedIds.includes(p.id));
+    return m.length >= 3 ? m : [...PEGS_1_100];
+  }
+  return [...PEGS_1_100];
+}
+
+function layoutBlocks() {
+  if (!state.blocks.length) return;
+  const blockW = Math.min(180, Math.max(96, Math.floor((W - 60) / 3) - 18));
+  const blockH = 58;
+  const gap = Math.min(48, Math.max(12, Math.floor((W - blockW * 3) / 4)));
+  const totalW = blockW * 3 + gap * 2;
+  const startX = Math.floor((W - totalW) / 2);
+  const blockY = Math.max(115, GROUND_Y - 135);
+  state.blocks.forEach((b, i) => {
+    b.x = startX + i * (blockW + gap);
+    b.baseY = blockY;
+    b.y = blockY - (b.bump || 0);
+    b.w = blockW;
+    b.h = blockH;
+  });
+}
+
+function nextQuestion() {
+  const pool = state.pool;
+  const item = pool[Math.floor(Math.random() * pool.length)];
+  state.currentQ = item;
+  state.currentDir = cfg.dir === 'mixed' ? (Math.random() < 0.5 ? 'num2word' : 'word2num') : cfg.dir;
+
+  // Pick 2 distractors
+  const distractors = [];
+  const sourceForDistractors = pool.length >= 4 ? pool : ALL_PEGS;
+  let guard = 0;
+  while (distractors.length < 2 && guard < 200) {
+    guard++;
+    const cand = sourceForDistractors[Math.floor(Math.random() * sourceForDistractors.length)];
+    if (cand.id !== item.id && !distractors.some(d => d.id === cand.id) && cand.w !== item.w) {
+      distractors.push(cand);
+    }
+  }
+  const choices = [item, ...distractors].sort(() => Math.random() - 0.5);
+
+  state.blocks = choices.map((c, idx) => ({
+    idx,
+    item: c,
+    label: state.currentDir === 'num2word' ? c.w : c.id,
+    correct: c.id === item.id,
+    x: 0, y: 0, baseY: 0, w: 120, h: 58,
+    bump: 0,
+    status: 'idle' // idle, ok, wrong
+  }));
+  layoutBlocks();
+
+  // Update prompt UI
+  const card = document.getElementById('promptCard');
+  card.classList.remove('hidden');
+  document.getElementById('promptSub').textContent =
+    state.currentDir === 'num2word' ? 'HIT THE MATCHING PEG WORD' : 'HIT THE MATCHING NUMBER';
+  document.getElementById('promptQ').textContent =
+    state.currentDir === 'num2word' ? item.id : item.w;
+  const hintEl = document.getElementById('promptHint');
+  if (cfg.showHint && item.h) {
+    hintEl.textContent = '💡 ' + item.h;
+    hintEl.style.display = 'block';
+  } else {
+    hintEl.style.display = 'none';
+  }
+}
+
+function showToast(msg, ok) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show ' + (ok ? 'ok' : 'err');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 1350);
+}
+
+function spawnParticles(x, y, color, count=12) {
+  for (let i = 0; i < count; i++) {
+    state.particles.push({
+      x, y,
+      vx: (Math.random() - 0.5) * 260,
+      vy: -120 - Math.random() * 240,
+      size: 4 + Math.random() * 5,
+      color,
+      life: 0.55 + Math.random() * 0.3
+    });
+  }
+}
+
+function spawnEnemy() {
+  if (cfg.mode !== 'arcade' || state.enemies.length >= 2) return;
+  const fromRight = Math.random() < 0.5;
+  state.enemies.push({
+    x: fromRight ? W + 20 : -40,
+    y: GROUND_Y - 30,
+    w: 32, h: 30,
+    vx: (fromRight ? -1 : 1) * (85 + Math.min(90, state.streak * 5)),
+    squashed: false,
+    squashTimer: 0
+  });
+}
+
+function hitBlock(block) {
+  const now = performance.now();
+  if (now < state.lockUntil || block.status !== 'idle') return;
+  block.bump = 18;
+  state.totalAttempts++;
+
+  if (block.correct) {
+    block.status = 'ok';
+    state.correctCount++;
+    state.streak++;
+    if (state.streak > state.sessionBestStreak) state.sessionBestStreak = state.streak;
+    if (state.streak > saved.bestStreak) saved.bestStreak = state.streak;
+    const pts = 100 + Math.min(200, (state.streak - 1) * 20);
+    state.score += pts;
+    if (state.score > saved.bestScore) saved.bestScore = state.score;
+
+    // Remove from missed if mastered
+    const mIdx = saved.missedIds.indexOf(state.currentQ.id);
+    if (mIdx !== -1) saved.missedIds.splice(mIdx, 1);
+    persist();
+
+    spawnParticles(block.x + block.w / 2, block.y, '#fcf478', 16);
+    if (state.streak > 0 && state.streak % 10 === 0) {
+      SFX.oneUp();
+      showToast(`⭐ ${state.streak} STREAK! +${pts} (${state.currentQ.id} = ${state.currentQ.w})`, true);
+    } else {
+      SFX.coin();
+      showToast(`+${pts}! ${state.currentQ.id} = ${state.currentQ.w}`, true);
+    }
+    state.lockUntil = now + 480;
+    updateHUD();
+    setTimeout(() => { if (state.running) nextQuestion(); }, 460);
+  } else {
+    block.status = 'wrong';
+    state.streak = 0;
+    if (!saved.missedIds.includes(state.currentQ.id)) {
+      saved.missedIds.push(state.currentQ.id);
+      persist();
+    }
+    SFX.wrong();
+    spawnParticles(block.x + block.w / 2, block.y + block.h / 2, '#ff5252', 10);
+    showToast(`Oops! ${state.currentQ.id} = ${state.currentQ.w}`, false);
+    if (cfg.mode === 'arcade') {
+      state.lives--;
+      if (state.lives <= 0) {
+        updateHUD();
+        endGame();
+        return;
+      }
+    }
+    updateHUD();
+  }
+}
+
+function endGame() {
+  state.running = false;
+  document.getElementById('promptCard').classList.add('hidden');
+  document.getElementById('goScore').textContent = state.score;
+  document.getElementById('goStreak').textContent = 'x' + state.sessionBestStreak;
+  const acc = state.totalAttempts ? Math.round((state.correctCount / state.totalAttempts) * 100) : 100;
+  document.getElementById('goAcc').textContent = acc + '%';
+  document.getElementById('goSummary').textContent =
+    saved.missedIds.length ? `You have ${saved.missedIds.length} missed word(s) saved to review!` : 'Flawless memory run!';
+  document.getElementById('gameOverOverlay').classList.remove('hidden');
+  updateMissedButton();
+}
+
+function updateHUD() {
+  document.getElementById('hudScore').textContent = String(state.score).padStart(5, '0');
+  document.getElementById('hudBest').textContent = String(saved.bestScore).padStart(5, '0');
+  document.getElementById('hudStreak').textContent = 'x' + state.streak;
+  document.getElementById('hudLives').textContent = cfg.mode === 'arcade' ? '❤️'.repeat(Math.max(0, state.lives)) : '∞';
+  document.getElementById('hudPool').textContent = cfg.range === 'missed' ? `Missed (${state.pool.length})` : cfg.range;
+}
+
+function updateMissedButton() {
+  const btn = document.getElementById('btnMissedOpt');
+  btn.textContent = `Missed (${saved.missedIds.length})`;
+}
+
+function startGame() {
+  state.pool = getPool(cfg.range);
+  state.running = true;
+  state.paused = false;
+  state.score = 0;
+  state.streak = 0;
+  state.sessionBestStreak = 0;
+  state.correctCount = 0;
+  state.totalAttempts = 0;
+  state.lives = 3;
+  state.enemies = [];
+  state.particles = [];
+  state.autoTargetX = null;
+  state.autoJump = false;
+  player.x = Math.floor(W / 2 - player.w / 2);
+  player.y = GROUND_Y - player.h;
+  player.vx = 0; player.vy = 0;
+  document.getElementById('menuOverlay').classList.add('hidden');
+  document.getElementById('gameOverOverlay').classList.add('hidden');
+  document.getElementById('refOverlay').classList.add('hidden');
+  nextQuestion();
+  updateHUD();
+}
+
+// Quick-hit helper (for keys 1/2/3 or tapping a block directly)
+function quickHitBlockIndex(idx) {
+  if (!state.running || state.paused || !state.blocks[idx]) return;
+  const b = state.blocks[idx];
+  state.autoTargetX = b.x + b.w / 2 - player.w / 2;
+  state.autoJump = true;
+}
+
+// Main Loop
+let lastTime = performance.now();
+let enemySpawnTimer = 0;
+
+function update(dt) {
+  // Clouds always drift
+  state.clouds.forEach(c => {
+    c.x += c.spd * dt;
+    if (c.x > W + 90) c.x = -90;
+  });
+
+  if (!state.running || state.paused) return;
+
+  // Player horizontal movement
+  let moveDir = 0;
+  if (keys.left) { moveDir -= 1; state.autoTargetX = null; state.autoJump = false; }
+  if (keys.right) { moveDir += 1; state.autoTargetX = null; state.autoJump = false; }
+
+  if (state.autoTargetX !== null) {
+    const dx = state.autoTargetX - player.x;
+    if (Math.abs(dx) > 10) {
+      moveDir = Math.sign(dx);
+      player.vx = moveDir * (player.speed * 1.35);
+    } else {
+      player.x = state.autoTargetX;
+      player.vx = 0;
+      state.autoTargetX = null;
+      if (state.autoJump && player.onGround) {
+        player.vy = player.jumpVel;
+        player.onGround = false;
+        state.autoJump = false;
+        SFX.jump();
+      }
+    }
+  } else {
+    player.vx = moveDir * player.speed;
+  }
+
+  if (moveDir !== 0) {
+    player.facing = moveDir;
+    player.walkTimer += dt * 10;
+  } else {
+    player.walkTimer = 0;
+  }
+
+  if (keys.jump && player.onGround) {
+    player.vy = player.jumpVel;
+    player.onGround = false;
+    SFX.jump();
+  }
+
+  player.vy += player.gravity * dt;
+  player.x += player.vx * dt;
+  player.y += player.vy * dt;
+
+  // Screen bounds
+  if (player.x < 8) player.x = 8;
+  if (player.x > W - player.w - 8) player.x = W - player.w - 8;
+
+  // Ground collision
+  if (player.y >= GROUND_Y - player.h) {
+    player.y = GROUND_Y - player.h;
+    player.vy = 0;
+    player.onGround = true;
+  }
+
+  // Block collision (hitting from below)
+  state.blocks.forEach(b => {
+    if (b.bump > 0) {
+      b.bump = Math.max(0, b.bump - dt * 95);
+      b.y = b.baseY - b.bump;
+    }
+    if (player.vy < 0) {
+      const overlapX = player.x + player.w - 6 > b.x && player.x + 6 < b.x + b.w;
+      const hitBottom = player.y <= b.y + b.h && player.y >= b.y + b.h - 24;
+      if (overlapX && hitBottom) {
+        player.y = b.y + b.h;
+        player.vy = 140;
+        hitBlock(b);
+      }
+    }
+  });
+
+  // Enemies (Arcade mode)
+  if (cfg.mode === 'arcade') {
+    enemySpawnTimer += dt;
+    if (enemySpawnTimer > 3.2) {
+      enemySpawnTimer = 0;
+      spawnEnemy();
+    }
+    const now = performance.now();
+    for (let i = state.enemies.length - 1; i >= 0; i--) {
+      const e = state.enemies[i];
+      if (e.squashed) {
+        e.squashTimer -= dt;
+        if (e.squashTimer <= 0) state.enemies.splice(i, 1);
+        continue;
+      }
+      e.x += e.vx * dt;
+      if (e.x < -60 || e.x > W + 60) {
+        state.enemies.splice(i, 1);
+        continue;
+      }
+      // Player-Enemy collision
+      const overlap = player.x + player.w - 4 > e.x && player.x + 4 < e.x + e.w &&
+                      player.y + player.h > e.y && player.y < e.y + e.h;
+      if (overlap) {
+        if (player.vy > 0 && player.y + player.h - e.y < 18) {
+          // Stomp!
+          e.squashed = true;
+          e.squashTimer = 0.35;
+          player.vy = -380;
+          state.score += 50;
+          if (state.score > saved.bestScore) { saved.bestScore = state.score; persist(); }
+          SFX.stomp();
+          spawnParticles(e.x + e.w/2, e.y, '#ff9f43', 8);
+          updateHUD();
+        } else if (now > player.invulnUntil) {
+          player.invulnUntil = now + 1500;
+          state.streak = 0;
+          state.lives--;
+          SFX.wrong();
+          showToast('Ouch! Stomp mushrooms from above!', false);
+          updateHUD();
+          if (state.lives <= 0) endGame();
+        }
+      }
+    }
+  }
+
+  // Particles
+  for (let i = state.particles.length - 1; i >= 0; i--) {
+    const p = state.particles[i];
+    p.vy += 650 * dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.life -= dt;
+    if (p.life <= 0) state.particles.splice(i, 1);
+  }
+}
+
+function drawCloud(x, y, s) {
+  ctx.fillStyle = 'rgba(255,255,255,0.92)';
+  ctx.beginPath();
+  ctx.arc(x, y, 18*s, 0, Math.PI*2);
+  ctx.arc(x + 18*s, y - 6*s, 22*s, 0, Math.PI*2);
+  ctx.arc(x + 38*s, y, 18*s, 0, Math.PI*2);
+  ctx.fill();
+}
+
+function drawHill(x, w, h, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, GROUND_Y);
+  ctx.quadraticCurveTo(x + w/2, GROUND_Y - h, x + w, GROUND_Y);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawGround() {
+  const tile = 32;
+  ctx.fillStyle = '#c84c0c';
+  ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+  ctx.fillStyle = '#00a800';
+  ctx.fillRect(0, GROUND_Y, W, 8);
+  ctx.strokeStyle = '#6e2200';
+  ctx.lineWidth = 2;
+  for (let x = 0; x < W; x += tile) {
+    for (let y = GROUND_Y + 8; y < H; y += tile) {
+      ctx.strokeRect(x, y, tile, tile);
+    }
+  }
+}
+
+function drawBlock(b) {
+  let fill = '#f8b800', border = '#884c00', textCol = '#1c1100';
+  if (b.status === 'ok') { fill = '#20bf6b'; border = '#0a5c30'; textCol = '#fff'; }
+  else if (b.status === 'wrong') { fill = '#a55c3c'; border = '#4a2314'; textCol = '#ddd'; }
+
+  // Shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.fillRect(b.x + 4, b.y + 6, b.w, b.h);
+
+  // Main box
+  ctx.fillStyle = fill;
+  ctx.fillRect(b.x, b.y, b.w, b.h);
+  ctx.strokeStyle = border;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(b.x, b.y, b.w, b.h);
+
+  // Corner bolts
+  ctx.fillStyle = border;
+  [[6,6],[b.w-10,6],[6,b.h-10],[b.w-10,b.h-10]].forEach(([ox,oy]) => {
+    ctx.fillRect(b.x + ox, b.y + oy, 4, 4);
+  });
+
+  // Key badge (1, 2, 3)
+  ctx.fillStyle = 'rgba(0,0,0,0.55)';
+  ctx.fillRect(b.x + 5, b.y + 4, 16, 15);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 11px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(String(b.idx + 1), b.x + 13, b.y + 15);
+
+  // Answer text (auto-fit)
+  ctx.fillStyle = textCol;
+  let fontSize = b.label.length > 12 ? 12 : (b.label.length > 8 ? 14 : 17);
+  ctx.font = `900 ${fontSize}px ui-monospace, monospace`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(b.label, b.x + b.w / 2, b.y + b.h / 2 + 2, b.w - 14);
+  ctx.textBaseline = 'alphabetic';
+}
+
+function drawPlayer() {
+  const now = performance.now();
+  if (now < player.invulnUntil && Math.floor(now / 80) % 2 === 0) return;
+
+  const { x, y, w, h, facing } = player;
+  ctx.save();
+  ctx.translate(x + w/2, y);
+  ctx.scale(facing, 1);
+
+  // Hat
+  ctx.fillStyle = '#e52521';
+  ctx.fillRect(-13, 0, 26, 8);
+  ctx.fillRect(-8, 4, 24, 5);
+  // Face
+  ctx.fillStyle = '#ffcc99';
+  ctx.fillRect(-10, 9, 20, 12);
+  // Eye & mustache
+  ctx.fillStyle = '#111';
+  ctx.fillRect(3, 11, 3, 4);
+  ctx.fillStyle = '#4a2500';
+  ctx.fillRect(1, 16, 9, 3);
+  // Shirt & overalls
+  ctx.fillStyle = '#e52521';
+  ctx.fillRect(-12, 21, 24, 12);
+  ctx.fillStyle = '#1e50d8';
+  ctx.fillRect(-10, 25, 20, 11);
+  // Buttons
+  ctx.fillStyle = '#ffd32a';
+  ctx.fillRect(-7, 26, 3, 3);
+  ctx.fillRect(4, 26, 3, 3);
+  // Boots (animated)
+  const step = player.onGround ? Math.sin(player.walkTimer) * 4 : 3;
+  ctx.fillStyle = '#5c2c0c';
+  ctx.fillRect(-11 + step, 36, 10, 6);
+  ctx.fillRect(1 - step, 36, 10, 6);
+
+  ctx.restore();
+}
+
+function drawEnemy(e) {
+  if (e.squashed) {
+    ctx.fillStyle = '#8b4513';
+    ctx.fillRect(e.x, e.y + e.h - 10, e.w, 10);
+    return;
+  }
+  // Cap
+  ctx.fillStyle = '#9c4a1a';
+  ctx.beginPath();
+  ctx.arc(e.x + e.w/2, e.y + 13, 15, Math.PI, 0);
+  ctx.fill();
+  ctx.fillRect(e.x + 1, e.y + 12, e.w - 2, 7);
+  // Stem / face
+  ctx.fillStyle = '#f5d6b8';
+  ctx.fillRect(e.x + 6, e.y + 19, e.w - 12, 8);
+  // Angry eyes
+  ctx.fillStyle = '#111';
+  ctx.fillRect(e.x + 9, e.y + 14, 4, 5);
+  ctx.fillRect(e.x + e.w - 13, e.y + 14, 4, 5);
+  // Feet
+  ctx.fillStyle = '#2c1508';
+  ctx.fillRect(e.x + 4, e.y + 26, 9, 4);
+  ctx.fillRect(e.x + e.w - 13, e.y + 26, 9, 4);
+}
+
+function render() {
+  // Sky gradient
+  const grad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+  grad.addColorStop(0, '#4a80f0');
+  grad.addColorStop(1, '#85b8ff');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  state.clouds.forEach(c => drawCloud(c.x, c.y, c.s));
+  drawHill(-20, 260, 110, '#2ecc71');
+  drawHill(W * 0.42, 320, 145, '#27ae60');
+  drawHill(W * 0.78, 220, 95, '#2ecc71');
+  drawGround();
+
+  state.blocks.forEach(drawBlock);
+  state.enemies.forEach(drawEnemy);
+  drawPlayer();
+
+  state.particles.forEach(p => {
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, p.size, p.size);
+  });
+}
+
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+  update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+
+// Input Listeners
+window.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+  if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+  if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+    if (state.running && !state.paused) e.preventDefault();
+    keys.jump = true;
+  }
+  if (e.key === '1') quickHitBlockIndex(0);
+  if (e.key === '2') quickHitBlockIndex(1);
+  if (e.key === '3') quickHitBlockIndex(2);
+  if (e.key === 'h' || e.key === 'H') openRefModal();
+  if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
+    if (!document.getElementById('refOverlay').classList.contains('hidden')) {
+      closeRefModal();
+    } else if (state.running) {
+      state.paused = !state.paused;
+      document.getElementById('menuOverlay').classList.toggle('hidden', !state.paused);
+    }
+  }
+});
+window.addEventListener('keyup', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+  if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+  if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.jump = false;
+});
+
+// Direct tap/click on canvas blocks
+canvas.addEventListener('pointerdown', e => {
+  if (!state.running || state.paused) return;
+  const rect = canvas.getBoundingClientRect();
+  const cx = e.clientX - rect.left;
+  const cy = e.clientY - rect.top;
+  for (const b of state.blocks) {
+    if (cx >= b.x - 10 && cx <= b.x + b.w + 10 && cy >= b.y - 16 && cy <= b.y + b.h + 24) {
+      quickHitBlockIndex(b.idx);
+      return;
+    }
+  }
+});
+
+// Touch buttons
+function bindTouch(id, key) {
+  const el = document.getElementById(id);
+  const on = e => { e.preventDefault(); keys[key] = true; el.classList.add('pressed'); };
+  const off = e => { e.preventDefault(); keys[key] = false; el.classList.remove('pressed'); };
+  el.addEventListener('pointerdown', on);
+  el.addEventListener('pointerup', off);
+  el.addEventListener('pointerleave', off);
+  el.addEventListener('pointercancel', off);
+}
+bindTouch('tLeft', 'left');
+bindTouch('tRight', 'right');
+bindTouch('tJump', 'jump');
+
+// Menu Option Selectors
+function wireGroup(containerId, attr, onSelect) {
+  const box = document.getElementById(containerId);
+  box.addEventListener('click', e => {
+    const btn = e.target.closest('.opt-btn');
+    if (!btn) return;
+    box.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    onSelect(btn.getAttribute(attr));
+  });
+}
+wireGroup('rangeOpts', 'data-range', v => cfg.range = v);
+wireGroup('dirOpts', 'data-dir', v => cfg.dir = v);
+wireGroup('modeOpts', 'data-mode', v => cfg.mode = v);
+
+document.getElementById('btnStart').addEventListener('click', startGame);
+document.getElementById('btnRetry').addEventListener('click', startGame);
+document.getElementById('btnGoMenu').addEventListener('click', () => {
+  document.getElementById('gameOverOverlay').classList.add('hidden');
+  document.getElementById('menuOverlay').classList.remove('hidden');
+});
+document.getElementById('btnMenu').addEventListener('click', () => {
+  if (state.running) state.paused = true;
+  document.getElementById('menuOverlay').classList.remove('hidden');
+  updateMissedButton();
+});
+document.getElementById('btnSfx').addEventListener('click', e => {
+  sfxOn = !sfxOn;
+  e.target.textContent = sfxOn ? '🔊 SFX' : '🔇 SFX';
+});
+document.getElementById('btnHint').addEventListener('click', e => {
+  cfg.showHint = !cfg.showHint;
+  e.target.textContent = cfg.showHint ? '💡 Hint: ON' : '💡 Hint: OFF';
+  if (state.running && state.currentQ) {
+    const hintEl = document.getElementById('promptHint');
+    hintEl.style.display = (cfg.showHint && state.currentQ.h) ? 'block' : 'none';
+  }
+});
+document.getElementById('btnClearMissed').addEventListener('click', () => {
+  saved.missedIds = [];
+  persist();
+  updateMissedButton();
+  showToast('Missed words cleared!', true);
+});
+
+// Reference Modal Logic
+let activeRefTab = 'code';
+function renderRefTable() {
+  const q = document.getElementById('refSearch').value.trim().toLowerCase();
+  const thead = document.getElementById('refThead');
+  const tbody = document.getElementById('refTbody');
+  if (activeRefTab === 'code') {
+    thead.innerHTML = '<tr><th>Digit</th><th>Consonant Sounds (Spanish)</th></tr>';
+    tbody.innerHTML = PHONETIC_CODE
+      .filter(r => !q || r.d.includes(q) || r.s.toLowerCase().includes(q))
+      .map(r => `<tr><td><strong>${r.d}</strong></td><td>${r.s}</td></tr>`).join('');
+  } else {
+    const list = activeRefTab === '00-09' ? PEGS_00_09 : (activeRefTab === '1-100' ? PEGS_1_100 : PEGS_101_200);
+    thead.innerHTML = '<tr><th>#</th><th>Peg Word</th><th>Visual Image / Note</th></tr>';
+    tbody.innerHTML = list
+      .filter(r => !q || r.id.includes(q) || r.w.toLowerCase().includes(q) || r.h.toLowerCase().includes(q))
+      .map(r => `<tr><td><strong>${r.id}</strong></td><td>${r.w}</td><td style="color:#a6b2db">${r.h}</td></tr>`).join('');
+  }
+}
+function openRefModal() {
+  if (state.running) state.paused = true;
+  document.getElementById('refOverlay').classList.remove('hidden');
+  renderRefTable();
+}
+function closeRefModal() {
+  document.getElementById('refOverlay').classList.add('hidden');
+  if (state.running && document.getElementById('menuOverlay').classList.contains('hidden')) {
+    state.paused = false;
+  }
+}
+document.getElementById('btnRef').addEventListener('click', openRefModal);
+document.getElementById('btnOpenRefMenu').addEventListener('click', openRefModal);
+document.getElementById('btnCloseRef').addEventListener('click', closeRefModal);
+document.getElementById('refSearch').addEventListener('input', renderRefTable);
+wireGroup('refTabs', 'data-tab', v => { activeRefTab = v; renderRefTable(); });
+
+// Init
+window.addEventListener('resize', resizeCanvas);
+initClouds();
+resizeCanvas();
+updateMissedButton();
+updateHUD();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

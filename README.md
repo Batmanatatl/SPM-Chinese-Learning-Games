@@ -1,0 +1,14 @@
+# SPM Learning Games
+
+HTML5 games for drilling the Spanish Phonetic Alphabet and Peg Words from Harry Lorayne's *Cómo adquirir una supermemoria*.
+
+**Play:** https://batmanatatl.github.io/SPM-Chinese-Learning-Games/
+
+| Game | Folder | Link |
+|---|---|---|
+| Super Peg Bros — Peg Words Platformer | `super-peg-bros/` | https://batmanatatl.github.io/SPM-Chinese-Learning-Games/super-peg-bros/ |
+
+## Adding a new game
+1. Create a new folder (lowercase, hyphens, e.g. `my-new-game/`) and put the game's `index.html` inside it.
+2. Add a card for it in the root `index.html`.
+3. Commit to `main`. GitHub Pages updates the site within a few minutes.
