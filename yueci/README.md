@@ -14,5 +14,14 @@ A minimalist, zero-backend Chinese lyrics-training web app inspired by [LyricsTr
 - **LyricsTraining colours:** sky blue, navy, and the green / orange / purple / red level colours.
 - **Zero backend:** one `index.html` file; your songs are kept in the browser (`localStorage`), with JSON export and import.
 
+## Sharing songs with every device (site owner)
+Songs in `songs.json` appear for every visitor, on every device. The site owner adds them from inside YueCi:
+
+1. On GitHub, create a **fine-grained personal access token** with access to **only** this repository and the permission **Contents: Read and write**.
+2. In YueCi, open **Export / Import JSON** (footer), paste the token under **Share songs with everyone** and click **Turn on**. The token is kept only in that browser.
+3. Add songs as usual with **Share with everyone** ticked, or use the share button on a song card. YueCi saves the song into `songs.json` on GitHub, and it shows up everywhere about a minute later. The bin button on a shared song removes it again (click twice).
+
+Only songs whose lyrics come from LRCLIB can be shared; `songs.json` holds the YouTube ID and the LRCLIB lyrics ID, never the lyrics.
+
 ## Lyrics and copyright
 The built-in songs store only a YouTube video ID and an LRCLIB search query, never the lyrics. The timed lyrics are fetched from LRCLIB in the player's browser when someone starts a song. Songs that users add themselves stay in their own browser. Translations are made in the player's browser when they turn on 译 and are kept only there.

@@ -578,7 +578,11 @@
 
       <div class="px-6 py-4 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between gap-3">
         <span id="addSongError" class="text-xs text-lt-red truncate"></span>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-3">
+          <label id="shareRow" title="Adds the song to the public library, on every device." data-i18n-title="shareHint" class="hidden inline-flex items-center gap-1.5 text-xs text-neutral-600 dark:text-neutral-300 cursor-pointer select-none">
+            <input id="shareSongCheckbox" type="checkbox" checked class="w-3.5 h-3.5 accent-brand-500" />
+            <span data-i18n="shareEveryone">Share with everyone</span>
+          </label>
           <button id="saveAndPlayBtn" type="button" class="px-4 py-2 rounded-xl bg-brand-500 text-white text-xs sm:text-sm font-medium hover:bg-brand-600 transition-colors" data-i18n="savePlay">
             Save &amp; Play Song
           </button>
@@ -591,7 +595,7 @@
   <div id="resultsModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-xl">
       <div class="text-center space-y-1">
-        <div class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-lt-green/10 dark:bg-lt-green/100/15 text-lt-green dark:text-lt-green mb-1">
+        <div class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-lt-green/10 dark:bg-lt-green/15 text-lt-green dark:text-lt-green mb-1">
           <i data-lucide="trophy" class="w-5 h-5"></i>
         </div>
         <h3 class="text-xl font-semibold" data-i18n="songComplete">Song Complete</h3>
@@ -653,6 +657,19 @@
             <input id="importJsonInput" type="file" accept=".json" class="hidden" />
           </label>
         </div>
+      </div>
+      <div class="pt-3 border-t border-neutral-200 dark:border-neutral-800 space-y-2">
+        <div class="text-xs font-medium" data-i18n="publishSection">Share songs with everyone</div>
+        <p class="text-[11px] text-neutral-500 dark:text-neutral-400 leading-relaxed" data-i18n="publishIntro">For the site owner: paste a GitHub token that can edit this site's code.</p>
+        <div id="publishOffRow" class="flex gap-2">
+          <input id="publishTokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" class="flex-1 min-w-0 px-3 py-2 text-xs rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 font-mono" />
+          <button id="publishTokenSaveBtn" type="button" class="px-3 py-2 rounded-lg bg-brand-500 text-white text-xs font-medium hover:bg-brand-600 transition-colors" data-i18n="saveToken">Turn on</button>
+        </div>
+        <div id="publishOnRow" class="hidden flex items-center justify-between gap-2">
+          <span class="text-xs text-lt-green font-medium" data-i18n="publishOn">Sharing is on in this browser.</span>
+          <button id="publishTokenClearBtn" type="button" class="text-xs text-lt-red hover:underline" data-i18n="turnOff">Turn off</button>
+        </div>
+        <p id="publishStatus" class="text-xs text-lt-red"></p>
       </div>
     </div>
   </div>
@@ -883,7 +900,24 @@
     "trFail": "Translation is unavailable right now.",
     "trQuota": "Today's free translation limit has been reached. Try again tomorrow.",
     "converted": "Traditional characters converted to simplified",
-    "convFail": "Could not load the character converter, so the original characters are shown."
+    "convFail": "Could not load the character converter, so the original characters are shown.",
+    "shareEveryone": "Share with everyone",
+    "shareHint": "Adds the song to the public library, on every device.",
+    "shareNeedsLrclib": "Only songs whose lyrics come from LRCLIB can be shared. This one stays on this device.",
+    "sharing": "Sharing…",
+    "shared": "Shared! It will appear on every device in about a minute.",
+    "shareFailAuth": "Could not share: GitHub refused the token. Check it in Export / Import JSON.",
+    "shareFailNet": "Could not share: GitHub could not be reached. Please try again.",
+    "unshareTitle": "Remove from the public library",
+    "unshareConfirm": "Click the button again to remove it from the public library.",
+    "unshared": "Removed from the public library. It disappears on other devices in about a minute.",
+    "publishSection": "Share songs with everyone",
+    "publishIntro": "For the site owner: paste a GitHub token that can edit this site's code. Songs you share are then saved into the site and show up on every device. The token stays in this browser only.",
+    "saveToken": "Turn on",
+    "publishOn": "Sharing is on in this browser.",
+    "turnOff": "Turn off",
+    "tokenChecking": "Checking…",
+    "tokenBad": "GitHub refused that token."
   },
   "fr": {
     "brandSub": "乐词 · Paroles chinoises en chansons",
@@ -1045,7 +1079,24 @@
     "trFail": "La traduction est indisponible pour le moment.",
     "trQuota": "La limite quotidienne de traductions gratuites est atteinte. Réessayez demain.",
     "converted": "Caractères traditionnels convertis en simplifiés",
-    "convFail": "Le convertisseur de caractères n'a pas pu se charger : les caractères originaux sont affichés."
+    "convFail": "Le convertisseur de caractères n'a pas pu se charger : les caractères originaux sont affichés.",
+    "shareEveryone": "Partager avec tout le monde",
+    "shareHint": "Ajoute la chanson à la bibliothèque publique, sur tous les appareils.",
+    "shareNeedsLrclib": "Seules les chansons dont les paroles viennent de LRCLIB peuvent être partagées. Celle-ci reste sur cet appareil.",
+    "sharing": "Partage…",
+    "shared": "Partagée ! Elle apparaîtra sur tous les appareils dans environ une minute.",
+    "shareFailAuth": "Partage impossible : GitHub a refusé le jeton. Vérifiez-le dans Exporter / importer (JSON).",
+    "shareFailNet": "Partage impossible : GitHub est injoignable. Réessayez.",
+    "unshareTitle": "Retirer de la bibliothèque publique",
+    "unshareConfirm": "Cliquez de nouveau sur le bouton pour la retirer de la bibliothèque publique.",
+    "unshared": "Retirée de la bibliothèque publique. Elle disparaîtra des autres appareils dans environ une minute.",
+    "publishSection": "Partager des chansons avec tout le monde",
+    "publishIntro": "Pour le propriétaire du site : collez un jeton GitHub qui peut modifier le code du site. Les chansons que vous partagez sont alors enregistrées dans le site et apparaissent sur tous les appareils. Le jeton reste uniquement dans ce navigateur.",
+    "saveToken": "Activer",
+    "publishOn": "Le partage est activé dans ce navigateur.",
+    "turnOff": "Désactiver",
+    "tokenChecking": "Vérification…",
+    "tokenBad": "GitHub a refusé ce jeton."
   },
   "es": {
     "brandSub": "乐词 · Aprende chino cantando",
@@ -1207,7 +1258,24 @@
     "trFail": "La traducción no está disponible ahora.",
     "trQuota": "Se alcanzó el límite diario de traducciones gratuitas. Inténtalo mañana.",
     "converted": "Caracteres tradicionales convertidos a simplificados",
-    "convFail": "No se pudo cargar el conversor de caracteres; se muestran los caracteres originales."
+    "convFail": "No se pudo cargar el conversor de caracteres; se muestran los caracteres originales.",
+    "shareEveryone": "Compartir con todos",
+    "shareHint": "Añade la canción a la biblioteca pública, en todos los dispositivos.",
+    "shareNeedsLrclib": "Solo se pueden compartir canciones cuya letra venga de LRCLIB. Esta se queda en este dispositivo.",
+    "sharing": "Compartiendo…",
+    "shared": "¡Compartida! Aparecerá en todos los dispositivos en un minuto aproximadamente.",
+    "shareFailAuth": "No se pudo compartir: GitHub rechazó el token. Revísalo en Exportar / importar (JSON).",
+    "shareFailNet": "No se pudo compartir: no se pudo conectar con GitHub. Inténtalo de nuevo.",
+    "unshareTitle": "Quitar de la biblioteca pública",
+    "unshareConfirm": "Vuelve a hacer clic en el botón para quitarla de la biblioteca pública.",
+    "unshared": "Quitada de la biblioteca pública. Desaparecerá de los demás dispositivos en un minuto aproximadamente.",
+    "publishSection": "Compartir canciones con todos",
+    "publishIntro": "Para el propietario del sitio: pega un token de GitHub que pueda editar el código del sitio. Las canciones que compartas se guardarán en el sitio y aparecerán en todos los dispositivos. El token se queda solo en este navegador.",
+    "saveToken": "Activar",
+    "publishOn": "El uso compartido está activado en este navegador.",
+    "turnOff": "Desactivar",
+    "tokenChecking": "Comprobando…",
+    "tokenBad": "GitHub rechazó ese token."
   }
 };
 
@@ -1229,6 +1297,13 @@
     // 2. APP STATE
     // =========================================================================
     const STORAGE_KEY = 'yueci_custom_songs_v1';
+
+    // Songs the site owner shares are saved in songs.json next to this page,
+    // so every visitor and every device gets them. Only references are stored
+    // (YouTube ID and LRCLIB lyrics ID), never the lyrics.
+    const SHARED_SONGS_URL = 'songs.json';
+    const PUBLISH_TOKEN_KEY = 'yueci_publish_token_v1';
+    const GITHUB_REPO = { owner: 'Batmanatatl', repo: 'SPM-Chinese-Learning-Games', path: 'yueci/songs.json', branch: 'main' };
     const THEME_KEY = 'yueci_theme_v1';
     const PREFS_KEY = 'yueci_prefs_v1';
     const TRANSLATIONS_KEY = 'yueci_translations_v1';
@@ -1239,6 +1314,9 @@
       search: '',
       soundEnabled: true,
       darkMode: false,
+      sharedSongs: [],
+      hiddenLocal: [],
+      lrclibPick: null,
       lang: 'en',
       showTranslation: false,
       script: 'simplified', // 'simplified' | 'original'
@@ -1736,6 +1814,241 @@
     }
 
     // =========================================================================
+    // 3e. SHARED SONGS (songs.json in the site, written by the owner via GitHub)
+    // =========================================================================
+    function publishToken() {
+      try { return localStorage.getItem(PUBLISH_TOKEN_KEY) || ''; } catch (e) { return ''; }
+    }
+
+    function isOwner() {
+      return Boolean(publishToken());
+    }
+
+    function normalizeSharedSong(rec) {
+      if (!rec || !rec.youtubeId || !rec.title || !(rec.lrclibId || rec.lrclibQuery)) return null;
+      return {
+        id: String(rec.id || ('shared-' + rec.youtubeId)),
+        youtubeId: String(rec.youtubeId),
+        title: String(rec.title),
+        enTitle: '',
+        titles: rec.titles || undefined,
+        artist: rec.artist || '',
+        level: ['beginner', 'intermediate', 'advanced'].includes(rec.level) ? rec.level : 'intermediate',
+        duration: Number(rec.duration) || 200,
+        lrc: '',
+        lrclibId: rec.lrclibId || null,
+        lrclibQuery: rec.lrclibQuery || '',
+        shared: true
+      };
+    }
+
+    // Library order: this browser's own songs, shared songs, built-in songs.
+    // A local song that has been shared is hidden here and shown as shared.
+    function rebuildSongList() {
+      const sharedIds = new Set(state.sharedSongs.map(sg => sg.id));
+      const customs = [...state.songs.filter(sg => sg.custom), ...state.hiddenLocal];
+      state.hiddenLocal = customs.filter(sg => sharedIds.has(sg.id));
+      state.songs = [...customs.filter(sg => !sharedIds.has(sg.id)), ...state.sharedSongs, ...CURATED_SONGS];
+    }
+
+    async function loadSharedSongs() {
+      try {
+        const res = await fetch(`${SHARED_SONGS_URL}?v=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : (data && Array.isArray(data.songs) ? data.songs : []);
+        const known = new Map(state.sharedSongs.map(sg => [sg.id, sg]));
+        state.sharedSongs = list.map(normalizeSharedSong).filter(Boolean).map(sg => {
+          const prev = known.get(sg.id);
+          if (prev && prev.lrc) sg.lrc = prev.lrc;
+          return sg;
+        });
+        // Keep songs shared from this browser a moment ago, until the site updates.
+        for (const sg of known.values()) {
+          if (sg.justShared && !state.sharedSongs.some(x => x.id === sg.id)) state.sharedSongs.unshift(sg);
+        }
+        rebuildSongList();
+        if (state.view === 'library') renderLibrary();
+      } catch (e) { /* the library still works without shared songs */ }
+    }
+
+    function utf8ToB64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      return btoa(bin);
+    }
+
+    function b64ToUtf8(b64) {
+      const bin = atob(String(b64).replace(/\s/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function githubContents(token, method, body) {
+      const { owner, repo, path, branch } = GITHUB_REPO;
+      const url = `https://api.github.com/repos/${owner}/${repo}/contents/${path}` + (method === 'GET' ? `?ref=${branch}` : '');
+      return fetch(url, {
+        method,
+        cache: 'no-store',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28',
+          ...(body ? { 'Content-Type': 'application/json' } : {})
+        },
+        body: body ? JSON.stringify(body) : undefined
+      });
+    }
+
+    function httpError(status) {
+      const err = new Error('GitHub ' + status);
+      err.status = status;
+      return err;
+    }
+
+    // Read songs.json from the repository, change the list, write it back.
+    async function updateSharedFile(change, message) {
+      const token = publishToken();
+      if (!token) throw httpError(401);
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const getRes = await githubContents(token, 'GET');
+        let sha;
+        let list = [];
+        if (getRes.status === 200) {
+          const file = await getRes.json();
+          sha = file.sha;
+          const data = JSON.parse(b64ToUtf8(file.content) || '{}');
+          list = Array.isArray(data) ? data : (Array.isArray(data.songs) ? data.songs : []);
+        } else if (getRes.status !== 404) {
+          throw httpError(getRes.status);
+        }
+        const next = change(list);
+        const putRes = await githubContents(token, 'PUT', {
+          message,
+          content: utf8ToB64(JSON.stringify({ songs: next }, null, 2) + '\n'),
+          branch: GITHUB_REPO.branch,
+          ...(sha ? { sha } : {})
+        });
+        if (putRes.ok) return next;
+        // Someone else changed the file in between: read it again and retry.
+        if (putRes.status === 409 || putRes.status === 422) continue;
+        throw httpError(putRes.status);
+      }
+      throw httpError(409);
+    }
+
+    // Shared songs must use LRCLIB lyrics, so only a reference is published.
+    async function findLrclibId(song) {
+      if (song.lrclibId) return song.lrclibId;
+      const lrc = (song.lrc || '').trim();
+      if (!lrc) return null;
+      try {
+        const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(`${song.title} ${song.artist || ''}`.trim())}`);
+        if (!res.ok) return null;
+        const list = await res.json();
+        const match = (Array.isArray(list) ? list : []).find(it => it && it.syncedLyrics && it.syncedLyrics.trim() === lrc);
+        return match ? match.id : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function sharedRecord(song) {
+      const rec = {
+        id: song.id,
+        youtubeId: song.youtubeId,
+        title: song.title,
+        artist: song.artist || '',
+        level: song.level || 'intermediate',
+        duration: Math.round(song.duration || 0) || 200,
+        lrclibId: song.lrclibId,
+        added: new Date().toISOString().slice(0, 10)
+      };
+      return rec;
+    }
+
+    async function shareSong(song) {
+      if (!isOwner() || !song || !song.custom) return false;
+      showToast(t('sharing'));
+      const id = await findLrclibId(song);
+      if (!id) {
+        showToast(t('shareNeedsLrclib'));
+        return false;
+      }
+      song.lrclibId = id;
+      saveCustomSongs();
+      const rec = sharedRecord(song);
+      try {
+        await updateSharedFile(list => [rec, ...list.filter(x => x && x.id !== rec.id)], `YueCi: add ${song.title}${song.artist ? ' (' + song.artist + ')' : ''}`);
+      } catch (e) {
+        showToast([401, 403, 404].includes(e.status) ? t('shareFailAuth') : t('shareFailNet'));
+        return false;
+      }
+      const sharedSong = normalizeSharedSong(rec);
+      sharedSong.lrc = song.lrc || '';
+      sharedSong.justShared = true;
+      state.sharedSongs = [sharedSong, ...state.sharedSongs.filter(x => x.id !== rec.id)];
+      rebuildSongList();
+      saveCustomSongs();
+      if (state.view === 'library') renderLibrary();
+      showToast(t('shared'));
+      return true;
+    }
+
+    async function unshareSong(song) {
+      if (!isOwner() || !song || !song.shared) return;
+      try {
+        await updateSharedFile(list => list.filter(x => x && x.id !== song.id), `YueCi: remove ${song.title}`);
+      } catch (e) {
+        showToast([401, 403, 404].includes(e.status) ? t('shareFailAuth') : t('shareFailNet'));
+        return;
+      }
+      state.sharedSongs = state.sharedSongs.filter(x => x.id !== song.id);
+      state.hiddenLocal = state.hiddenLocal.filter(x => x.id !== song.id);
+      rebuildSongList();
+      saveCustomSongs();
+      renderLibrary();
+      showToast(t('unshared'));
+    }
+
+    function updatePublishUI() {
+      const owner = isOwner();
+      document.getElementById('publishOffRow').classList.toggle('hidden', owner);
+      document.getElementById('publishOnRow').classList.toggle('hidden', !owner);
+      document.getElementById('shareRow').classList.toggle('hidden', !owner);
+    }
+
+    async function enablePublishing() {
+      const input = document.getElementById('publishTokenInput');
+      const status = document.getElementById('publishStatus');
+      const token = input.value.trim();
+      if (!token) return;
+      status.className = 'text-xs text-neutral-500';
+      status.textContent = t('tokenChecking');
+      try {
+        const res = await githubContents(token, 'GET');
+        if (res.status === 401) throw httpError(401);
+      } catch (e) {
+        status.className = 'text-xs text-lt-red';
+        status.textContent = e.status === 401 ? t('tokenBad') : t('shareFailNet');
+        return;
+      }
+      try { localStorage.setItem(PUBLISH_TOKEN_KEY, token); } catch (e) {}
+      input.value = '';
+      status.textContent = '';
+      updatePublishUI();
+      renderLibrary();
+    }
+
+    function disablePublishing() {
+      try { localStorage.removeItem(PUBLISH_TOKEN_KEY); } catch (e) {}
+      updatePublishUI();
+      renderLibrary();
+    }
+
+    // =========================================================================
     // 4. STORAGE & THEME
     // =========================================================================
     function loadCustomSongs() {
@@ -1751,7 +2064,7 @@
 
     function saveCustomSongs() {
       try {
-        const customs = state.songs.filter(s => s.custom);
+        const customs = [...state.songs.filter(s => s.custom), ...state.hiddenLocal];
         localStorage.setItem(STORAGE_KEY, JSON.stringify(customs));
       } catch (e) {}
     }
@@ -1951,6 +2264,8 @@
             <img src="${thumbUrl}" alt="" class="card-thumb absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300" loading="lazy" />
             <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-85"></div>
             <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide ${levelBadge[song.level] || levelBadge.intermediate}">${escapeHtml(t(song.level))}</span>
+            ${song.custom && isOwner() ? `<button type="button" title="${escapeHtml(t('shareEveryone'))}" class="share-song-btn absolute top-2.5 right-11 p-1.5 rounded-lg bg-black/60 text-white hover:bg-brand-500 transition-colors"><i data-lucide="share-2" class="w-3.5 h-3.5"></i></button>` : ''}
+            ${song.shared && isOwner() ? `<button type="button" title="${escapeHtml(t('unshareTitle'))}" class="unshare-song-btn absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-black/60 text-white hover:bg-lt-red transition-colors"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
             ${song.custom ? `<button type="button" data-delete-id="${song.id}" title="${escapeHtml(t('removeSong'))}" class="delete-song-btn absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-black/60 text-white hover:bg-brand-500 transition-colors"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
             <span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/70 text-white text-[10px] font-mono">${lineCount ? t('nLines', { n: lineCount }) : 'LRCLIB'}</span>
           </div>
@@ -1964,6 +2279,25 @@
         `;
 
         card.addEventListener('click', (e) => {
+          const shareBtn = e.target.closest('.share-song-btn');
+          if (shareBtn) {
+            e.stopPropagation();
+            shareSong(song);
+            return;
+          }
+          const unshareBtn = e.target.closest('.unshare-song-btn');
+          if (unshareBtn) {
+            e.stopPropagation();
+            if (!unshareBtn.dataset.armed) {
+              unshareBtn.dataset.armed = '1';
+              unshareBtn.classList.add('!bg-lt-red');
+              showToast(t('unshareConfirm'));
+              setTimeout(() => { delete unshareBtn.dataset.armed; unshareBtn.classList.remove('!bg-lt-red'); }, 3500);
+              return;
+            }
+            unshareSong(song);
+            return;
+          }
           const delBtn = e.target.closest('.delete-song-btn');
           if (delBtn) {
             e.stopPropagation();
@@ -2038,6 +2372,22 @@
     // Built-in songs keep only a search query; their timed lyrics are fetched
     // from LRCLIB when someone plays, so no lyrics are stored in this file.
     async function ensureSongLyrics(song) {
+      if (!song.lrc && song.lrclibId) {
+        showToast(t('loadingLyrics'));
+        try {
+          const res = await fetch(`https://lrclib.net/api/get/${encodeURIComponent(song.lrclibId)}`);
+          if (!res.ok) throw new Error('LRCLIB unavailable');
+          const data = await res.json();
+          if (!data || !data.syncedLyrics) throw new Error('No synced lyrics');
+          song.lrc = data.syncedLyrics;
+          if (song.custom) saveCustomSongs();
+          renderLibrary();
+          return true;
+        } catch (e) {
+          showToast(t('lyricsFail'));
+          return false;
+        }
+      }
       if (song.lrc || !song.lrclibQuery) return true;
       showToast(t('loadingLyrics'));
       try {
@@ -2810,6 +3160,8 @@
     // 10. ADD ANY YOUTUBE SONG MODAL (LRCLIB + LRC + TAP-TO-SYNC)
     // =========================================================================
     function openAddSongModal(prefillUrl = '') {
+      state.lrclibPick = null;
+      updatePublishUI();
       document.getElementById('addSongError').textContent = '';
       document.getElementById('addSongModal').classList.remove('hidden');
       if (prefillUrl) {
@@ -2915,7 +3267,7 @@
             </div>
             <button type="button" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium ${
               hasSynced
-                ? 'bg-lt-green/10 text-lt-green dark:bg-lt-green/100/15 dark:text-lt-green hover:bg-lt-green/20'
+                ? 'bg-lt-green/10 text-lt-green dark:bg-lt-green/15 dark:text-lt-green hover:bg-lt-green/20'
                 : 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'
             }">
               ${escapeHtml(hasSynced ? t('useSynced') : t('sendToSync'))}
@@ -2931,6 +3283,7 @@
             }
             if (hasSynced) {
               document.getElementById('lrcTextarea').value = item.syncedLyrics;
+              state.lrclibPick = { id: item.id, lrc: String(item.syncedLyrics).trim() };
               updateLrcParseStatus();
               switchAddTab('lrc');
               showToast(t('toastSynced'));
@@ -3089,7 +3442,8 @@
         level,
         duration: Math.ceil(parsed[parsed.length - 1].endTime),
         custom: true,
-        lrc
+        lrc,
+        lrclibId: state.lrclibPick && state.lrclibPick.lrc === lrc ? state.lrclibPick.id : null
       };
 
       state.songs.unshift(newSong);
@@ -3098,6 +3452,7 @@
       renderLibrary();
       showToast(t('added', { title }));
       openSetupModal(newSong);
+      if (isOwner() && document.getElementById('shareSongCheckbox').checked) shareSong(newSong);
     }
 
     // =========================================================================
@@ -3126,7 +3481,7 @@
           if (!Array.isArray(data)) throw new Error('Invalid format');
           let added = 0;
           for (const item of data) {
-            if (item && item.youtubeId && item.title && item.lrc) {
+            if (item && item.youtubeId && item.title && (item.lrc || item.lrclibId)) {
               const exists = state.songs.some(s => s.youtubeId === item.youtubeId && s.title === item.title);
               if (!exists) {
                 state.songs.unshift({
@@ -3138,7 +3493,8 @@
                   level: item.level || 'intermediate',
                   duration: item.duration || 200,
                   custom: true,
-                  lrc: item.lrc
+                  lrc: item.lrc || '',
+                  lrclibId: item.lrclibId || null
                 });
                 added++;
               }
@@ -3168,6 +3524,11 @@
       });
 
       document.getElementById('langSelect').addEventListener('change', (e) => setLanguage(e.target.value));
+
+      // Owner sharing
+      document.getElementById('publishTokenSaveBtn').addEventListener('click', enablePublishing);
+      document.getElementById('publishTokenInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') enablePublishing(); });
+      document.getElementById('publishTokenClearBtn').addEventListener('click', disablePublishing);
 
       document.querySelectorAll('.script-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -3471,7 +3832,9 @@
       bindEvents();
       applyI18n();
       updateScriptButtons();
+      updatePublishUI();
       renderLibrary();
+      loadSharedSongs();
       loadYouTubeApiScript();
       if (window.lucide) lucide.createIcons();
     }
