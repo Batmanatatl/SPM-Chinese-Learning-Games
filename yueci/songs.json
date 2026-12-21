@@ -1,6 +1,16 @@
 {
   "songs": [
     {
+      "id": "custom-1797825162595",
+      "youtubeId": "JM9rx_hN1Ko",
+      "title": "十年",
+      "artist": "陈奕迅 Eason Chan",
+      "level": "intermediate",
+      "duration": 182,
+      "lrclibId": 28460921,
+      "added": "2026-12-21"
+    },
+    {
       "id": "custom-1797825138228",
       "youtubeId": "T4SimnaiktU",
       "title": "光年之外",
