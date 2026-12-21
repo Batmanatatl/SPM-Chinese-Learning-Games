@@ -3159,10 +3159,34 @@
     // =========================================================================
     // 10. ADD ANY YOUTUBE SONG MODAL (LRCLIB + LRC + TAP-TO-SYNC)
     // =========================================================================
-    function openAddSongModal(prefillUrl = '') {
-      state.lrclibPick = null;
-      updatePublishUI();
+    // Start every new song from an empty form, so the previous song's title,
+    // lyrics or timings can't end up attached to the next video.
+    let addSongFormToken = 0;
+    function resetAddSongForm() {
+      addSongFormToken++;
+      stopSyncSession();
+      ['addYtUrl', 'addSongTitle', 'addSongArtist', 'lrclibQueryInput', 'lrcTextarea', 'plainLyricsInput', 'lrcFileInput']
+        .forEach(id => { document.getElementById(id).value = ''; });
+      document.getElementById('addSongLevel').value = 'intermediate';
+      document.getElementById('addYtPreview').classList.add('hidden');
+      document.getElementById('addYtThumb').removeAttribute('src');
+      document.getElementById('addYtIdBadge').textContent = '';
+      document.getElementById('addYtStatus').textContent = t('ytReady');
+      document.getElementById('lrclibResults').innerHTML =
+        `<p class="text-xs text-neutral-400 py-4 text-center" data-i18n="lrclibIntro">${escapeHtml(t('lrclibIntro'))}</p>`;
+      Object.assign(state.sync, { lines: [], idx: 0, stamped: [], seconds: 0 });
+      document.getElementById('syncClockBadge').textContent = '00:00.0';
+      document.getElementById('syncLineCounter').textContent = '0/0';
+      document.getElementById('syncCurrentLineText').textContent = '—';
       document.getElementById('addSongError').textContent = '';
+      state.lrclibPick = null;
+      updateLrcParseStatus();
+      switchAddTab('lrclib');
+    }
+
+    function openAddSongModal(prefillUrl = '') {
+      resetAddSongForm();
+      updatePublishUI();
       document.getElementById('addSongModal').classList.remove('hidden');
       if (prefillUrl) {
         document.getElementById('addYtUrl').value = prefillUrl;
@@ -3208,11 +3232,13 @@
       thumbEl.src = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
       document.getElementById('addYtIdBadge').textContent = t('ytIdBadge', { id: ytId });
       document.getElementById('addYtStatus').textContent = t('fetchingTitle');
+      const formToken = addSongFormToken;
 
       try {
         const res = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${ytId}&format=json`);
         if (!res.ok) throw new Error('oEmbed failed');
         const data = await res.json();
+        if (formToken !== addSongFormToken) return; // the form was reset meanwhile
         document.getElementById('addYtStatus').textContent = data.title || t('ytReady');
         if (!document.getElementById('addSongTitle').value && data.title) {
           // Clean common MV suffixes
@@ -3226,7 +3252,7 @@
           document.getElementById('addSongArtist').value = data.author_name;
         }
       } catch (e) {
-        document.getElementById('addYtStatus').textContent = t('idDetected');
+        if (formToken === addSongFormToken) document.getElementById('addYtStatus').textContent = t('idDetected');
       }
     }
 
