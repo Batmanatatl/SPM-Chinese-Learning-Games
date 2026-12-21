@@ -1,6 +1,16 @@
 {
   "songs": [
     {
+      "id": "custom-1797825114918",
+      "youtubeId": "G97_rOdHcnY",
+      "title": "江南",
+      "artist": "林俊杰 JJ Lin",
+      "level": "intermediate",
+      "duration": 227,
+      "lrclibId": 29959926,
+      "added": "2026-12-21"
+    },
+    {
       "id": "custom-1797825081821",
       "youtubeId": "aa2AhDaK_iY",
       "title": "刚好遇见你",
