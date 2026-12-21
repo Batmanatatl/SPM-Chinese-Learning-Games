@@ -14,6 +14,16 @@ A minimalist, zero-backend Chinese lyrics-training web app inspired by [LyricsTr
 - **LyricsTraining colours:** sky blue, navy, and the green / orange / purple / red level colours.
 - **Zero backend:** one `index.html` file; your songs are kept in the browser (`localStorage`), with JSON export and import.
 
+## On a phone
+Video, lyrics and answers fit on one screen, with **Replay / Play / Skip / Settings** in a bar at the bottom. Tapping the lyrics also replays the line.
+
+## When lyrics and video don't match
+Open **Settings** during a song:
+- **I hear this line now** — tap it the moment the first line is sung; the whole song is realigned. **Later / Earlier** fine-tunes by half a second.
+- **Wrong lyrics? Choose others** — lists other LRCLIB versions, those as long as the video first.
+
+Fixes are remembered in that browser. The site owner can also press **Save this fix for everyone**, which stores `lrclibId` and `offset` (seconds; negative = lyrics later) in `songs.json`.
+
 ## Sharing songs with every device (site owner)
 Songs in `songs.json` appear for every visitor, on every device. The site owner adds them from inside YueCi:
 

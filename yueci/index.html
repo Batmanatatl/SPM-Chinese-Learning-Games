@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>YueCi (乐词) — Chinese Lyrics Training for YouTube</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -78,6 +78,92 @@
       50% { box-shadow: 0 0 0 5px rgba(34, 170, 238, 0); }
     }
     .blank-waiting { animation: pulseBorder 1.4s infinite; }
+
+    input { min-width: 0; }
+    .choices-idle { opacity: 0.45; pointer-events: none; }
+    .choice-wrong { opacity: 0.4; pointer-events: none; }
+    #gameLyricStage { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    #gameLyricStage.is-waiting #prevLineEl { display: none; }
+    #settingsToggleBtn { display: none; }
+    #gameDock button { touch-action: manipulation; }
+    .choice-opt-btn { touch-action: manipulation; }
+
+    /* Windows never taller than the screen */
+    [id$="Modal"] > div { max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); overflow-y: auto; }
+
+    /* iPhone zooms into any field smaller than 16px and stays zoomed */
+    @media (hover: none) and (pointer: coarse) {
+      input:not([type="checkbox"]):not([type="range"]), select, textarea { font-size: 16px !important; }
+    }
+
+    /* Phones and small tablets: video, lyrics and answers on one screen,
+       with the controls in a bar at the bottom, under the thumb. */
+    @media (max-width: 1023px) {
+      body.in-game > header, body.in-game > footer { display: none; }
+      body.in-game > main { padding: calc(8px + env(safe-area-inset-top)) 12px calc(76px + env(safe-area-inset-bottom)); }
+      body.in-game #gameView > * + * { margin-top: 8px; }
+      body.in-game #gameHud { flex-wrap: nowrap; padding-bottom: 0; border-bottom: 0; }
+      body.in-game #gameHud h2 { font-size: 15px; line-height: 1.3; }
+      body.in-game #gameGrid { gap: 8px; }
+      body.in-game #videoBox { aspect-ratio: auto; height: clamp(200px, 30vh, 420px); border-radius: 12px; }
+      body.in-game #gameLyricStage { min-height: 132px; padding: 10px 12px; border-radius: 14px; }
+      body.in-game #gameLyricStage > * + * { margin-top: 6px; }
+      body.in-game #prevLineEl { display: none; }
+      body.in-game #nextLineEl { font-size: 13px; line-height: 20px; min-height: 20px; }
+      /* The pause hint takes the next line's place, so the answers never move */
+      body.in-game #waitingBanner { order: 9; min-height: 20px; line-height: 20px; margin-top: 6px; }
+      body.in-game #gameLyricStage.is-waiting #nextLineEl { display: none; }
+      body.in-game #keyHints { display: none; }
+      body.in-game #activeLineEl { min-height: 3rem; row-gap: 4px; }
+      body.in-game #choicePanel { gap: 8px; }
+      body.in-game #choicePanel .choice-opt-btn { padding: 8px; min-height: 58px; border-radius: 14px; }
+      body.in-game #rightColumn > * + * { margin-top: 8px; }
+      body.in-game #writePanel { padding: 10px 12px; }
+      body.in-game #karaokeList { max-height: calc(100vh - 420px); min-height: 220px; }
+
+      body.in-game #controlCard { padding: 0; margin: 0; border: 0; background: none; }
+      body.in-game #gameDock {
+        position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); z-index: 35;
+        display: flex; gap: 8px; margin: 0;
+        padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+        background: rgba(255, 255, 255, 0.97); border-top: 1px solid #e5e5e5;
+      }
+      body.in-game.kb-open #gameDock { padding-bottom: 8px; }
+      .dark body.in-game #gameDock, body.dark.in-game #gameDock { background: rgba(23, 23, 23, 0.97); border-top-color: #262626; }
+      body.in-game #gameDock > button { height: 48px; justify-content: center; font-size: 14px; border-radius: 12px; gap: 6px; }
+      body.in-game #gameDock > button svg { width: 18px; height: 18px; }
+      body.in-game #playPauseBtn { flex: 1 1 0; order: 2; }
+      body.in-game #replayLineBtn { flex: 1.25 1 0; order: 1; }
+      body.in-game #skipBlankBtn { flex: 1 1 0; order: 3; }
+      body.in-game #settingsToggleBtn { display: inline-flex; flex: 0 0 48px; order: 4; }
+      body.in-game #gameDock.is-waiting #replayLineBtn { background: #22AAEE; border-color: #22AAEE; color: #fff; }
+      body.in-game #gameSettings {
+        display: none; position: fixed; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 34;
+        max-height: calc(100vh - 330px); min-height: 240px; overflow-y: auto; margin: 0; padding: 14px 16px;
+        background: #fff; border-top: 1px solid #e5e5e5; border-radius: 18px 18px 0 0; box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.14);
+      }
+      .dark body.in-game #gameSettings, body.dark.in-game #gameSettings { background: #171717; border-top-color: #262626; }
+      body.in-game.settings-open #gameSettings { display: block; }
+      body.in-game #gameSettings button, body.in-game #gameSettings select { min-height: 38px; }
+      /* Messages at the top, away from the answers and the thumb */
+      #toastEl { top: calc(10px + env(safe-area-inset-top)); bottom: auto; left: 12px; right: 12px; text-align: center; }
+    }
+    /* Short screens (small phones, big browser bars) */
+    @media (max-width: 1023px) and (orientation: portrait) and (max-height: 610px) {
+      body.in-game #gameLyricStage { min-height: 100px; padding: 6px 10px; }
+      body.in-game #activeLineEl { font-size: 21px; min-height: 2.6rem; }
+      body.in-game #choicePanel .choice-opt-btn { min-height: 46px; padding: 3px; }
+      body.in-game #choicePanel .choice-opt-btn .font-zh { font-size: 18px; line-height: 1.3; }
+      body.in-game #gameSettings { max-height: calc(100vh - 290px); }
+    }
+    /* Phone held sideways: video on the left, lyrics and answers on the right */
+    @media (max-width: 1023px) and (orientation: landscape) and (max-height: 520px) {
+      body.in-game #gameGrid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+      body.in-game #videoBox { height: 200px; }
+      body.in-game #gameLyricStage { min-height: 96px; }
+      body.in-game #nextLineEl { display: none; }
+      body.in-game #choicePanel .choice-opt-btn { min-height: 48px; padding: 4px; }
+    }
 
     .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
@@ -171,7 +257,7 @@
     <!-- GAME VIEW -->
     <section id="gameView" class="hidden space-y-4">
       <!-- Compact Game HUD -->
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-neutral-200/80 dark:border-neutral-800/80">
+      <div id="gameHud" class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-neutral-200/80 dark:border-neutral-800/80">
         <div class="flex items-center gap-3 min-w-0">
           <button id="backToLibraryBtn" type="button" class="p-2 rounded-lg border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors" title="Back to library" data-i18n-title="backTitle">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
@@ -209,10 +295,10 @@
       </div>
 
       <!-- Main Stage: 2 Columns on Desktop -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div id="gameGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <!-- Left Column: YouTube Video + Minimal Controls -->
         <div class="lg:col-span-5 space-y-3">
-          <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-neutral-950 border border-neutral-200 dark:border-neutral-800 shadow-sm">
+          <div id="videoBox" class="relative w-full aspect-video rounded-2xl overflow-hidden bg-neutral-950 border border-neutral-200 dark:border-neutral-800 shadow-sm">
             <div id="ytPlayerMount" class="w-full h-full"></div>
 
             <!-- YouTube Embed Error Diagnostic Overlay (non-looping, actionable) -->
@@ -263,69 +349,73 @@
             </div>
           </div>
 
-          <!-- Transport & Learning Controls -->
-          <div class="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-3 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5">
-                <button id="playPauseBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs font-medium hover:opacity-90 transition-opacity">
-                  <i id="playPauseIcon" data-lucide="play" class="w-3.5 h-3.5"></i>
-                  <span id="playPauseLabel">Play</span>
-                </button>
-                <button id="replayLineBtn" type="button" title="Replay current line (Backspace)" data-i18n-title="replayTitle" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors">
-                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                  <span data-i18n="replay">Replay</span>
-                </button>
-                <button id="skipBlankBtn" type="button" title="Skip current blank (Tab)" data-i18n-title="skipTitle" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors">
-                  <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i>
-                  <span data-i18n="skip">Skip</span>
-                </button>
-              </div>
-
-              <button id="restartGameBtn" type="button" title="Restart game" data-i18n-title="restartTitle" class="p-1.5 rounded-lg text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
-                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <!-- Controls: a card on computers; a bottom bar + settings sheet on phones -->
+          <div id="controlCard" class="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-3">
+            <div id="gameDock" class="flex items-center gap-1.5">
+              <button id="playPauseBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 border border-transparent text-xs font-medium hover:opacity-90 transition-opacity">
+                <i id="playPauseIcon" data-lucide="play" class="w-3.5 h-3.5"></i>
+                <span id="playPauseLabel">Play</span>
+              </button>
+              <button id="replayLineBtn" type="button" title="Hear this line again (Backspace)" data-i18n-title="replayTitle" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span data-i18n="replay">Replay</span>
+              </button>
+              <button id="skipBlankBtn" type="button" title="Skip current blank (Tab)" data-i18n-title="skipTitle" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors">
+                <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i>
+                <span data-i18n="skip">Skip</span>
+              </button>
+              <button id="settingsToggleBtn" type="button" title="Settings" data-i18n-title="settings" aria-label="Settings" aria-expanded="false" class="items-center border border-neutral-200 dark:border-neutral-700">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
               </button>
             </div>
 
-            <!-- Secondary Toggles Row -->
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-100 dark:border-neutral-800 text-xs">
-              <div class="flex items-center gap-1.5">
-                <button id="pinyinToggleBtn" type="button" class="px-2.5 py-1 rounded-md border font-medium transition-colors border-brand-500/40 bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-sky-300">
-                  拼音 ON
-                </button>
-                <button id="transToggleBtn" type="button" title="Show the translation of the lyrics" data-i18n-title="trTitle" class="px-2.5 py-1 rounded-md border font-medium transition-colors border-neutral-200 dark:border-neutral-700 text-neutral-500">
-                  译 OFF
-                </button>
-                <button id="autoPauseToggleBtn" type="button" title="Pause video automatically when a blank is missed" data-i18n-title="autoPauseTitle" class="px-2.5 py-1 rounded-md border font-medium transition-colors border-neutral-200 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200">
-                  Auto-Pause: ON
-                </button>
+            <div id="gameSettings" class="space-y-3 pt-3 mt-3 border-t border-neutral-100 dark:border-neutral-800 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button id="pinyinToggleBtn" type="button" class="px-2.5 py-1 rounded-md border font-medium transition-colors">拼音 ON</button>
+                  <button id="transToggleBtn" type="button" title="Show the translation of the lyrics" data-i18n-title="trTitle" class="px-2.5 py-1 rounded-md border font-medium transition-colors">译 OFF</button>
+                  <button id="autoPauseToggleBtn" type="button" title="Pause video automatically when a blank is missed" data-i18n-title="autoPauseTitle" class="px-2.5 py-1 rounded-md border font-medium transition-colors">Auto-Pause: ON</button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <label for="speedSelect" class="text-neutral-400 text-[11px]" data-i18n="speed">Speed</label>
+                  <select id="speedSelect" class="px-2 py-1 rounded-md border border-neutral-200 dark:border-neutral-700 bg-transparent text-xs font-medium focus:outline-none">
+                    <option value="0.5">0.5x</option>
+                    <option value="0.75">0.75x</option>
+                    <option value="1" selected>1.0x</option>
+                  </select>
+                </div>
               </div>
 
-              <div class="flex items-center gap-1.5">
-                <label class="text-neutral-400 text-[11px]" data-i18n="speed">Speed</label>
-                <select id="speedSelect" class="px-2 py-1 rounded-md border border-neutral-200 dark:border-neutral-700 bg-transparent text-xs font-medium focus:outline-none">
-                  <option value="0.75">0.75x</option>
-                  <option value="0.85">0.85x</option>
-                  <option value="1" selected>1.0x</option>
-                </select>
+              <div class="pt-3 border-t border-neutral-100 dark:border-neutral-800 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-neutral-500 dark:text-neutral-400" data-i18n="lyricsSync">Lyrics timing</span>
+                  <div class="flex items-center gap-1.5">
+                    <button id="offsetMinusBtn" type="button" class="px-2 py-1 rounded-md border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800" data-i18n="later">Later</button>
+                    <span id="offsetDisplay" class="font-mono text-[11px] w-12 text-center text-neutral-600 dark:text-neutral-300">0.0s</span>
+                    <button id="offsetPlusBtn" type="button" class="px-2 py-1 rounded-md border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800" data-i18n="earlier">Earlier</button>
+                  </div>
+                </div>
+                <button id="firstLineNowBtn" type="button" title="" data-i18n-title="firstLineHint" class="w-full text-left px-2 py-1 rounded-md border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 px-2.5 py-1.5">
+                  <span class="text-brand-600 dark:text-sky-300 font-medium" data-i18n="firstLineNow">I hear this line now:</span>
+                  <span id="firstLineText" class="font-zh"></span>
+                </button>
+                <p class="text-[11px] text-neutral-400 leading-snug" data-i18n="firstLineHint"></p>
+                <button id="wrongLyricsBtn" type="button" class="w-full text-left px-2 py-1 rounded-md border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 px-2.5 py-1.5 font-medium" data-i18n="wrongLyrics">Wrong lyrics? Choose others</button>
+                <div id="lyricsChoices" class="hidden space-y-1.5"></div>
+                <button id="saveFixBtn" type="button" class="hidden w-full px-3 py-2 rounded-lg bg-brand-500 text-white font-medium hover:bg-brand-600 transition-colors" data-i18n="saveEveryone">Save this fix for everyone</button>
               </div>
-            </div>
 
-            <!-- Sync Offset & Fallback Row -->
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-100 dark:border-neutral-800 text-xs">
-              <div class="flex items-center gap-1.5">
-                <span class="text-neutral-400 text-[11px]" data-i18n="lyricsSync">Lyrics Sync:</span>
-                <button id="offsetMinusBtn" type="button" class="px-2 py-0.5 rounded border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 font-mono">-0.5s</button>
-                <span id="offsetDisplay" class="font-mono text-[11px] w-11 text-center text-neutral-600 dark:text-neutral-300">0.0s</span>
-                <button id="offsetPlusBtn" type="button" class="px-2 py-0.5 rounded border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 font-mono">+0.5s</button>
+              <div class="flex items-center justify-between gap-2 pt-3 border-t border-neutral-100 dark:border-neutral-800">
+                <button id="restartGameBtn" type="button" title="Restart game" data-i18n-title="restartTitle" class="inline-flex items-center gap-1.5 text-neutral-500 hover:text-neutral-900 dark:hover:text-white">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span data-i18n="restart">Restart</span>
+                </button>
+                <button id="toggleTimerModeBtn" type="button" class="text-[11px] text-neutral-500 hover:text-neutral-900 dark:hover:text-white underline underline-offset-2">Practice Timer</button>
               </div>
-              <button id="toggleTimerModeBtn" type="button" class="text-[11px] text-neutral-500 hover:text-neutral-900 dark:hover:text-white underline underline-offset-2">
-                Practice Timer
-              </button>
             </div>
           </div>
 
           <!-- Keyboard Shortcuts Hint -->
-          <div class="hidden sm:flex items-center justify-between text-[11px] text-neutral-400 px-1">
+          <div id="keyHints" class="hidden sm:flex items-center justify-between text-[11px] text-neutral-400 px-1">
             <span><kbd class="px-1.5 py-0.5 rounded border border-neutral-200 dark:border-neutral-800 font-mono">1-4</kbd> <span data-i18n="pickOption">Pick option</span></span>
             <span><kbd class="px-1.5 py-0.5 rounded border border-neutral-200 dark:border-neutral-800 font-mono">Backspace</kbd> <span data-i18n="replayLine">Replay line</span></span>
             <span><kbd class="px-1.5 py-0.5 rounded border border-neutral-200 dark:border-neutral-800 font-mono">Tab</kbd> <span data-i18n="skipGap">Skip gap</span></span>
@@ -333,17 +423,13 @@
         </div>
 
         <!-- Right Column: Focused Lyric Stage & Interactive Input -->
-        <div class="lg:col-span-7 space-y-4">
-          <!-- Waiting / Auto-Pause Banner -->
-          <div id="waitingBanner" class="hidden items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-brand-50 dark:bg-brand-500/15 border border-brand-500/30 text-brand-600 dark:text-sky-300 text-xs font-medium">
-            <span class="flex items-center gap-2">
-              <i data-lucide="pause-circle" class="w-4 h-4"></i>
-              <span data-i18n="waiting">Paused on missing word — answer to continue, or press Backspace to replay the line.</span>
-            </span>
-          </div>
-
+        <div id="rightColumn" class="lg:col-span-7 space-y-4 min-w-0">
           <!-- Game Lyric Stage (Choice & Write Modes) -->
           <div id="gameLyricStage" class="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-5 sm:p-7 min-h-[220px] flex flex-col justify-center space-y-5 shadow-sm">
+            <div id="waitingBanner" class="hidden items-center justify-center gap-1.5 min-h-[1.5rem] text-center text-brand-600 dark:text-sky-300 text-xs font-medium">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 shrink-0"></i>
+              <span data-i18n="waiting">Didn't catch it? Tap here to hear the line again.</span>
+            </div>
             <div id="prevLineEl" class="font-zh text-sm sm:text-base text-neutral-400 dark:text-neutral-500 text-center min-h-[1.5rem] transition-opacity"></div>
             <div id="activeLineEl" class="font-zh text-2xl sm:text-3xl font-medium text-center leading-relaxed tracking-wide min-h-[3.5rem] flex flex-wrap items-end justify-center gap-x-1.5 gap-y-3"></div>
             <div id="activeTransEl" class="tr-line text-sm sm:text-base text-neutral-500 dark:text-neutral-400 text-center leading-snug" style="margin-top:0.6rem"></div>
@@ -693,6 +779,8 @@
         duration: 206,
         custom: false,
         lrc: '',
+        lrclibId: 18453229,
+        offset: 0,
         lrclibQuery: '月亮代表我的心 邓丽君'
       },
       {
@@ -706,6 +794,8 @@
         duration: 245,
         custom: false,
         lrc: '',
+        lrclibId: 6126401,
+        offset: 0,
         lrclibQuery: '童话 光良'
       },
       {
@@ -719,6 +809,8 @@
         duration: 261,
         custom: false,
         lrc: '',
+        lrclibId: 3693917,
+        offset: 0,
         lrclibQuery: '演员 薛之谦'
       },
       {
@@ -732,6 +824,8 @@
         duration: 224,
         custom: false,
         lrc: '',
+        lrclibId: 17968968,
+        offset: 3.8,
         lrclibQuery: '稻香 周杰伦'
       }
     ];
@@ -775,7 +869,7 @@
     "play": "Play",
     "pause": "Pause",
     "replay": "Replay",
-    "replayTitle": "Replay current line (Backspace)",
+    "replayTitle": "Hear this line again (Backspace)",
     "skip": "Skip",
     "skipTitle": "Skip current blank (Tab)",
     "restartTitle": "Restart game",
@@ -784,13 +878,13 @@
     "autoPauseOff": "Auto-Pause: OFF",
     "trTitle": "Show the translation of the lyrics",
     "speed": "Speed",
-    "lyricsSync": "Lyrics Sync:",
+    "lyricsSync": "Lyrics timing",
     "practiceTimer": "Practice Timer",
     "useYouTube": "Use YouTube",
     "pickOption": "Pick option",
     "replayLine": "Replay line",
     "skipGap": "Skip gap",
-    "waiting": "Paused on missing word — answer to continue, or press Backspace to replay the line.",
+    "waiting": "Didn't catch it? Tap here to hear the line again.",
     "writeTypeHint": "Type <strong>Pinyin</strong> (no tones needed) or <strong>汉字</strong>",
     "hintBtn": "Hint",
     "writePh": "e.g. yueliang or 月亮...",
@@ -917,7 +1011,24 @@
     "publishOn": "Sharing is on in this browser.",
     "turnOff": "Turn off",
     "tokenChecking": "Checking…",
-    "tokenBad": "GitHub refused that token."
+    "tokenBad": "GitHub refused that token.",
+    "settings": "Settings",
+    "later": "Later",
+    "earlier": "Earlier",
+    "firstLineNow": "I hear this line now:",
+    "firstLineHint": "Lyrics off? Play the song from the start and tap the moment this line is sung.",
+    "wrongLyrics": "Wrong lyrics? Choose others",
+    "pickLyrics": "Choose the lyrics that match this video",
+    "sameLength": "Same length as the video",
+    "saveEveryone": "Save this fix for everyone",
+    "fixSaved": "Saved. Every device gets it in about a minute.",
+    "timingSaved": "Timing saved for this song",
+    "lyricsChanged": "Lyrics changed",
+    "lengthWarn": "These lyrics and the video have different lengths. If they don't match, open Settings.",
+    "seeResults": "See results",
+    "autoMatched": "Lyrics found: {title} – {artist}",
+    "deleteConfirm2": "Click again to remove this song.",
+    "restart": "Restart"
   },
   "fr": {
     "brandSub": "乐词 · Paroles chinoises en chansons",
@@ -954,7 +1065,7 @@
     "play": "Lecture",
     "pause": "Pause",
     "replay": "Réécouter",
-    "replayTitle": "Réécouter la ligne (Retour arrière)",
+    "replayTitle": "Réécouter cette ligne (Retour arrière)",
     "skip": "Passer",
     "skipTitle": "Passer ce trou (Tab)",
     "restartTitle": "Recommencer",
@@ -963,13 +1074,13 @@
     "autoPauseOff": "Pause auto : NON",
     "trTitle": "Afficher la traduction des paroles",
     "speed": "Vitesse",
-    "lyricsSync": "Synchro :",
+    "lyricsSync": "Décalage des paroles",
     "practiceTimer": "Minuteur",
     "useYouTube": "Utiliser YouTube",
     "pickOption": "Choisir",
     "replayLine": "Réécouter la ligne",
     "skipGap": "Passer le trou",
-    "waiting": "En pause sur un mot manquant — répondez pour continuer, ou appuyez sur Retour arrière pour réécouter la ligne.",
+    "waiting": "Pas entendu ? Touchez ici pour réécouter la ligne.",
     "writeTypeHint": "Tapez le <strong>pinyin</strong> (sans les tons) ou les <strong>汉字</strong>",
     "hintBtn": "Indice",
     "writePh": "ex. yueliang ou 月亮...",
@@ -1096,7 +1207,24 @@
     "publishOn": "Le partage est activé dans ce navigateur.",
     "turnOff": "Désactiver",
     "tokenChecking": "Vérification…",
-    "tokenBad": "GitHub a refusé ce jeton."
+    "tokenBad": "GitHub a refusé ce jeton.",
+    "settings": "Réglages",
+    "later": "Plus tard",
+    "earlier": "Plus tôt",
+    "firstLineNow": "J'entends cette ligne :",
+    "firstLineHint": "Paroles décalées ? Lancez la chanson du début et touchez au moment où cette ligne est chantée.",
+    "wrongLyrics": "Mauvaises paroles ? En choisir d'autres",
+    "pickLyrics": "Choisissez les paroles qui correspondent à la vidéo",
+    "sameLength": "Même durée que la vidéo",
+    "saveEveryone": "Enregistrer cette correction pour tous",
+    "fixSaved": "Enregistré. Visible sur tous les appareils dans environ une minute.",
+    "timingSaved": "Décalage enregistré pour cette chanson",
+    "lyricsChanged": "Paroles changées",
+    "lengthWarn": "Ces paroles et la vidéo n'ont pas la même durée. Si elles ne correspondent pas, ouvrez les réglages.",
+    "seeResults": "Voir les résultats",
+    "autoMatched": "Paroles trouvées : {title} – {artist}",
+    "deleteConfirm2": "Cliquez de nouveau pour retirer cette chanson.",
+    "restart": "Recommencer"
   },
   "es": {
     "brandSub": "乐词 · Aprende chino cantando",
@@ -1133,7 +1261,7 @@
     "play": "Reproducir",
     "pause": "Pausa",
     "replay": "Repetir",
-    "replayTitle": "Repetir la línea (Retroceso)",
+    "replayTitle": "Repetir esta línea (Retroceso)",
     "skip": "Saltar",
     "skipTitle": "Saltar este hueco (Tab)",
     "restartTitle": "Reiniciar",
@@ -1142,13 +1270,13 @@
     "autoPauseOff": "Pausa auto: NO",
     "trTitle": "Mostrar la traducción de la letra",
     "speed": "Velocidad",
-    "lyricsSync": "Sincronía:",
+    "lyricsSync": "Ajuste de la letra",
     "practiceTimer": "Temporizador",
     "useYouTube": "Usar YouTube",
     "pickOption": "Elegir",
     "replayLine": "Repetir línea",
     "skipGap": "Saltar hueco",
-    "waiting": "En pausa en una palabra que falta: responde para continuar o pulsa Retroceso para repetir la línea.",
+    "waiting": "¿No lo oíste? Toca aquí para repetir la línea.",
     "writeTypeHint": "Escribe el <strong>pinyin</strong> (sin tonos) o los <strong>汉字</strong>",
     "hintBtn": "Pista",
     "writePh": "p. ej. yueliang o 月亮...",
@@ -1275,7 +1403,24 @@
     "publishOn": "El uso compartido está activado en este navegador.",
     "turnOff": "Desactivar",
     "tokenChecking": "Comprobando…",
-    "tokenBad": "GitHub rechazó ese token."
+    "tokenBad": "GitHub rechazó ese token.",
+    "settings": "Ajustes",
+    "later": "Más tarde",
+    "earlier": "Antes",
+    "firstLineNow": "Oigo esta línea ahora:",
+    "firstLineHint": "¿Letra desfasada? Pon la canción desde el principio y toca justo cuando se cante esta línea.",
+    "wrongLyrics": "¿Letra equivocada? Elegir otra",
+    "pickLyrics": "Elige la letra que corresponde a este vídeo",
+    "sameLength": "Misma duración que el vídeo",
+    "saveEveryone": "Guardar esta corrección para todos",
+    "fixSaved": "Guardado. Llegará a todos los dispositivos en un minuto aproximadamente.",
+    "timingSaved": "Ajuste guardado para esta canción",
+    "lyricsChanged": "Letra cambiada",
+    "lengthWarn": "Esta letra y el vídeo tienen duraciones distintas. Si no coinciden, abre los ajustes.",
+    "seeResults": "Ver resultados",
+    "autoMatched": "Letra encontrada: {title} – {artist}",
+    "deleteConfirm2": "Haz clic otra vez para quitar esta canción.",
+    "restart": "Reiniciar"
   }
 };
 
@@ -1307,6 +1452,7 @@
     const THEME_KEY = 'yueci_theme_v1';
     const PREFS_KEY = 'yueci_prefs_v1';
     const TRANSLATIONS_KEY = 'yueci_translations_v1';
+    const FIXES_KEY = 'yueci_song_fixes_v1'; // { songId: { offset, lrclibId } } made in this browser
 
     const state = {
       songs: [],
@@ -1355,6 +1501,13 @@
         finished: false,
         currentOptions: [],
         currentOptionBlankId: null,
+        wrongPicks: [],
+        seek: null,          // { target, until }: where we just jumped to
+        holdLineIdx: null,   // line being replayed
+        waitStart: 0,
+        mediaEnded: false,
+        videoDuration: 0,
+        lengthChecked: false,
         isTraditional: false,
         trLoading: false
       },
@@ -1405,6 +1558,10 @@
     }
 
     function segmentChineseLine(line) {
+      return addContextPinyin(line, splitChineseLine(line));
+    }
+
+    function splitChineseLine(line) {
       const tokens = [];
       if (typeof Intl !== 'undefined' && Intl.Segmenter) {
         const segmenter = new Intl.Segmenter('zh', { granularity: 'word' });
@@ -1445,6 +1602,27 @@
       return tokens;
     }
 
+    function addContextPinyin(line, tokens) {
+      if (!window.pinyinPro || typeof window.pinyinPro.pinyin !== 'function') return tokens;
+      try {
+        const base = pinyinFromSimplified && toSimplified ? toSimplified(line) : line;
+        const chars = Array.from(line);
+        const tone = window.pinyinPro.pinyin(base, { type: 'array', toneType: 'symbol', v: true });
+        const plain = window.pinyinPro.pinyin(base, { type: 'array', toneType: 'none', v: true });
+        if (!Array.isArray(tone) || tone.length !== chars.length || plain.length !== chars.length) return tokens;
+        let pos = 0;
+        for (const tok of tokens) {
+          const len = Array.from(tok.text).length;
+          if (tok.isZh) {
+            tok.pinyinTone = tone.slice(pos, pos + len).join(' ');
+            tok.pinyinPlain = normalizePinyinInput(plain.slice(pos, pos + len).join(''));
+          }
+          pos += len;
+        }
+      } catch (e) { /* keep the word-by-word pinyin */ }
+      return tokens;
+    }
+
     function makeToken(text, isZh) {
       return {
         text,
@@ -1458,37 +1636,51 @@
       };
     }
 
-    function parseLRC(lrcText) {
-      const lines = [];
-      const regex = /\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]/g;
-      const rawLines = (lrcText || '').split(/\r?\n/);
+    // Lines that are printed in the file but never sung: credits, titles, backing vocals.
+    const CREDIT_LINE = /^[（(【\[]?\s*(作?[词詞]|作?曲|[词詞]曲|[编編]曲|作[词詞]作曲|演唱|原唱|翻唱|歌手|制作|制作人|製作|製作人|[监監]制|[监監]製|混音|母[带帶]|[录錄]音|和[声聲]|吉他|[贝貝]斯|鼓|[键鍵]盘|[键鍵]盤|弦[乐樂]|[发發]行|出品|策[划劃]|[专專]辑|[专專]輯|OP|SP|lyrics?|lyricist|composer|composed|arranger|arranged|producer|produced|written|music|singer|artist|album|title)[^：:]{0,14}[：:]/i;
 
-      for (const rawLine of rawLines) {
-        const timestamps = [];
+    function isUnsungLine(text, index) {
+      if (CREDIT_LINE.test(text)) return true;
+      if (/^[（(][^（()）]*[)）]$/.test(text)) return true;           // (backing vocals)
+      if (index < 3 && /\S\s*[-–—]\s*\S/.test(text)) return true;    // "Song - Artist" header
+      return false;
+    }
+
+    function parseLRC(lrcText) {
+      const src = lrcText || '';
+      const regex = /\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
+      const offMatch = src.match(/\[offset:\s*([+-]?\d+)\s*\]/i);
+      const fileOffset = offMatch ? parseInt(offMatch[1], 10) / 1000 : 0;
+      const entries = [];
+
+      for (const rawLine of src.split(/\r?\n/)) {
+        const times = [];
         let match;
         regex.lastIndex = 0;
         while ((match = regex.exec(rawLine)) !== null) {
-          const min = parseInt(match[1], 10);
-          const sec = parseInt(match[2], 10);
-          const msStr = match[3] || '0';
-          const ms = parseInt(msStr.padEnd(3, '0'), 10);
-          timestamps.push(min * 60 + sec + ms / 1000);
+          times.push(parseInt(match[1], 10) * 60 + parseInt(match[2], 10) + parseInt((match[3] || '0').padEnd(3, '0'), 10) / 1000);
         }
-        const text = rawLine.replace(regex, '').trim();
-        if (!text || timestamps.length === 0) continue;
-        // Skip metadata-only or instrumental markers
-        if (/^(作词|作曲|编曲|演唱|制作|混音|词|曲)\s*[:：]/.test(text)) continue;
-
-        for (const t of timestamps) {
-          lines.push({ time: t, endTime: t + 5, raw: text, tokens: [] });
-        }
+        if (!times.length) continue;
+        const text = rawLine.replace(regex, '').replace(/<\d+:\d+(?:\.\d+)?>/g, '').trim();
+        for (const tm of times) entries.push({ time: Math.max(0, tm - fileOffset), text });
       }
+      entries.sort((a, b) => a.time - b.time);
 
-      lines.sort((a, b) => a.time - b.time);
-      for (let i = 0; i < lines.length; i++) {
-        const nextTime = i < lines.length - 1 ? lines[i + 1].time : lines[i].time + 6;
-        lines[i].endTime = Math.max(lines[i].time + 1.5, nextTime - 0.15);
-      }
+      let seen = 0;
+      const kept = entries.filter(en => {
+        if (!en.text) return true; // an empty stamp marks where the previous line ends
+        return !isUnsungLine(en.text, seen++);
+      });
+
+      const lines = [];
+      kept.forEach((en, i) => {
+        if (!en.text) return;
+        const next = kept[i + 1];
+        // Before a long instrumental break, don't wait for the next line to ask for the word.
+        const longest = Math.max(12, en.text.length * 0.9);
+        const end = next ? Math.min(next.time - 0.15, en.time + longest) : en.time + 6;
+        lines.push({ time: en.time, endTime: Math.max(en.time + 1, end), raw: en.text, tokens: [] });
+      });
       return lines;
     }
 
@@ -1583,7 +1775,7 @@
 
     function savePrefs() {
       try {
-        localStorage.setItem(PREFS_KEY, JSON.stringify({ lang: state.lang, showTranslation: state.showTranslation, script: state.script }));
+        localStorage.setItem(PREFS_KEY, JSON.stringify({ lang: state.lang, showTranslation: state.showTranslation, script: state.script, pinyin: state.game.showPinyin, autoPause: state.game.autoPause }));
       } catch (e) {}
     }
 
@@ -1593,6 +1785,8 @@
       state.lang = I18N[p.lang] ? p.lang : (I18N[nav] ? nav : 'en');
       state.showTranslation = Boolean(p.showTranslation);
       state.script = p.script === 'original' ? 'original' : 'simplified';
+      state.game.showPinyin = p.pinyin !== false;
+      state.game.autoPause = p.autoPause !== false;
       const sel = document.getElementById('langSelect');
       if (sel) sel.value = state.lang;
     }
@@ -1638,7 +1832,15 @@
     function updateToggleLabels() {
       const g = state.game;
       const ap = document.getElementById('autoPauseToggleBtn');
-      if (ap) ap.textContent = t(g.autoPause ? 'autoPauseOn' : 'autoPauseOff');
+      if (ap) {
+        ap.textContent = t(g.autoPause ? 'autoPauseOn' : 'autoPauseOff');
+        ap.className = g.autoPause ? TOGGLE_ON_CLS : TOGGLE_OFF_CLS;
+      }
+      const py = document.getElementById('pinyinToggleBtn');
+      if (py) {
+        py.textContent = g.showPinyin ? '拼音 ON' : '拼音 OFF';
+        py.className = g.showPinyin ? TOGGLE_ON_CLS : TOGGLE_OFF_CLS;
+      }
       const tr = document.getElementById('transToggleBtn');
       if (tr) {
         tr.textContent = state.showTranslation ? `译 ${state.lang.toUpperCase()}` : '译 OFF';
@@ -1838,6 +2040,7 @@
         lrc: '',
         lrclibId: rec.lrclibId || null,
         lrclibQuery: rec.lrclibQuery || '',
+        offset: Number(rec.offset) || 0,
         shared: true
       };
     }
@@ -1860,7 +2063,7 @@
         const known = new Map(state.sharedSongs.map(sg => [sg.id, sg]));
         state.sharedSongs = list.map(normalizeSharedSong).filter(Boolean).map(sg => {
           const prev = known.get(sg.id);
-          if (prev && prev.lrc) sg.lrc = prev.lrc;
+          if (prev && prev.lrc && prev.lrclibId === sg.lrclibId) sg.lrc = prev.lrc;
           return sg;
         });
         // Keep songs shared from this browser a moment ago, until the site updates.
@@ -1966,6 +2169,8 @@
         lrclibId: song.lrclibId,
         added: new Date().toISOString().slice(0, 10)
       };
+      const offset = songOffset(song);
+      if (offset) rec.offset = offset;
       return rec;
     }
 
@@ -2046,6 +2251,264 @@
       try { localStorage.removeItem(PUBLISH_TOKEN_KEY); } catch (e) {}
       updatePublishUI();
       renderLibrary();
+    }
+
+    // =========================================================================
+    // 3f. LYRICS: LRCLIB LOOKUPS, MATCHING TO THE VIDEO, TIMING FIXES
+    // =========================================================================
+    async function lrclibFetch(path) {
+      let lastErr = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (attempt) await new Promise(r => setTimeout(r, 700 * attempt));
+        try {
+          const res = await fetch(`https://lrclib.net/api/${path}`);
+          if (res.status === 404) return null;
+          if (res.ok) return await res.json();
+          lastErr = new Error('LRCLIB ' + res.status);
+        } catch (e) { lastErr = e; }
+      }
+      throw lastErr || new Error('LRCLIB unavailable');
+    }
+
+    async function lrclibSearch(q) {
+      const list = await lrclibFetch(`search?q=${encodeURIComponent(q)}`);
+      return Array.isArray(list) ? list.filter(Boolean) : [];
+    }
+
+    function hanzi(str) {
+      const text = toSimplified ? toSimplified(str || '') : (str || '');
+      return (text.match(/[\u4e00-\u9fff]+/g) || []).join('');
+    }
+
+    // Best lyrics first: right song, synced, and as long as the video.
+    function rankLyrics(list, { title = '', artist = '', duration = 0 }) {
+      const wantTitle = hanzi(title);
+      const wantArtist = hanzi(artist);
+      const score = (it) => {
+        let sc = 0;
+        if (it.syncedLyrics) sc += 100;
+        const track = hanzi(it.trackName);
+        const by = hanzi(it.artistName) + track;
+        if (wantTitle && track) sc += track === wantTitle ? 40 : (track.includes(wantTitle) || wantTitle.includes(track) ? 25 : 0);
+        if (wantArtist && by.includes(wantArtist)) sc += 20;
+        if (!/[\u4e00-\u9fff]/.test(it.syncedLyrics || it.plainLyrics || '')) sc -= 80;
+        if (duration && it.duration) sc += Math.max(-30, 30 - Math.abs(it.duration - duration) * 3);
+        return sc;
+      };
+      return list.map(it => ({ it, sc: score(it) })).sort((a, b) => b.sc - a.sc).map(x => x.it);
+    }
+
+    function sameLength(a, b) {
+      return Boolean(a && b && Math.abs(a - b) <= 3);
+    }
+
+    // "周杰倫 Jay Chou【晴天 Sunny Day】-Official Music Video" → 晴天 / 周杰倫 Jay Chou
+    function parseVideoTitle(raw, channel = '') {
+      const noise = /official|music video|\bmv\b|lyrics?|歌[词詞]|字幕|官方|完整版|\bhd\b|\b4k\b|\bOT\b|pinyin|主[题題]曲|電影|电影|片尾|插曲|特別演出|特别演出|高清|audio|live/i;
+      const zhRun = (str) => (str.match(/[\u4e00-\u9fff]+(?:[\s·][\u4e00-\u9fff]+)*/) || [''])[0].trim();
+      const text = String(raw || '').replace(/\s+/g, ' ').trim();
+      const brackets = [...text.matchAll(/[【《「『\[]([^】》」』\]]*)[】》」』\]]/g)];
+      for (const b of brackets) {
+        const zh = zhRun(b[1]);
+        if (zh && !noise.test(b[1].replace(/[（(].*$/, ''))) {
+          return { title: zh, artist: text.slice(0, b.index).replace(/[（(].*?[)）]/g, '').replace(/[-–—|/·\s]+$/, '').trim() || channel };
+        }
+      }
+      const plain = text.replace(/[【《「『\[（(][^】》」』\]）)]*[】》」』\]）)]/g, ' ').replace(/\s+/g, ' ').trim();
+      const parts = plain.split(/\s*[-–—|/]\s*/).filter(p => p && !noise.test(p));
+      if (parts.length >= 2 && zhRun(parts[1])) return { title: zhRun(parts[1]), artist: parts[0] };
+      if (parts.length && zhRun(parts[0])) return { title: zhRun(parts[0]), artist: channel };
+      return { title: plain || text, artist: channel };
+    }
+
+    // Length of a YouTube video, read from a hidden player that never starts.
+    function getVideoDuration(youtubeId) {
+      return new Promise((resolve) => {
+        if (!window.YT || !window.YT.Player) { resolve(0); return; }
+        const box = document.createElement('div');
+        box.style.cssText = 'position:fixed;left:-600px;top:0;width:320px;height:200px;';
+        const mount = document.createElement('div');
+        box.appendChild(mount);
+        document.body.appendChild(box);
+        let player = null;
+        let done = false;
+        const finish = (sec) => {
+          if (done) return;
+          done = true;
+          try { player.destroy(); } catch (e) {}
+          box.remove();
+          resolve(sec || 0);
+        };
+        setTimeout(() => finish(0), 8000);
+        try {
+          player = new YT.Player(mount, {
+            videoId: youtubeId,
+            playerVars: { playsinline: 1 },
+            events: {
+              onReady: async () => {
+                for (let i = 0; i < 20 && !done; i++) {
+                  const d = player.getDuration ? player.getDuration() : 0;
+                  if (d) return finish(d);
+                  await new Promise(r => setTimeout(r, 250));
+                }
+                finish(0);
+              },
+              onError: () => finish(0)
+            }
+          });
+        } catch (e) { finish(0); }
+      });
+    }
+
+    function loadFixes() {
+      try { return JSON.parse(localStorage.getItem(FIXES_KEY) || '{}') || {}; } catch (e) { return {}; }
+    }
+
+    function songFix(song) {
+      const fix = song && loadFixes()[song.id];
+      // A fix made for another video of the same song no longer applies.
+      return fix && (!fix.youtubeId || fix.youtubeId === song.youtubeId) ? fix : {};
+    }
+
+    function saveFix(song, change) {
+      const all = loadFixes();
+      all[song.id] = { ...songFix(song), ...change, youtubeId: song.youtubeId };
+      try { localStorage.setItem(FIXES_KEY, JSON.stringify(all)); } catch (e) {}
+      updateFixUI();
+    }
+
+    function clearFix(song) {
+      const all = loadFixes();
+      delete all[song.id];
+      try { localStorage.setItem(FIXES_KEY, JSON.stringify(all)); } catch (e) {}
+    }
+
+    function songOffset(song) {
+      const fix = songFix(song);
+      return typeof fix.offset === 'number' ? fix.offset : (song.offset || 0);
+    }
+
+    function showOffset() {
+      const off = state.game.syncOffset;
+      document.getElementById('offsetDisplay').textContent = `${off > 0 ? '+' : ''}${off.toFixed(1)}s`;
+    }
+
+    function setOffset(value) {
+      const g = state.game;
+      g.syncOffset = Math.round(value * 10) / 10;
+      // Earlier/later moves the lyrics now, so let the loop work out the line again.
+      setWaiting(false);
+      g.holdLineIdx = null;
+      showOffset();
+      saveFix(g.song, { offset: g.syncOffset });
+    }
+
+    function updateFixUI() {
+      const song = state.game.song;
+      if (!song) return;
+      const first = state.game.lines[0];
+      document.getElementById('firstLineText').textContent = first ? first.raw : '';
+      const fix = songFix(song);
+      const changed = (typeof fix.offset === 'number' && fix.offset !== (song.offset || 0)) || Boolean(fix.lrclibId && fix.lrclibId !== song.lrclibId);
+      document.getElementById('saveFixBtn').classList.toggle('hidden', !(song.shared && isOwner() && changed));
+    }
+
+    async function showLyricsChoices() {
+      const g = state.game;
+      const song = g.song;
+      const box = document.getElementById('lyricsChoices');
+      if (!box.classList.contains('hidden')) { box.classList.add('hidden'); return; }
+      const note = (key) => { box.innerHTML = `<p class="text-[11px] text-neutral-400 py-1">${escapeHtml(t(key))}</p>`; };
+      box.classList.remove('hidden');
+      note('searching');
+      try {
+        const title = hanzi(song.title) || song.title;
+        const artist = hanzi(song.artist) || song.artist || '';
+        let list = await lrclibSearch(`${title} ${artist}`.trim());
+        if (list.filter(it => it.syncedLyrics).length < 3) list = [...list, ...await lrclibSearch(title)];
+        const seen = new Set();
+        const ranked = rankLyrics(list, { title: song.title, artist: song.artist, duration: g.videoDuration })
+          .filter(it => {
+            // The same lyrics are often uploaded many times: show each version once.
+            const key = (it.syncedLyrics || '').replace(/\s/g, '').slice(0, 300);
+            if (!it.syncedLyrics || seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          }).slice(0, 8);
+        if (state.game.song !== song) return;
+        if (!ranked.length) { note('noResults'); return; }
+        box.innerHTML = `<p class="text-[11px] text-neutral-400">${escapeHtml(t('pickLyrics'))}${g.videoDuration ? ' · ' + formatTime(g.videoDuration) : ''}</p>`;
+        const currentId = songFix(song).lrclibId || song.lrclibId;
+        for (const it of ranked) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isCurrent = it.id === currentId;
+          btn.className = `lyrics-choice w-full text-left px-2.5 py-2 rounded-lg border transition-colors ${isCurrent ? 'border-brand-500 bg-brand-50/70 dark:bg-brand-500/15' : 'border-neutral-200 dark:border-neutral-700 hover:border-brand-500'}`;
+          const firstLine = parseLRC(it.syncedLyrics)[0];
+          btn.innerHTML = `
+            <span class="block font-zh font-medium truncate">${escapeHtml(it.trackName)} · ${escapeHtml(it.artistName)}</span>
+            <span class="block text-[11px] text-neutral-500 truncate">${formatTime(it.duration)}${sameLength(it.duration, g.videoDuration) ? ` · <span class="text-lt-green font-medium">✓ ${escapeHtml(t('sameLength'))}</span>` : ''}${firstLine ? ' · ' + escapeHtml(firstLine.raw) : ''}</span>`;
+          btn.addEventListener('click', () => {
+            song.lrc = it.syncedLyrics;
+            song.lyricsDuration = it.duration;
+            song.loadedLyricsId = it.id;
+            if (song.custom) { song.lrclibId = it.id; song.offset = 0; saveCustomSongs(); }
+            saveFix(song, { lrclibId: it.id, offset: 0 });
+            closeSettings();
+            prepareSongForPlay(song).then(ok => {
+              if (!ok) return;
+              startGame(song, g.mode, g.difficulty);
+              showToast(t('lyricsChanged'));
+            });
+          });
+          box.appendChild(btn);
+        }
+      } catch (e) {
+        note('lrclibDown');
+      }
+    }
+
+    // Owner: put this browser's timing/lyrics fix into songs.json for everyone.
+    async function saveFixForEveryone() {
+      const song = state.game.song;
+      if (!isOwner() || !song || !song.shared) return;
+      const fix = songFix(song);
+      const lrclibId = fix.lrclibId || song.lrclibId;
+      const offset = songOffset(song);
+      showToast(t('sharing'));
+      try {
+        await updateSharedFile(list => list.map(x => {
+          if (!x || x.id !== song.id) return x;
+          const next = { ...x, lrclibId };
+          if (offset) next.offset = offset; else delete next.offset;
+          return next;
+        }), `YueCi: fix lyrics timing for ${song.title}`);
+      } catch (e) {
+        showToast([401, 403, 404].includes(e.status) ? t('shareFailAuth') : t('shareFailNet'));
+        return;
+      }
+      song.lrclibId = lrclibId;
+      song.offset = offset;
+      updateFixUI();
+      showToast(t('fixSaved'));
+    }
+
+    // Once the video's length is known, warn if the lyrics were made for another version.
+    function checkLyricsLength() {
+      const g = state.game;
+      if (g.lengthChecked || !ytPlayer || typeof ytPlayer.getDuration !== 'function') return;
+      let d = 0;
+      try { d = ytPlayer.getDuration() || 0; } catch (e) {}
+      if (!d) return;
+      g.lengthChecked = true;
+      g.videoDuration = d;
+      const expected = g.song.lyricsDuration || 0;
+      if (expected && Math.abs(expected - d) > 8 && !songOffset(g.song)) showToast(t('lengthWarn'));
+    }
+
+    function closeSettings() {
+      document.body.classList.remove('settings-open');
+      document.getElementById('settingsToggleBtn').setAttribute('aria-expanded', 'false');
     }
 
     // =========================================================================
@@ -2189,11 +2652,7 @@
                 state.game.isPlaying = false;
                 updatePlayPauseUI();
               } else if (e.data === YT.PlayerState.ENDED) {
-                state.game.isPlaying = false;
-                updatePlayPauseUI();
-                if (!state.game.finished && state.game.mode !== 'karaoke') {
-                  finishGame();
-                }
+                handleMediaEnded();
               }
             },
             onError: (e) => {
@@ -2301,6 +2760,13 @@
           const delBtn = e.target.closest('.delete-song-btn');
           if (delBtn) {
             e.stopPropagation();
+            if (!delBtn.dataset.armed) {
+              delBtn.dataset.armed = '1';
+              delBtn.classList.add('!bg-lt-red');
+              showToast(t('deleteConfirm2'));
+              setTimeout(() => { delete delBtn.dataset.armed; delBtn.classList.remove('!bg-lt-red'); }, 3500);
+              return;
+            }
             const idToDel = delBtn.dataset.deleteId;
             state.songs = state.songs.filter(s => s.id !== idToDel);
             saveCustomSongs();
@@ -2372,32 +2838,23 @@
     // Built-in songs keep only a search query; their timed lyrics are fetched
     // from LRCLIB when someone plays, so no lyrics are stored in this file.
     async function ensureSongLyrics(song) {
-      if (!song.lrc && song.lrclibId) {
-        showToast(t('loadingLyrics'));
-        try {
-          const res = await fetch(`https://lrclib.net/api/get/${encodeURIComponent(song.lrclibId)}`);
-          if (!res.ok) throw new Error('LRCLIB unavailable');
-          const data = await res.json();
-          if (!data || !data.syncedLyrics) throw new Error('No synced lyrics');
-          song.lrc = data.syncedLyrics;
-          if (song.custom) saveCustomSongs();
-          renderLibrary();
-          return true;
-        } catch (e) {
-          showToast(t('lyricsFail'));
-          return false;
-        }
-      }
-      if (song.lrc || !song.lrclibQuery) return true;
+      const fixedId = songFix(song).lrclibId;
+      const wantedId = fixedId || song.lrclibId;
+      if (song.lrc && (!wantedId || song.custom || song.loadedLyricsId === wantedId || song.justShared)) return true;
+      if (!wantedId && !song.lrclibQuery) return true;
       showToast(t('loadingLyrics'));
       try {
-        const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(song.lrclibQuery)}`);
-        if (!res.ok) throw new Error('LRCLIB unavailable');
-        const list = (await res.json()).filter(it => it && it.syncedLyrics);
-        if (!list.length) throw new Error('No synced lyrics');
-        const target = song.duration || 0;
-        list.sort((a, b) => Math.abs((a.duration || 0) - target) - Math.abs((b.duration || 0) - target));
-        song.lrc = list[0].syncedLyrics;
+        let item = wantedId ? await lrclibFetch(`get/${encodeURIComponent(wantedId)}`) : null;
+        if (!item || !item.syncedLyrics) {
+          // That entry is gone from LRCLIB: look for the closest one.
+          const list = await lrclibSearch(song.lrclibQuery || `${hanzi(song.title) || song.title} ${hanzi(song.artist)}`.trim());
+          item = rankLyrics(list.filter(it => it.syncedLyrics), song)[0];
+        }
+        if (!item) throw new Error('No synced lyrics');
+        song.lrc = item.syncedLyrics;
+        song.lyricsDuration = item.duration || 0;
+        song.loadedLyricsId = wantedId || item.id;
+        if (song.custom) saveCustomSongs();
         renderLibrary();
         return true;
       } catch (e) {
@@ -2433,7 +2890,13 @@
       g.currentBlankPtr = 0;
       g.activeLineIdx = 0;
       g.waitingForBlank = false;
-      g.syncOffset = 0;
+      g.syncOffset = songOffset(song);
+      g.seek = null;
+      g.holdLineIdx = null;
+      g.mediaEnded = false;
+      g.videoDuration = 0;
+      g.lengthChecked = false;
+      g.wrongPicks = [];
       g.isPlaying = false;
       g.useTimerFallback = false;
       g.timerSeconds = 0;
@@ -2509,6 +2972,9 @@
 
       // Switch views
       state.view = 'game';
+      document.body.classList.add('in-game');
+      closeSettings();
+      window.scrollTo(0, 0);
       document.getElementById('libraryView').classList.add('hidden');
       document.getElementById('gameView').classList.remove('hidden');
       document.getElementById('resultsModal').classList.add('hidden');
@@ -2521,7 +2987,9 @@
       // Update header labels
       document.getElementById('gameSongTitle').textContent = song.title;
       updateGameMeta();
-      document.getElementById('offsetDisplay').textContent = '0.0s';
+      showOffset();
+      updateFixUI();
+      document.getElementById('lyricsChoices').classList.add('hidden');
       document.getElementById('speedSelect').value = String(g.playbackRate);
 
       // Show/hide mode panels
@@ -2532,7 +3000,7 @@
       document.getElementById('writePanel').classList.toggle('hidden', mode !== 'write');
       document.getElementById('karaokePanel').classList.toggle('hidden', !isKaraoke);
       document.getElementById('skipBlankBtn').classList.toggle('hidden', isKaraoke);
-      document.getElementById('waitingBanner').classList.add('hidden');
+      setWaiting(false);
 
       if (isKaraoke) {
         renderKaraokeList();
@@ -2544,7 +3012,8 @@
           const inp = document.getElementById('writeInput');
           inp.value = '';
           document.getElementById('writeHintText').textContent = '';
-          setTimeout(() => inp.focus(), 120);
+          // On phones, focusing would pop the keyboard up over the video before the song starts.
+          if (!isTouchDevice()) setTimeout(() => inp.focus(), 120);
         }
       }
 
@@ -2557,9 +3026,15 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function isTouchDevice() {
+      return Boolean(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+    }
+
     function exitGame() {
       clearGameLoop();
       destroyGamePlayer();
+      closeSettings();
+      document.body.classList.remove('in-game');
       state.view = 'library';
       document.getElementById('gameView').classList.add('hidden');
       document.getElementById('resultsModal').classList.add('hidden');
@@ -2583,7 +3058,15 @@
         return g.timerSeconds;
       }
       if (ytPlayer && typeof ytPlayer.getCurrentTime === 'function') {
-        try { return ytPlayer.getCurrentTime() || 0; } catch (e) { return 0; }
+        let now = 0;
+        try { now = ytPlayer.getCurrentTime() || 0; } catch (e) { return 0; }
+        // After a jump YouTube keeps reporting the old position for a moment.
+        // Trust the target until the player gets there, or Replay would pause itself again.
+        if (g.seek) {
+          if ((now > g.seek.target - 1.5 && now < g.seek.target + 0.6) || performance.now() > g.seek.until) g.seek = null;
+          else return g.seek.target;
+        }
+        return now;
       }
       return 0;
     }
@@ -2623,6 +3106,7 @@
     function seekMedia(seconds) {
       const g = state.game;
       const target = Math.max(0, seconds);
+      g.mediaEnded = false;
       if (g.useTimerFallback) {
         g.timerSeconds = target;
         g.lastTickMs = performance.now();
@@ -2632,6 +3116,7 @@
         return;
       }
       if (ytPlayer && typeof ytPlayer.seekTo === 'function') {
+        g.seek = { target, until: performance.now() + 4000 };
         try { ytPlayer.seekTo(target, true); } catch (e) {}
       }
     }
@@ -2712,12 +3197,12 @@
         updateTimerUI(g.timerSeconds);
 
         const lastLine = g.lines[g.lines.length - 1];
-        if (lastLine && g.timerSeconds > lastLine.endTime + 3) {
+        if (lastLine && g.mode === 'karaoke' && g.timerSeconds > lastLine.endTime + 3) {
           pauseMedia();
-          if (g.mode !== 'karaoke') finishGame();
           return;
         }
       }
+      if (!g.useTimerFallback) checkLyricsLength();
 
       const t = getPlaybackTime() + g.syncOffset;
       if (g.lines.length === 0) return;
@@ -2731,6 +3216,11 @@
           break;
         }
       }
+      // Replay starts just before the line: keep showing that line, not the previous one.
+      if (g.holdLineIdx !== null) {
+        if (lineIdx >= g.holdLineIdx) g.holdLineIdx = null;
+        else lineIdx = g.holdLineIdx;
+      }
 
       // Check LyricsTraining Auto-Pause rule
       if (g.mode !== 'karaoke' && g.currentBlankPtr < g.blanks.length) {
@@ -2741,12 +3231,15 @@
         if (t >= blankLine.endTime && !curBlank.token.answered && !curBlank.token.missed) {
           if (g.autoPause) {
             if (!g.waitingForBlank) {
-              g.waitingForBlank = true;
-              pauseMedia();
-              document.getElementById('waitingBanner').classList.remove('hidden');
-              document.getElementById('waitingBanner').classList.add('flex');
+              g.waitStart = t;
               g.activeLineIdx = curBlank.lineIdx;
+              setWaiting(true);
+              pauseMedia();
               renderLyricStage();
+              updateChoiceState();
+            } else if (g.isPlaying && t > g.waitStart + 0.7) {
+              // Someone pressed play on the video itself: they want to hear the line again.
+              replayCurrentLine();
             }
             return;
           } else {
@@ -2756,13 +3249,50 @@
         }
       }
 
+      // Every gap is done and the last line has been sung: show the results.
+      if (g.mode !== 'karaoke' && g.currentBlankPtr >= g.blanks.length && t > g.lines[g.lines.length - 1].endTime + 1) {
+        finishGame();
+        return;
+      }
+
       if (lineIdx !== g.activeLineIdx) {
         g.activeLineIdx = lineIdx;
         if (g.mode === 'karaoke') {
           highlightKaraokeLine(lineIdx);
         } else {
           renderLyricStage();
+          updateChoiceState();
         }
+      }
+    }
+
+    function setWaiting(on) {
+      const g = state.game;
+      g.waitingForBlank = on;
+      const banner = document.getElementById('waitingBanner');
+      banner.classList.toggle('hidden', !on);
+      banner.classList.toggle('flex', on);
+      document.getElementById('gameLyricStage').classList.toggle('is-waiting', on);
+      document.getElementById('gameDock').classList.toggle('is-waiting', on);
+    }
+
+    // The video finished. If a word is still missing, ask for it before the results.
+    function handleMediaEnded() {
+      const g = state.game;
+      g.isPlaying = false;
+      g.mediaEnded = true;
+      g.seek = null;
+      updatePlayPauseUI();
+      if (g.finished || g.mode === 'karaoke') return;
+      const cur = g.blanks[g.currentBlankPtr];
+      if (cur && g.autoPause) {
+        g.activeLineIdx = cur.lineIdx;
+        setWaiting(true);
+        renderLyricStage();
+        updateChoiceState();
+      } else {
+        while (g.currentBlankPtr < g.blanks.length) markBlankMissed(true);
+        finishGame();
       }
     }
 
@@ -2770,7 +3300,7 @@
       const g = state.game;
       const icon = document.getElementById('playPauseIcon');
       const label = document.getElementById('playPauseLabel');
-      if (icon) icon.setAttribute('data-lucide', g.isPlaying ? 'pause' : 'play');
+      if (icon) icon.outerHTML = `<i id="playPauseIcon" data-lucide="${g.isPlaying ? 'pause' : 'play'}" class="w-3.5 h-3.5"></i>`;
       if (label) label.textContent = t(g.isPlaying ? 'pause' : 'play');
       if (window.lucide) lucide.createIcons();
     }
@@ -2842,13 +3372,20 @@
       if (g.mode !== 'choice') return;
 
       if (g.currentBlankPtr >= g.blanks.length) {
-        panel.innerHTML = '<div class="col-span-2 text-center py-4 text-sm text-lt-green dark:text-lt-green font-medium">' + escapeHtml(t('allDone')) + '</div>';
+        panel.classList.remove('choices-idle');
+        panel.innerHTML = `
+          <div class="col-span-2 text-center py-3 space-y-2.5">
+            <p class="text-sm text-lt-green font-medium">${escapeHtml(t('allDone'))}</p>
+            <button type="button" id="seeResultsBtn" class="px-4 py-2.5 rounded-xl bg-brand-500 text-white text-sm font-medium hover:bg-brand-600 transition-colors">${escapeHtml(t('seeResults'))}</button>
+          </div>`;
+        document.getElementById('seeResultsBtn').addEventListener('click', finishGame);
         return;
       }
 
       const curBlank = g.blanks[g.currentBlankPtr];
       if (g.currentOptionBlankId !== curBlank.blankId) {
         g.currentOptionBlankId = curBlank.blankId;
+        g.wrongPicks = [];
         const target = curBlank.token;
 
         // Collect distractor pool from song's other Chinese tokens
@@ -2874,12 +3411,16 @@
         const distractors = [];
         for (const w of combined) {
           if (distractors.length >= 3) break;
-          if (w !== target.text && !distractors.includes(w)) distractors.push(w);
+          if (w === target.text || distractors.includes(w)) continue;
+          // 他/她/它 sound the same: nobody could tell them apart by listening.
+          const sound = pinyinOf(w, true);
+          if (sound && sound === target.pinyinTone) continue;
+          distractors.push(w);
         }
 
         const opts = shuffle([target.text, ...distractors]).map(text => ({
           text,
-          pinyinTone: pinyinOf(text, true),
+          pinyinTone: text === target.text ? target.pinyinTone : pinyinOf(text, true),
           isCorrect: text === target.text
         }));
         g.currentOptions = opts;
@@ -2895,27 +3436,53 @@
           <div class="font-zh text-xl sm:text-2xl font-medium">${escapeHtml(opt.text)}</div>
           ${g.showPinyin && opt.pinyinTone ? `<div class="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">${escapeHtml(opt.pinyinTone)}</div>` : ''}
         `;
+        if (g.wrongPicks.includes(opt.text)) btn.classList.add('choice-wrong', '!border-lt-red');
         btn.addEventListener('click', () => handleChoiceClick(opt, btn));
         panel.appendChild(btn);
       });
+      updateChoiceState();
+    }
+
+    // The next gap may be several lines away: keep its answers dimmed until its line is on screen.
+    function choicesReady() {
+      const g = state.game;
+      const cur = g.blanks[g.currentBlankPtr];
+      return Boolean(cur) && (g.waitingForBlank || cur.lineIdx <= g.activeLineIdx);
+    }
+
+    function updateChoiceState() {
+      const g = state.game;
+      if (g.mode !== 'choice') return;
+      document.getElementById('choicePanel').classList.toggle('choices-idle', g.currentBlankPtr < g.blanks.length && !choicesReady());
     }
 
     function handleChoiceClick(opt, btnEl) {
       const g = state.game;
-      if (g.finished || g.currentBlankPtr >= g.blanks.length) return;
+      if (g.finished || g.currentBlankPtr >= g.blanks.length || !choicesReady() || g.wrongPicks.includes(opt.text)) return;
 
       if (opt.isCorrect) {
         acceptCurrentBlank();
       } else {
+        noteWrongAnswer();
+        g.wrongPicks.push(opt.text);
         playFx('miss');
         g.streak = 0;
         g.misses++;
         updateGameStats();
         if (btnEl) {
           btnEl.classList.add('animate-shake', '!border-lt-red', '!bg-lt-red/10');
-          setTimeout(() => btnEl.classList.remove('animate-shake'), 350);
+          setTimeout(() => { btnEl.classList.remove('animate-shake'); btnEl.classList.add('choice-wrong'); }, 350);
         }
       }
+    }
+
+    // A word answered wrong at least once belongs in "Words to review".
+    function noteWrongAnswer() {
+      const g = state.game;
+      const cur = g.blanks[g.currentBlankPtr];
+      if (!cur || cur.token.hadError) return;
+      cur.token.hadError = true;
+      g.missedWords.push({ text: cur.token.text, pinyin: cur.token.pinyinTone });
     }
 
     function checkWriteInput(isManualSubmit = false) {
@@ -2947,6 +3514,7 @@
         document.getElementById('writeHintText').textContent = '';
         acceptCurrentBlank();
       } else if (isManualSubmit) {
+        noteWrongAnswer();
         playFx('miss');
         g.streak = 0;
         g.misses++;
@@ -2969,62 +3537,50 @@
       playFx('hit');
 
       g.currentBlankPtr++;
+      moveToNextBlank(curBlank);
+    }
+
+    // After an answer or a skip: carry on with the song, unless the same line has another gap.
+    function moveToNextBlank(prevBlank) {
+      const g = state.game;
       const wasWaiting = g.waitingForBlank;
-      g.waitingForBlank = false;
-      document.getElementById('waitingBanner').classList.add('hidden');
-      document.getElementById('waitingBanner').classList.remove('flex');
+      const nextBlank = g.blanks[g.currentBlankPtr];
+      const sameLine = Boolean(nextBlank) && nextBlank.lineIdx === prevBlank.lineIdx;
+      if (!sameLine) setWaiting(false);
 
       updateGameStats();
       renderLyricStage();
       if (g.mode === 'choice') prepareChoiceOptions();
+      if (g.mode === 'write' && !nextBlank) document.getElementById('writeInput').blur();
 
-      if (wasWaiting) {
-        // Resume playback smoothly if no more unanswered blanks on this same line
-        const nextBlank = g.blanks[g.currentBlankPtr];
-        if (!nextBlank || nextBlank.lineIdx !== curBlank.lineIdx) {
-          playMedia();
-        }
+      if (g.mediaEnded) {
+        if (!nextBlank) finishGame();
+        else if (!sameLine) handleMediaEnded();
+        return;
       }
-
-      if (g.currentBlankPtr >= g.blanks.length) {
-        setTimeout(() => finishGame(), 900);
-      }
+      if (wasWaiting && !sameLine) playMedia();
     }
 
     function markBlankMissed(silent = false) {
       const g = state.game;
-      if (g.currentBlankPtr >= g.blanks.length) return;
+      if (g.finished || g.currentBlankPtr >= g.blanks.length) return;
 
       const curBlank = g.blanks[g.currentBlankPtr];
       curBlank.token.missed = true;
       g.misses++;
       g.streak = 0;
-      g.missedWords.push({
-        text: curBlank.token.text,
-        pinyin: curBlank.token.pinyinTone
-      });
+      if (!curBlank.token.hadError) {
+        g.missedWords.push({ text: curBlank.token.text, pinyin: curBlank.token.pinyinTone });
+      }
       if (!silent) playFx('miss');
 
       g.currentBlankPtr++;
-      const wasWaiting = g.waitingForBlank;
-      g.waitingForBlank = false;
-      document.getElementById('waitingBanner').classList.add('hidden');
-      document.getElementById('waitingBanner').classList.remove('flex');
-
       if (g.mode === 'write') {
         document.getElementById('writeInput').value = '';
         document.getElementById('writeHintText').textContent = '';
       }
 
-      updateGameStats();
-      renderLyricStage();
-      if (g.mode === 'choice') prepareChoiceOptions();
-
-      if (wasWaiting) playMedia();
-
-      if (g.currentBlankPtr >= g.blanks.length) {
-        setTimeout(() => finishGame(), 900);
-      }
+      moveToNextBlank(curBlank);
     }
 
     function replayCurrentLine() {
@@ -3037,9 +3593,11 @@
       const line = g.lines[targetLineIdx];
       if (!line) return;
 
-      g.waitingForBlank = false;
-      document.getElementById('waitingBanner').classList.add('hidden');
-      document.getElementById('waitingBanner').classList.remove('flex');
+      setWaiting(false);
+      g.holdLineIdx = targetLineIdx;
+      if (g.activeLineIdx !== targetLineIdx) g.activeLineIdx = targetLineIdx;
+      if (g.mode !== 'karaoke') renderLyricStage();
+      updateChoiceState();
       seekMedia(Math.max(0, line.time - g.syncOffset - 0.35));
       playMedia();
     }
@@ -3142,7 +3700,10 @@
         row.classList.toggle('text-brand-600', isAct);
         row.classList.toggle('dark:text-sky-300', isAct);
         if (isAct) {
-          row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          // Scroll only the list; scrollIntoView would also move the page and hide the video.
+          const list = document.getElementById('karaokeList');
+          const top = row.offsetTop - list.offsetTop;
+          list.scrollTo({ top: Math.max(0, top - list.clientHeight / 3), behavior: 'smooth' });
         }
       });
     }
@@ -3180,6 +3741,8 @@
       document.getElementById('syncCurrentLineText').textContent = '—';
       document.getElementById('addSongError').textContent = '';
       state.lrclibPick = null;
+      state.addVideoId = null;
+      state.addVideoDuration = 0;
       updateLrcParseStatus();
       switchAddTab('lrclib');
     }
@@ -3240,23 +3803,26 @@
         const data = await res.json();
         if (formToken !== addSongFormToken) return; // the form was reset meanwhile
         document.getElementById('addYtStatus').textContent = data.title || t('ytReady');
-        if (!document.getElementById('addSongTitle').value && data.title) {
-          // Clean common MV suffixes
-          const cleanTitle = data.title
-            .replace(/[\(\[【].*?(Official|MV|Lyrics|歌词|字幕|HD|4K).*?[\)\]】]/gi, '')
-            .trim();
-          document.getElementById('addSongTitle').value = cleanTitle || data.title;
-          document.getElementById('lrclibQueryInput').value = cleanTitle || data.title;
-        }
-        if (!document.getElementById('addSongArtist').value && data.author_name) {
-          document.getElementById('addSongArtist').value = data.author_name;
+        const info = parseVideoTitle(data.title || '', data.author_name || '');
+        const titleEl = document.getElementById('addSongTitle');
+        const artistEl = document.getElementById('addSongArtist');
+        const isNewVideo = state.addVideoId !== ytId;
+        state.addVideoId = ytId;
+        if (!titleEl.value && info.title) titleEl.value = info.title;
+        if (!artistEl.value && info.artist) artistEl.value = info.artist;
+        if (isNewVideo && titleEl.value) {
+          document.getElementById('lrclibQueryInput').value = `${titleEl.value} ${hanzi(artistEl.value)}`.trim();
+          state.addVideoDuration = await getVideoDuration(ytId);
+          if (formToken !== addSongFormToken) return;
+          searchLrclib(true);
         }
       } catch (e) {
         if (formToken === addSongFormToken) document.getElementById('addYtStatus').textContent = t('idDetected');
       }
     }
 
-    async function searchLrclib() {
+    async function searchLrclib(autoPick = false) {
+      const formToken = addSongFormToken;
       const q = document.getElementById('lrclibQueryInput').value.trim();
       const container = document.getElementById('lrclibResults');
       if (!q) {
@@ -3266,17 +3832,21 @@
 
       container.innerHTML = `<p class="text-xs text-neutral-400 py-4 text-center">${escapeHtml(t('searching'))}</p>`;
       try {
-        const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(q)}`);
-        if (!res.ok) throw new Error('LRCLIB unavailable');
-        const list = await res.json();
+        const wanted = {
+          title: document.getElementById('addSongTitle').value || q,
+          artist: document.getElementById('addSongArtist').value,
+          duration: state.addVideoDuration || 0
+        };
+        let list = await lrclibSearch(q);
+        if (autoPick && !list.length && wanted.title !== q) list = await lrclibSearch(wanted.title);
+        if (formToken !== addSongFormToken) return;
 
-        if (!Array.isArray(list) || list.length === 0) {
+        if (list.length === 0) {
           container.innerHTML = `<p class="text-xs text-neutral-400 py-4 text-center">${escapeHtml(t('noResults'))}</p>`;
           return;
         }
 
-        // Prioritize results with syncedLyrics
-        list.sort((a, b) => (b.syncedLyrics ? 1 : 0) - (a.syncedLyrics ? 1 : 0));
+        list = rankLyrics(list, wanted);
         container.innerHTML = '';
 
         list.slice(0, 10).forEach(item => {
@@ -3289,7 +3859,7 @@
           row.innerHTML = `
             <div class="min-w-0">
               <div class="font-zh text-xs font-semibold truncate">${escapeHtml(item.trackName)}</div>
-              <div class="text-[11px] text-neutral-500 truncate">${escapeHtml(item.artistName)} · ${formatTime(item.duration)}</div>
+              <div class="text-[11px] text-neutral-500 truncate">${escapeHtml(item.artistName)} · ${formatTime(item.duration)}${sameLength(item.duration, wanted.duration) ? ` · <span class="text-lt-green font-medium">✓ ${escapeHtml(t('sameLength'))}</span>` : ''}</div>
             </div>
             <button type="button" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium ${
               hasSynced
@@ -3309,7 +3879,7 @@
             }
             if (hasSynced) {
               document.getElementById('lrcTextarea').value = item.syncedLyrics;
-              state.lrclibPick = { id: item.id, lrc: String(item.syncedLyrics).trim() };
+              state.lrclibPick = { id: item.id, lrc: String(item.syncedLyrics).trim(), duration: item.duration };
               updateLrcParseStatus();
               switchAddTab('lrc');
               showToast(t('toastSynced'));
@@ -3322,6 +3892,16 @@
 
           container.appendChild(row);
         });
+
+        // Right song and right length: take it, so pasting the link is enough.
+        const best = list[0];
+        if (autoPick && !document.getElementById('lrcTextarea').value.trim() && best.syncedLyrics && sameLength(best.duration, wanted.duration) && hanzi(wanted.title) && hanzi(best.trackName).includes(hanzi(wanted.title))) {
+          document.getElementById('lrcTextarea').value = best.syncedLyrics;
+          state.lrclibPick = { id: best.id, lrc: String(best.syncedLyrics).trim(), duration: best.duration };
+          updateLrcParseStatus();
+          container.firstElementChild.classList.add('!border-lt-green');
+          showToast(t('autoMatched', { title: best.trackName, artist: best.artistName }));
+        }
       } catch (e) {
         container.innerHTML = `<p class="text-xs text-lt-red py-4 text-center">${escapeHtml(t('lrclibDown'))}</p>`;
       }
@@ -3469,7 +4049,8 @@
         duration: Math.ceil(parsed[parsed.length - 1].endTime),
         custom: true,
         lrc,
-        lrclibId: state.lrclibPick && state.lrclibPick.lrc === lrc ? state.lrclibPick.id : null
+        lrclibId: state.lrclibPick && state.lrclibPick.lrc === lrc ? state.lrclibPick.id : null,
+        lyricsDuration: state.lrclibPick && state.lrclibPick.lrc === lrc ? state.lrclibPick.duration || 0 : 0
       };
 
       state.songs.unshift(newSong);
@@ -3630,8 +4211,13 @@
       document.getElementById('startGameConfirmBtn').addEventListener('click', () => {
         if (state.selectedSong) {
           const song = state.selectedSong;
+          const startBtn = document.getElementById('startGameConfirmBtn');
+          if (startBtn.disabled) return;
+          startBtn.disabled = true;
           prepareSongForPlay(song).then(ok => {
-            if (ok) startGame(song, state.setupMode, state.setupDifficulty);
+            startBtn.disabled = false;
+            const stillOpen = !document.getElementById('setupModal').classList.contains('hidden');
+            if (ok && stillOpen && state.selectedSong === song) startGame(song, state.setupMode, state.setupDifficulty);
           });
         }
       });
@@ -3640,6 +4226,7 @@
       document.getElementById('backToLibraryBtn').addEventListener('click', exitGame);
       document.getElementById('playPauseBtn').addEventListener('click', () => {
         if (state.game.isPlaying) pauseMedia();
+        else if (state.game.waitingForBlank) replayCurrentLine();
         else playMedia();
       });
       document.getElementById('replayLineBtn').addEventListener('click', replayCurrentLine);
@@ -3651,11 +4238,8 @@
       document.getElementById('pinyinToggleBtn').addEventListener('click', () => {
         const g = state.game;
         g.showPinyin = !g.showPinyin;
-        const btn = document.getElementById('pinyinToggleBtn');
-        btn.textContent = g.showPinyin ? '拼音 ON' : '拼音 OFF';
-        btn.className = g.showPinyin
-          ? TOGGLE_ON_CLS
-          : TOGGLE_OFF_CLS;
+        savePrefs();
+        updateToggleLabels();
         if (g.mode === 'karaoke') {
           document.getElementById('karaokeList').classList.toggle('hide-pinyin', !g.showPinyin);
         } else {
@@ -3667,11 +4251,9 @@
       document.getElementById('autoPauseToggleBtn').addEventListener('click', () => {
         const g = state.game;
         g.autoPause = !g.autoPause;
-        const btn = document.getElementById('autoPauseToggleBtn');
-        btn.textContent = t(g.autoPause ? 'autoPauseOn' : 'autoPauseOff');
-        btn.className = g.autoPause
-          ? 'px-2.5 py-1 rounded-md border font-medium transition-colors border-neutral-200 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200'
-          : 'px-2.5 py-1 rounded-md border font-medium transition-colors border-neutral-200 dark:border-neutral-700 text-neutral-400';
+        savePrefs();
+        updateToggleLabels();
+        if (!g.autoPause && g.waitingForBlank) markBlankMissed(true);
       });
 
       document.getElementById('speedSelect').addEventListener('change', (e) => {
@@ -3684,14 +4266,58 @@
         if (audio) audio.playbackRate = rate;
       });
 
-      document.getElementById('offsetMinusBtn').addEventListener('click', () => {
-        state.game.syncOffset = Math.round((state.game.syncOffset - 0.5) * 10) / 10;
-        document.getElementById('offsetDisplay').textContent = `${state.game.syncOffset >= 0 ? '+' : ''}${state.game.syncOffset.toFixed(1)}s`;
+      document.getElementById('offsetMinusBtn').addEventListener('click', () => setOffset(state.game.syncOffset - 0.5));
+      document.getElementById('offsetPlusBtn').addEventListener('click', () => setOffset(state.game.syncOffset + 0.5));
+      document.getElementById('firstLineNowBtn').addEventListener('click', () => {
+        const g = state.game;
+        if (!g.lines.length) return;
+        // People tap a little after they hear the first word.
+        setOffset(g.lines[0].time - (getPlaybackTime() - 0.3));
+        closeSettings();
+        showToast(t('timingSaved'));
+      });
+      document.getElementById('wrongLyricsBtn').addEventListener('click', showLyricsChoices);
+      document.getElementById('saveFixBtn').addEventListener('click', saveFixForEveryone);
+
+      // Tap the lyrics to hear the line again
+      document.getElementById('gameLyricStage').addEventListener('click', () => {
+        if (!state.game.finished) replayCurrentLine();
       });
 
-      document.getElementById('offsetPlusBtn').addEventListener('click', () => {
-        state.game.syncOffset = Math.round((state.game.syncOffset + 0.5) * 10) / 10;
-        document.getElementById('offsetDisplay').textContent = `${state.game.syncOffset >= 0 ? '+' : ''}${state.game.syncOffset.toFixed(1)}s`;
+      // Settings sheet (phones)
+      document.getElementById('settingsToggleBtn').addEventListener('click', () => {
+        const open = document.body.classList.toggle('settings-open');
+        document.getElementById('settingsToggleBtn').setAttribute('aria-expanded', String(open));
+      });
+      document.addEventListener('click', (e) => {
+        if (document.body.classList.contains('settings-open') && e.target.isConnected && !e.target.closest('#gameSettings, #gameDock')) closeSettings();
+      });
+
+      // Keep the keyboard open when Replay/Skip/Check are tapped while typing,
+      // and keep the bottom bar above the keyboard.
+      ['gameDock', 'writeSubmitBtn', 'writeHintBtn', 'gameLyricStage'].forEach(id => {
+        document.getElementById(id).addEventListener('mousedown', (e) => {
+          if (document.activeElement === document.getElementById('writeInput')) e.preventDefault();
+        });
+      });
+      if (window.visualViewport) {
+        const placeDock = () => {
+          const vv = window.visualViewport;
+          const typing = document.activeElement === document.getElementById('writeInput');
+          const kb = typing && vv.scale < 1.05 ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+          document.documentElement.style.setProperty('--kb', `${kb > 60 ? Math.round(kb) : 0}px`);
+          document.body.classList.toggle('kb-open', kb > 60);
+        };
+        window.visualViewport.addEventListener('resize', placeDock);
+        window.visualViewport.addEventListener('scroll', placeDock);
+        document.getElementById('writeInput').addEventListener('blur', () => setTimeout(placeDock, 50));
+      }
+      document.getElementById('writeInput').addEventListener('focus', () => {
+        if (!isTouchDevice()) return;
+        setTimeout(() => {
+          const top = document.getElementById('gameLyricStage').getBoundingClientRect().top + window.scrollY - 8;
+          window.scrollTo({ top, behavior: 'smooth' });
+        }, 350);
       });
 
       document.getElementById('toggleTimerModeBtn').addEventListener('click', () => {
@@ -3717,6 +4343,9 @@
           state.game.song.youtubeId = newId;
           if (state.game.song.custom) saveCustomSongs();
           document.getElementById('ytSwapUrlInput').value = '';
+          state.game.lengthChecked = false;
+          state.game.syncOffset = songOffset(state.game.song);
+          showOffset();
           mountGameYouTubePlayer(newId, false);
           showToast(t('swapped'));
         }
@@ -3777,7 +4406,7 @@
         btn.addEventListener('click', () => switchAddTab(btn.dataset.tab));
       });
 
-      document.getElementById('lrclibSearchBtn').addEventListener('click', searchLrclib);
+      document.getElementById('lrclibSearchBtn').addEventListener('click', () => searchLrclib());
       document.getElementById('lrclibQueryInput').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();

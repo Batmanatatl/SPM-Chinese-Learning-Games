@@ -8,11 +8,12 @@
       "level": "beginner",
       "duration": 224,
       "lrclibId": 37439411,
-      "added": "2026-12-21"
+      "added": "2026-12-21",
+      "offset": -3.6
     },
     {
       "id": "custom-1797825230662",
-      "youtubeId": "mtAc_bMYBsM",
+      "youtubeId": "nWb_X3ZJQjw",
       "title": "温柔",
       "artist": "五月天 Mayday",
       "level": "intermediate",
@@ -28,7 +29,8 @@
       "level": "intermediate",
       "duration": 182,
       "lrclibId": 28460921,
-      "added": "2026-12-21"
+      "added": "2026-12-21",
+      "offset": -1.4
     },
     {
       "id": "custom-1797825138228",
@@ -48,7 +50,8 @@
       "level": "intermediate",
       "duration": 227,
       "lrclibId": 29959926,
-      "added": "2026-12-21"
+      "added": "2026-12-21",
+      "offset": 1.0
     },
     {
       "id": "custom-1797825081821",
@@ -68,7 +71,8 @@
       "level": "intermediate",
       "duration": 269,
       "lrclibId": 7976416,
-      "added": "2026-12-21"
+      "added": "2026-12-21",
+      "offset": -14.7
     },
     {
       "id": "custom-1797824200948",
@@ -83,12 +87,13 @@
     {
       "id": "custom-1797823825632",
       "youtubeId": "Z8Mqw0b9ADs",
-      "title": "周杰倫 Jay Chou【青花瓷 Blue and White Porcelain】-Official Music Video",
-      "artist": "周杰倫 Jay Chou",
+      "title": "青花瓷",
+      "artist": "周杰伦 Jay Chou",
       "level": "intermediate",
       "duration": 215,
       "lrclibId": 33898213,
-      "added": "2026-12-21"
+      "added": "2026-12-21",
+      "offset": -0.7
     }
   ]
 }
