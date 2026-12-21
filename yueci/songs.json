@@ -1,6 +1,16 @@
 {
   "songs": [
     {
+      "id": "custom-1797825081821",
+      "youtubeId": "aa2AhDaK_iY",
+      "title": "刚好遇见你",
+      "artist": "李玉刚 Li Yugang",
+      "level": "beginner",
+      "duration": 180,
+      "lrclibId": 15062876,
+      "added": "2026-12-21"
+    },
+    {
       "id": "custom-1797824175613",
       "youtubeId": "DYptgVvkVLQ",
       "title": "晴天",
