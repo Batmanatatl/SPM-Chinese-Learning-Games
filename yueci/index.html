@@ -2921,6 +2921,8 @@
 
       // Parse & segment lyrics
       const parsed = parseLRC(lrcText);
+      // Some files open with the song's name during the intro: it isn't sung.
+      if (parsed.length > 1 && hanzi(parsed[0].raw) === hanzi(song.title) && parsed[1].time - parsed[0].time > 6) parsed.shift();
       const zhTokensRef = [];
       parsed.forEach((line, lineIdx) => {
         line.tokens = segmentChineseLine(line.raw);
