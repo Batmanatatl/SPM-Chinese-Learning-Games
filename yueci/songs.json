@@ -1,6 +1,16 @@
 {
   "songs": [
     {
+      "id": "custom-1797825230662",
+      "youtubeId": "mtAc_bMYBsM",
+      "title": "温柔",
+      "artist": "五月天 Mayday",
+      "level": "intermediate",
+      "duration": 250,
+      "lrclibId": 18499619,
+      "added": "2026-12-21"
+    },
+    {
       "id": "custom-1797825162595",
       "youtubeId": "JM9rx_hN1Ko",
       "title": "十年",
