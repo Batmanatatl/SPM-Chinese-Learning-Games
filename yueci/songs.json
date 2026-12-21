@@ -1,6 +1,16 @@
 {
   "songs": [
     {
+      "id": "custom-1797825138228",
+      "youtubeId": "T4SimnaiktU",
+      "title": "光年之外",
+      "artist": "邓紫棋 G.E.M.",
+      "level": "intermediate",
+      "duration": 235,
+      "lrclibId": 17094200,
+      "added": "2026-12-21"
+    },
+    {
       "id": "custom-1797825114918",
       "youtubeId": "G97_rOdHcnY",
       "title": "江南",
