@@ -1,6 +1,16 @@
 {
   "songs": [
     {
+      "id": "custom-1797824175613",
+      "youtubeId": "DYptgVvkVLQ",
+      "title": "晴天",
+      "artist": "周杰伦 Jay Chou",
+      "level": "intermediate",
+      "duration": 269,
+      "lrclibId": 7976416,
+      "added": "2026-12-21"
+    },
+    {
       "id": "custom-1797824200948",
       "youtubeId": "bu7nU9Mhpyo",
       "title": "告白气球",
