@@ -1,25 +1,22 @@
-# Super Peg Bros — Spanish Peg Words Trainer
+# Super Peg Bros
 
-A self-contained, zero-dependency HTML5 Mario Bros-style 2D platformer to drill your customized **Spanish Peg Words (00–09, 1–100, and 101–200)** and **Phonetic Alphabet (Chapter 6)** from Harry Lorayne's *Cómo adquirir una supermemoria*.
+A one-file HTML5 game, with nothing to install, for learning the Spanish phonetic number code and the peg words 00–200 from Harry Lorayne's *Cómo adquirir una supermemoria*. In English and Spanish.
 
-## Features
-- **All 210 Peg Words Pre-Loaded:** Synced with your latest customized tracker (`00–09`, `1–100`, and `101–200`), including your personal visual image notes as toggleable hints (`💡 Hint`).
-- **Flexible Practice Pools:** Drill in chunks of 25 (`1–25`, `26–50`, ..., `176–200`), full centuries (`1–100`, `101–200`), `00–09`, `All 1–200`, or **Missed Words Only**.
-- **Drill Directions:** `Number → Word`, `Word → Number`, or `Mixed`.
-- **Two Game Modes:**
-  - **⚡ Pure Drill:** Endless, fast-paced recall with no enemies.
-  - **🍄 Arcade Mode:** 3 lives plus patrolling mushroom enemies you can stomp from above for +50 bonus points.
-- **Built-in Cheat Sheet:** Press `H` or click **📖 Code** anytime to search the Chapter 6 Phonetic Code and your full peg lists.
-- **Local Progress:** High score, best streak, and missed words are saved automatically in each player's browser (`localStorage`).
+**Play:** https://batmanatatl.github.io/SPM-Chinese-Learning-Games/super-peg-bros/
 
-## Controls
-- **Move:** `←` / `→` or `A` / `D` (or on-screen touch buttons)
-- **Jump:** `Space`, `↑`, or `W` (or **⬆ JUMP** button)
-- **Quick Hit Block:** `1`, `2`, `3` — or **tap/click directly on any `?` block**
-- **Phonetic Cheat Sheet:** `H`
-- **Pause / Menu:** `P` or `Esc`
+**Guide to the system, to send to students**
+- English: https://batmanatatl.github.io/SPM-Chinese-Learning-Games/super-peg-bros/#guide
+- Español: https://batmanatatl.github.io/SPM-Chinese-Learning-Games/super-peg-bros/#guia
 
-## Deploy on GitHub Pages (3 Steps)
-1. Create a new public repository on GitHub (e.g., `super-peg-bros`).
-2. Upload `index.html` (and optionally this `README.md`) to the root of the repository and commit to the `main` branch.
-3. Go to **Settings → Pages**, set **Source** to **Deploy from a branch** (`main` / `/ (root)`), and click **Save**. Your game will be live at `https://<your-username>.github.io/<repo-name>/` in about a minute.
+## How it plays
+- Four characters, each one a peg word: 02 Rana, 4 Oca, 6 Oso, 93 Puma.
+- Jump into the sign with the right answer, or tap it. The answer then shows which consonant makes which digit.
+- A round is up to 25 cards. Words you miss come back before the round ends and stay on your list until you get them right first time in another round.
+- **Calm** has no enemies. **With erasers** gives you three hearts, and every five right in a row wins one back.
+- Progress, missed words and your own pictures are saved on the device only.
+
+## Keys
+`←` `→` move, `Space` jump, `1` `2` `3` go straight to a sign, `S` hint, `L` word list, `P` pause, `M` sound, `Enter` main button.
+
+## Changing the words
+The words are near the top of the script in `index.html`, one per line: `number|word|English meaning|Spanish picture`. The word has to spell its number in the code.
