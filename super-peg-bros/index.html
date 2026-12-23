@@ -47,7 +47,7 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .board { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); width: min(350px, calc(100% - 24px)); background: var(--ground); border-radius: 18px; padding: 10px 16px 12px; text-align: center; }
 .board .ask { font-size: 14px; color: var(--soft); }
 .board .q { min-height: 76px; display: flex; justify-content: center; align-items: center; gap: 16px; font: 700 38px/1.1 var(--peg); }
-.board .q.long { font-size: 27px; gap: 11px; }
+.board .q.long { font-size: 27px; gap: 11px; } .board .q.xl { font-size: 19px; gap: 9px; }
 .board .info { min-height: 28px; font-size: 15px; line-height: 1.3; display: flex; justify-content: center; align-items: center; gap: 14px; }
 .board .info b { color: var(--yellow); margin-right: 4px; }
 .hint-btn { min-height: 44px; margin: -8px 0; padding: 0 16px; color: var(--yellow); font-size: 15px; font-weight: 600; }
@@ -90,7 +90,7 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .missed.wide { grid-template-columns: 1fr; }
 
 /* Reading screens */
-.sheet { position: fixed; inset: 0; z-index: 20; background: var(--paper); color: var(--ink); display: flex; flex-direction: column; }
+.sheet { position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100dvh); z-index: 20; background: var(--paper); color: var(--ink); display: flex; flex-direction: column; }
 .sheet header { display: flex; align-items: center; gap: 8px; padding: 8px 8px 4px 20px; max-width: 680px; width: 100%; margin: 0 auto; }
 .sheet h2 { font: 700 21px/1.2 var(--peg); flex: 1; }
 .sheet header button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 22px; }
@@ -111,6 +111,17 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .sets .bar { background: var(--line); } .sets .bar i { background: var(--green); }
 
 .sheet .seg { background: #dcebed; margin-bottom: 10px; } .sheet .seg button { color: var(--soft-ink); } .sheet .seg button[aria-pressed=true] { background: #fff; color: var(--ink); }
+.rows button { grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1.1fr) 20px !important; }
+.rows button svg { width: 18px; height: 18px; fill: none; stroke: #8fabb0; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rows button.mine svg { stroke: var(--green); fill: #bfe6cd; }
+.sheet header.edit { padding: 8px; } .sheet header.edit h2 { text-align: center; font-size: 19px; }
+.sheet header button.save { background: var(--yellow); color: var(--ink); font: 700 16px/1 var(--peg); padding: 0 18px; }
+.sheet label.label { display: block; margin-top: 6px; }
+#eWord { font: 700 22px/1.2 var(--peg); }
+.check { background: var(--ground); color: #fff; border-radius: 14px; padding: 12px 14px; margin: 8px 0 14px; min-height: 92px; display: grid; justify-items: center; align-content: center; gap: 8px; text-align: center; font-size: 15px; line-height: 1.35; }
+.check .dec { font: 700 27px/1 var(--peg); } .check b { color: var(--yellow); }
+.check.off { background: #7d2f27; } .check.off .dec small { color: #ffd9a0; }
+.row { display: flex; gap: 10px; } #eDesc { resize: none; }
 .rows button, .rows div.r { width: 100%; display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1.15fr); gap: 10px; align-items: center; text-align: left; padding: 9px 0; border-top: 1px solid var(--line); min-height: 48px; }
 .rows > :first-child { border-top: 0; }
 .rows .n { font: 700 20px/1 var(--peg); }
@@ -120,7 +131,10 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .rows .m.mine { color: var(--green); }
 .tools { display: flex; gap: 10px; margin-bottom: 6px; } .tools input { flex: 1; }
 .note { font-size: 15px; color: var(--soft-ink); margin-bottom: 12px; }
-#imgText { min-height: 46vh; line-height: 1.5; resize: vertical; }
+#xText { min-height: 52vh; line-height: 1.6; resize: vertical; margin-bottom: 12px; }
+
+#toast { position: fixed; z-index: 30; left: 16px; right: 16px; bottom: 20px; margin: 0 auto; max-width: 420px; background: var(--ink); color: #fff; border-radius: 14px; padding: 13px 18px; text-align: center; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s; }
+#toast.on { opacity: 1; }
 
 /* Guide */
 .guide h3 { font: 700 clamp(26px, 6.6vw, 36px)/1.12 var(--peg); letter-spacing: -.01em; margin: 4px 0 12px; text-wrap: balance; }
@@ -142,7 +156,7 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 @media (max-height: 560px) and (orientation: portrait) { .panel { gap: 7px; } .ground { padding: 10px 14px; } .set-btn { min-height: 50px; padding: 6px 14px; } .btn { min-height: 48px; } .title { font-size: 28px; top: 58px; } .pick { height: 92px; } }
 @media (max-height: 480px) and (orientation: landscape) {
   .ground { padding: 8px 14px; } .panel { max-width: 900px; gap: 8px; }
-  .panel.menu { grid-template-columns: 1fr 1.15fr .9fr; align-items: center; } .panel.menu .set-btn { grid-row: 1 / 3; height: 100%; } .panel.menu .btn { grid-column: 3; grid-row: 1; min-height: 46px; } .panel.menu .links { grid-column: 3; grid-row: 2; flex-wrap: nowrap; } .panel.menu .link { padding: 0 6px; font-size: 14px; white-space: nowrap; } .panel.menu .dirs { grid-column: 2; grid-row: 1; } .panel.menu .modes { grid-column: 2; grid-row: 2; }
+  .panel.menu { grid-template-columns: 1fr 1.15fr .9fr; align-items: center; } .panel.menu .set-btn { grid-row: 1 / 3; height: 100%; } .panel.menu .btn { grid-column: 3; grid-row: 1; min-height: 46px; } .panel.menu .links { grid-column: 3; grid-row: 2; flex-wrap: nowrap; } .panel.menu .link { padding: 0 6px; font-size: 14px; line-height: 1.15; } .panel.menu .dirs { grid-column: 2; grid-row: 1; } .panel.menu .modes { grid-column: 2; grid-row: 2; }
   .title { font-size: 30px; top: 14px; } .pick { height: 100px; }
   .t-btn { min-height: 48px; }
   .board { top: 6px; padding: 5px 14px 7px; width: 300px; } .board .ask { display: none; } .board .q { min-height: 44px; font-size: 26px; } .board .q.long { font-size: 21px; } .board .info { min-height: 24px; font-size: 14px; }
@@ -181,7 +195,7 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
       <div class="seg dirs" id="dirs" role="group"><button data-v="fwd"></button><button data-v="back"></button><button data-v="both" data-t="both"></button></div>
       <div class="seg modes" id="modes" role="group"><button data-v="calm" data-t="calm"></button><button data-v="foes" data-t="foes"></button></div>
       <button class="btn" id="bPlay" data-t="play"></button>
-      <div class="links"><button class="link" id="bGuide" data-t="how"></button><button class="link" id="bList" data-t="words"></button></div>
+      <div class="links"><button class="link" id="bGuide" data-t="how"></button><button class="link" id="bList" data-t="wordsEdit"></button></div>
     </div>
     <div class="panel" id="pPlay" hidden>
       <div class="pads">
@@ -208,19 +222,31 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 <section class="sheet" id="sSets" hidden><header><h2 data-t="choose"></h2><button data-close data-tl="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="body" id="setsBody"></div></section>
 
 <section class="sheet" id="sWords" hidden>
-  <header><h2 data-t="words"></h2><button data-close data-tl="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <header><h2 data-t="words"></h2><button class="txt" id="bText" data-t="asText"></button><button data-close data-tl="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
   <div class="body">
     <div class="seg" id="tabs" role="group"><button data-v="snd" data-t="tSounds"></button><button data-v="z">00–09</button><button data-v="a">1–100</button><button data-v="b">101–200</button></div>
     <div class="tools"><input id="find" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-tp="find"></div>
-    <button class="link" id="bImages" style="color:var(--soft-ink);padding:0" data-t="own"></button>
+    <p class="note" id="wNote" data-t="tapWord"></p>
     <div class="rows" id="rows"></div>
   </div>
 </section>
 
-<section class="sheet" id="sImages" hidden>
-  <header><h2 data-t="own"></h2><button data-close data-tl="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-  <div class="body"><p class="note" data-t="ownNote"></p><textarea id="imgText" spellcheck="false" data-tl="own"></textarea></div>
-  <footer><button class="btn" id="bSaveImages" data-t="save"></button></footer>
+<section class="sheet" id="sEdit" hidden>
+  <header class="edit"><button class="txt" data-close data-t="cancel"></button><h2 id="eTitle"></h2><button class="txt save" id="eSave" data-t="save"></button></header>
+  <div class="body">
+    <label class="label" for="eWord" data-t="word"></label>
+    <input id="eWord" lang="es" maxlength="20" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="next">
+    <div class="check" id="eCheck" aria-live="polite"></div>
+    <label class="label" for="eDesc" data-t="desc"></label>
+    <textarea id="eDesc" rows="2" maxlength="120" enterkeyhint="done"></textarea>
+    <p class="note" data-t="descNote"></p>
+    <div class="row"><button class="btn alt" id="eSay" data-t="listen"></button><button class="btn alt" id="eReset" data-t="reset"></button></div>
+  </div>
+</section>
+
+<section class="sheet" id="sText" hidden>
+  <header class="edit"><button class="txt" data-close data-t="cancel"></button><h2 data-t="whole"></h2><button class="txt save" id="xSave" data-t="save"></button></header>
+  <div class="body"><p class="note" data-t="textNote"></p><textarea id="xText" spellcheck="false" autocapitalize="off" data-tl="whole"></textarea><button class="btn alt" id="xReset" data-t="resetAll"></button></div>
 </section>
 
 <section class="sheet" id="sGuide" hidden>
@@ -228,6 +254,8 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
   <div class="body guide" id="gBody"></div>
   <footer class="guide-foot"><button class="btn alt" id="gBack" data-t="back"></button><div class="dots" id="gDots"></div><button class="btn" id="gNext"></button></footer>
 </section>
+
+<div id="toast" role="status"></div>
 
 <script>
 const PEG_TEXT = `00|Rorro|baby being sung to sleep|un bebé al que arrullan
@@ -623,7 +651,10 @@ const TEXT = {
     setSnd: 'Sounds 0–9', setMissed: n => `Words you missed (${n})`, setN: r => `Words ${r}`,
     gStart: 'Start here', gCore: 'The first hundred', gMore: 'Once you know those', gMix: 'Mixed',
     tSounds: 'Sounds', find: 'Search a number or a word', none: 'Nothing matches that.',
-    own: 'Use my own pictures', ownNote: 'The picture that works best is one from your own life. Write one per line, starting with the number: “46: my grandmother’s house”. They stay on this device only.',
+    wordsEdit: 'Edit words', tapWord: 'Tap a word to change it.', word: 'Word', desc: 'Description', descNote: 'The picture you want to see in your head.', cancel: 'Cancel', listen: 'Listen', reset: 'Back to the original', editN: n => `Number ${n}`,
+    fits: n => `It fits: this word makes <b>${n}</b>.`, needs: (now, n, s) => `This word makes <b>${now || 'no number'}</b>, not ${n}. For ${n} it needs: ${s}. You can still save it.`, empty: 'Write a word.', taken: n => ` You already use it for ${n}.`,
+    asText: 'As text', whole: 'Whole list', textNote: 'One word per line: number, word, then a colon and the description. You can also paste three columns from a spreadsheet. Lines you leave out stay as they are.', resetAll: 'Bring back the whole original list', sure: 'Tap again to erase your changes',
+    changed: n => !n ? 'Nothing changed.' : n === 1 ? 'Saved. 1 word changed.' : `Saved. ${n} words changed.`, skipped: n => n === 1 ? ' 1 line didn’t start with a number from the list.' : ` ${n} lines didn’t start with a number from the list.`, restored: 'The original list is back.',
     done: 'Round finished', out: 'Rubbed out!', perfect: 'Not one mistake!', res: (a, b, s) => `${a} of ${b} right first time. ${s} points.`, best: ' That’s your best score.', outRes: (a, b) => `You ran out of hearts with ${b - a} to go.`,
     fix: n => n === 1 ? 'Practise the one you missed' : `Practise the ${n} you missed`, nextSet: s => `Next: ${s}`, hero: (n, w, m) => `${n}, ${w}: ${m}`, choices: 'Choose your character', start: 'Practise the sounds'
   },
@@ -635,14 +666,17 @@ const TEXT = {
     setSnd: 'Sonidos 0–9', setMissed: n => `Las que fallaste (${n})`, setN: r => `Palabras ${r}`,
     gStart: 'Empieza por aquí', gCore: 'Las primeras cien', gMore: 'Cuando ya sepas esas', gMix: 'Mezcladas',
     tSounds: 'Sonidos', find: 'Busca un número o una palabra', none: 'No hay nada con eso.',
-    own: 'Usar mis propias imágenes', ownNote: 'La imagen que mejor funciona sale de tu propia vida. Escribe una por línea, empezando por el número: «46: la casa de mi abuela». Se guardan solo en este dispositivo.',
+    wordsEdit: 'Editar palabras', tapWord: 'Toca una palabra para cambiarla.', word: 'Palabra', desc: 'Descripción', descNote: 'La imagen que quieres ver en tu mente.', cancel: 'Cancelar', listen: 'Escuchar', reset: 'Volver a la original', editN: n => `Número ${n}`,
+    fits: n => `Coincide: esta palabra da <b>${n}</b>.`, needs: (now, n, s) => `Esta palabra ${now ? `da <b>${now}</b>` : 'no da ningún número'}, no ${n}. Para ${n} necesita: ${s}. Igual puedes guardarla.`, empty: 'Escribe una palabra.', taken: n => ` Ya la usas para el ${n}.`,
+    asText: 'Como texto', whole: 'Toda la lista', textNote: 'Una palabra por línea: número, palabra, dos puntos y la descripción. También puedes pegar tres columnas de una hoja de cálculo. Las líneas que no pongas quedan como están.', resetAll: 'Recuperar toda la lista original', sure: 'Toca otra vez para borrar tus cambios',
+    changed: n => !n ? 'No hubo cambios.' : n === 1 ? 'Guardado. 1 palabra cambiada.' : `Guardado. ${n} palabras cambiadas.`, skipped: n => n === 1 ? ' 1 línea no empezaba con un número de la lista.' : ` ${n} líneas no empezaban con un número de la lista.`, restored: 'Volvió la lista original.',
     done: 'Ronda terminada', out: '¡Te borraron!', perfect: '¡Ni un solo error!', res: (a, b, s) => `${a} de ${b} a la primera. ${s} puntos.`, best: ' Es tu mejor puntaje.', outRes: (a, b) => `Te quedaste sin corazones y ${b - a === 1 ? 'faltaba' : 'faltaban'} ${b - a}.`,
     fix: n => n === 1 ? 'Practicar la que fallaste' : `Practicar las ${n} que fallaste`, nextSet: s => `Sigue: ${s}`, hero: (n, w) => `${n}, ${w}`, choices: 'Elige tu personaje', start: 'Practicar los sonidos'
   }
 };
 
 /* ---------- Saved progress ---------- */
-const KEY = 'super_peg_bros_v3', IMG_KEY = 'super_peg_bros_images';
+const KEY = 'super_peg_bros_v3', LIST_KEY = 'super_peg_bros_list';
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const old = read('super_peg_bros_v2');
@@ -650,10 +684,25 @@ let save = Object.assign({ best: 0, missed: [], level: {}, hero: 2, set: 'snd', 
   old ? { best: old.bestScore || 0, missed: (old.missedIds || []).filter(i => BY_ID[i]), set: '1–25' } : {}, read(KEY) || {});
 if (!SETS[save.set]) save.set = 'snd';
 if (!HEROES[save.hero]) save.hero = 2;
-let mine = read(IMG_KEY) || {};
+/* The player's own list, on this device only: { id: { w: word, d: description } }, holding just what differs from the original */
+PEGS.forEach(p => p.w0 = p.w);
+let mine = read(LIST_KEY) || Object.fromEntries(Object.entries(read('super_peg_bros_images') || {}).map(([id, d]) => [id, { d }]));
+const useMine = () => PEGS.forEach(p => p.w = (mine[p.id] && mine[p.id].w) || p.w0);
+useMine();
+/* Returns true when it changes something. w or d left undefined means "leave it alone". */
+function setPeg(id, w, d) {
+  const p = BY_ID[id], was = JSON.stringify(mine[id] || {}), m = { ...mine[id] }, tidy = s => s.replace(/\s+/g, ' ').trim();
+  if (w !== undefined && tidy(w)) { m.w = tidy(w).slice(0, 20); if (m.w === p.w0) delete m.w; }
+  if (d !== undefined) { m.d = tidy(d).slice(0, 120); if (!m.d || (!m.w && (m.d === p.en || m.d === p.es))) delete m.d; }
+  if (m.w || m.d) mine[id] = m; else delete mine[id];
+  const now = JSON.stringify(mine[id] || {}); if (now === was) return false;
+  if ((JSON.parse(was).w || p.w0) !== (m.w || p.w0)) delete save.level[id]; // a new word starts from zero
+  return true;
+}
+function storeList() { write(LIST_KEY, mine); useMine(); keep(); if (G && G.card && !G.card.solved) { G.queue.unshift({ item: G.card.item, again: G.card.again, way: G.card.back }); nextCard(); } }
 const keep = () => write(KEY, save);
 const t = k => TEXT[save.lang][k];
-const meaning = p => mine[p.id] || p[save.lang] || '';
+const meaning = p => { const m = mine[p.id] || {}; return m.d || (m.w ? '' : p[save.lang] || ''); };
 
 /* ---------- Sound ---------- */
 let ac = null, voice = null;
@@ -748,7 +797,9 @@ function rivals(item, sound) {
   }
   // Wrong answers share a digit with the right one, so you have to work out the whole number
   const near = p => { const a = p.id.padStart(3, ' '), b = item.id.padStart(3, ' '); let s = 0; for (let i = 0; i < 3; i++) s += a[i] === b[i] ? 1 : 0; if (p.id === [...item.id].reverse().join('')) s += 2; if (p.id.length !== item.id.length) s -= 2; return s + Math.random() * 0.9; };
-  return PEGS.filter(p => p.id !== item.id && p.n !== item.n).map(p => [near(p), p]).sort((a, b) => b[0] - a[0]).slice(0, 9).map(x => x[1]).sort(() => Math.random() - 0.5).slice(0, 2);
+  const same = (a, b) => a.w.toLowerCase() === b.w.toLowerCase(); // someone may use one word twice in their own list
+  const best = shuffle(PEGS.filter(p => p.n !== item.n && !same(p, item)).map(p => [near(p), p]).sort((a, b) => b[0] - a[0]).slice(0, 9).map(x => x[1]));
+  return [best[0], best.find(p => p !== best[0] && !same(p, best[0]))];
 }
 function nextCard() {
   if (!G.queue.length) return finish('done');
@@ -770,7 +821,7 @@ function paintBoard() {
   if (c.solved) q.innerHTML = `<span>${num}</span>` + (snd ? `<span>${esc(word)}</span>` : decHTML(word));
   else if (c.back) q.innerHTML = snd ? `<span>${esc(word)}</span>` : (c.hinted || c.slips ? decHTML(word, false) : `<span>${esc(word)}</span>`);
   else q.innerHTML = `<span>${num}</span>`;
-  q.classList.toggle('long', (c.solved ? num.length + word.length : c.back ? word.length : 0) > 9);
+  const size = c.solved ? num.length + word.length : c.back ? word.length : 0; q.classList.toggle('long', size > 9); q.classList.toggle('xl', size > 17);
   if (c.solved) $('info').textContent = snd ? CODE[p.d][save.lang] : meaning(p);
   else if (c.hinted || c.slips) $('info').innerHTML = snd ? esc(CODE[p.d][save.lang]) : c.back ? [...new Set(decode(word).filter(u => u.d !== null).map(u => u.t.toUpperCase()))].join('  ') : soundsLine(num);
   else $('info').innerHTML = `<button class="hint-btn" id="bHint">${t('hint')}</button>`;
@@ -942,7 +993,7 @@ function scenery(c, w, h, fl, s, p, tm, title) { // title: keep the sky behind t
 }
 function rack(c, x1, x2, y, fl, s) { c.fillStyle = '#7a4d30'; c.fillRect(x1 + 4 * s, y, 8 * s, fl - y + 1); c.fillRect(x2 - 12 * s, y, 8 * s, fl - y + 1); c.fillStyle = '#93603d'; c.beginPath(); c.roundRect(x1, y - 6 * s, x2 - x1, 12 * s, 6 * s); c.fill(); }
 /* Long sound lists break over two lines, never inside brackets */
-function twoLines(s) { const p = s.split(/,\s+(?![^(]*\))/); if (p.length < 2) return [s]; let b = null; for (let i = 1; i < p.length; i++) { const q = [p.slice(0, i).join(', '), p.slice(i).join(', ')], l = Math.max(q[0].length, q[1].length); if (!b || l < b.l) b = { q, l }; } return b.q; }
+function twoLines(s) { const p = s.split(/,\s+(?![^(]*\))/); if (p.length < 2) { const w = s.split(' '); if (s.length < 12 || w.length < 2) return [s]; const cut = w.map((_, i) => [w.slice(0, i).join(' '), w.slice(i).join(' ')]).slice(1); return cut.sort((a, b) => Math.max(a[0].length, a[1].length) - Math.max(b[0].length, b[1].length))[0]; } let b = null; for (let i = 1; i < p.length; i++) { const q = [p.slice(0, i).join(', '), p.slice(i).join(', ')], l = Math.max(q[0].length, q[1].length); if (!b || l < b.l) b = { q, l }; } return b.q; }
 const PEGFONT = '"Peg", "Poppins", system-ui, sans-serif';
 function sign(c, o) { // o: x,y,w,h,text,a,lift,fall,state,pegY,s,alpha,tag
   const { x, y, w, h, s } = o, px = x + w / 2, r = 11 * s, fall = o.fall || 0;
@@ -969,7 +1020,7 @@ function draw() {
   if (phase === 'menu') {
     const pw = Math.min(W, 520), x0 = (W - pw) / 2, tall = Math.min(92, H * 0.3), py = floor - tall * 1.25;
     HEROES.forEach((h, i) => { const on = i === save.hero, x = x0 + pw * (i + 0.5) / 4, k = on ? tall : tall * 0.74, up = on ? Math.abs(Math.sin(clock * 3)) * 5 : 0; cx.fillStyle = 'rgba(12,45,40,.22)'; blob(cx, x, floor + 1, k * 0.33, 3.5); drawHero(cx, i, x - 2, floor - up, k, { t: clock + i, blink: (clock + i * 0.9) % 3.4 < 0.13, mood: '' }); });
-    const h = HEROES[save.hero], x = x0 + pw * (save.hero + 0.5) / 4, txt = `${h.id} ${h.word}`; cx.font = `700 17px ${PEGFONT}`; const w = cx.measureText(txt).width + 24, y = py - 26, X = Math.max(x0 + 8, Math.min(x0 + pw - w - 8, x - w / 2));
+    const h = HEROES[save.hero], x = x0 + pw * (save.hero + 0.5) / 4, txt = BY_ID[h.id].w === h.word ? `${h.id} ${h.word}` : h.word; cx.font = `700 17px ${PEGFONT}`; const w = cx.measureText(txt).width + 24, y = py - 26, X = Math.max(x0 + 8, Math.min(x0 + pw - w - 8, x - w / 2));
     cx.fillStyle = '#fff'; cx.beginPath(); cx.roundRect(X, y, w, 32, 10); cx.fill(); cx.beginPath(); cx.moveTo(x - 6, y + 31); cx.lineTo(x + 6, y + 31); cx.lineTo(x, y + 38); cx.fill(); cx.fillStyle = '#132b33'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(txt, X + w / 2, y + 17);
     return;
   }
@@ -993,7 +1044,7 @@ const GUIDE = {
     { art: 'pegs', h: 'Numbers slip away.<br>Pictures stay.', p: ['Try to picture a 6. There’s nothing to see. Now picture a bear.', 'In this system every number gets one word you can see, and 6 is always <b>oso</b>, a bear. That word is a <b>peg</b>: whatever you hang on it will still be there when you come back.'] },
     { h: 'Ten digits, ten sounds', p: ['Each digit has its own consonant sounds, in Spanish. Learn these first and everything else follows.'], code: true },
     { h: 'Turn a word into its number', p: ['Say it out loud and keep only the consonants. Type any Spanish word:'], word: 'Tigre', words: ['Queso', 'Cereza', 'Perro', 'Guitarra'], list: ['Vowels are worth nothing. Neither are H, X and Y.', 'LL counts once, and so does RR.', 'C and G change with the vowel. <b>Ca, co, cu</b> is 4 but <b>ce, ci</b> is 6. <b>Ga, go, gu</b> is 8 but <b>ge, gi</b> is 7.'] },
-    { h: 'Turn a number into its peg', p: ['Go the other way: take the sounds of the number and add vowels until you hear a word you can see. Try any number from 0 to 200:'], num: '14', nums: ['7', '02', '52', '142'], after: 'The words are already chosen for you. Give each one a clear picture, and never change it.' },
+    { h: 'Turn a number into its peg', p: ['Go the other way: take the sounds of the number and add vowels until you hear a word you can see. Try any number from 0 to 200:'], num: '14', nums: ['7', '02', '52', '142'], after: 'The words are already chosen for you. If one doesn’t work for you, swap it in the word list for another with the same sounds. After that, always keep the same word and the same picture.' },
     { art: 'goose', h: 'Now hang something on it', p: ['Say number 4 on your shopping list is bread. Number 4 is <b>oca</b>, a goose. So picture a goose wearing a loaf of bread as a hat.', 'The sillier it is, the better it sticks. Make it enormous, make it move, make a thousand of them, or swap one thing for another.', 'For a long number, cut it into pairs and link the pictures. <b>3206</b> is 32, <b>mono</b>, and 06, <b>rosa</b>: a monkey eating a giant rose.'] },
     { art: 'team', h: 'What to practise, and when', ol: ['The ten sounds, until you don’t have to think.', 'Words 1 to 25. Number to word first, then word to number.', 'The next 25, and so on. The words you miss come back until you know them.', 'Away from the game, turn licence plates and prices into sounds.'], p: [], last: true }
   ],
@@ -1001,7 +1052,7 @@ const GUIDE = {
     { art: 'pegs', h: 'Los números se van.<br>Las imágenes se quedan.', p: ['Trata de imaginar un 6. No hay nada que ver. Ahora imagina un oso.', 'En este sistema cada número tiene una palabra que se puede ver, y el 6 siempre es <b>oso</b>. Esa palabra es un <b>colgadero</b>: lo que cuelgues ahí seguirá ahí cuando vuelvas.'] },
     { h: 'Diez cifras, diez sonidos', p: ['Cada cifra tiene sus propios sonidos consonantes. Aprende esto primero y lo demás sale solo.'], code: true },
     { h: 'Convierte una palabra en su número', p: ['Dila en voz alta y quédate solo con las consonantes. Escribe cualquier palabra:'], word: 'Tigre', words: ['Queso', 'Cereza', 'Perro', 'Guitarra'], list: ['Las vocales no valen nada. La H, la X y la Y tampoco.', 'La LL cuenta una sola vez, y la RR también.', 'La C y la G cambian según la vocal. <b>Ca, co, cu</b> es 4, pero <b>ce, ci</b> es 6. <b>Ga, go, gu</b> es 8, pero <b>ge, gi</b> es 7.'] },
-    { h: 'Convierte un número en su colgadero', p: ['Ahora al revés: toma los sonidos del número y ponles vocales hasta que oigas una palabra que puedas ver. Prueba con cualquier número del 0 al 200:'], num: '14', nums: ['7', '02', '52', '142'], after: 'Las palabras ya están escogidas. Dale a cada una una imagen clara y no la cambies nunca.' },
+    { h: 'Convierte un número en su colgadero', p: ['Ahora al revés: toma los sonidos del número y ponles vocales hasta que oigas una palabra que puedas ver. Prueba con cualquier número del 0 al 200:'], num: '14', nums: ['7', '02', '52', '142'], after: 'Las palabras ya están escogidas. Si alguna no te sirve, cámbiala en la lista por otra con los mismos sonidos. Después usa siempre la misma palabra y la misma imagen.' },
     { art: 'goose', h: 'Ahora cuelga algo ahí', p: ['Digamos que el número 4 de tu lista de compras es pan. El 4 es <b>oca</b>. Entonces imagina una oca con un pan de sombrero.', 'Mientras más absurda, mejor se pega. Hazla enorme, ponla en movimiento, imagina mil, o cambia una cosa por otra.', 'Si el número es largo, pártelo en parejas y une las imágenes. <b>3206</b> es 32, <b>mono</b>, y 06, <b>rosa</b>: un mono comiéndose una rosa gigante.'] },
     { art: 'team', h: 'Qué practicar, y cuándo', ol: ['Los diez sonidos, hasta que no tengas que pensar.', 'Las palabras del 1 al 25. Primero de número a palabra, luego de palabra a número.', 'Las 25 siguientes, y así. Las que falles vuelven hasta que te las sepas.', 'Fuera del juego, convierte placas de carros y precios en sonidos.'], p: [], last: true }
   ]
@@ -1054,18 +1105,51 @@ function paintSets() {
 }
 let tab = 'a';
 function paintWords() {
+  $('wNote').hidden = tab === 'snd' && !$('find').value.trim();
   for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.dataset.v === tab);
   const flat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), f = flat($('find').value.trim());
   if (tab === 'snd' && !f) { $('rows').innerHTML = codeRows(); $('rows').className = 'rows'; return; }
   const list = f ? PEGS.filter(p => p.id.startsWith(f) || flat(p.w).includes(f) || flat(meaning(p)).includes(f)) : tab === 'z' ? ZERO : tab === 'a' ? between(1, 100) : between(101, 200);
-  $('rows').innerHTML = list.map(p => `<button data-say="${esc(p.w)}"><span class="n">${p.id}</span><span class="w" lang="es">${markHTML(p.w)}</span><span class="m ${mine[p.id] ? 'mine' : ''}">${esc(meaning(p))}</span></button>`).join('') || `<p class="note">${t('none')}</p>`;
+  $('rows').innerHTML = list.map(p => `<button data-id="${p.id}" class="${mine[p.id] ? 'mine' : ''}"><span class="n">${p.id}</span><span class="w" lang="es">${markHTML(p.w)}</span><span class="m">${esc(meaning(p))}</span><svg viewBox="0 0 24 24"><path d="M4 20l1-5L16.5 3.5l4 4L9 19z"/></svg></button>`).join('') || `<p class="note">${t('none')}</p>`;
 }
 function openWords() { tab = save.set === 'snd' ? 'snd' : save.set === '00–09' ? 'z' : /^1\d\d/.test(save.set) ? 'b' : 'a'; $('find').value = ''; openSheet('sWords'); paintWords(); }
-function saveImages() {
-  const next = {};
-  for (const line of $('imgText').value.split('\n')) { const m = line.match(/^\s*(\d{1,3})\b[^:=\t]*[:=\t]\s*(.+?)\s*$/); if (m && BY_ID[m[1]]) next[m[1]] = m[2].slice(0, 120); }
-  mine = next; write(IMG_KEY, mine); $('sImages').hidden = true; sheet = 'sWords'; $('sWords').hidden = false; paintWords();
+
+/* Changing words: one at a time by tapping, or the whole list as text */
+let editing = null, listAt = 0;
+function toast(msg) { const b = $('toast'); b.textContent = msg; b.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => b.classList.remove('on'), 2600); }
+function swap(id) { const b = $('sWords').querySelector('.body'); if (sheet === 'sWords') listAt = b.scrollTop; $(sheet).hidden = true; sheet = id; $(id).hidden = false; if (id === 'sWords') b.scrollTop = listAt; else $(id).querySelector('.body').scrollTop = 0; }
+function openWord(id) {
+  const p = BY_ID[id]; editing = id; swap('sEdit');
+  $('eTitle').textContent = t('editN')(id); $('eWord').value = p.w; $('eDesc').value = meaning(p);
+  $('eReset').hidden = !mine[id]; $('eSay').hidden = !voice; checkWord();
 }
+function checkWord() {
+  const w = $('eWord').value.trim(), id = editing, now = toDigits(w), box = $('eCheck'), twin = w && PEGS.find(p => p.id !== id && p.w.toLowerCase() === w.toLowerCase());
+  box.classList.toggle('off', !!w && now !== id); $('eSave').disabled = !w; $('eSave').style.opacity = w ? '' : 0.45;
+  // The suggested description belongs to the original word, so it comes and goes with it
+  const hint = BY_ID[id][save.lang]; if (hint) { if (w !== BY_ID[id].w0 && $('eDesc').value === hint) $('eDesc').value = ''; else if (w === BY_ID[id].w0 && !$('eDesc').value) $('eDesc').value = hint; }
+  box.innerHTML = !w ? t('empty') : decHTML(w) + `<span>${now === id ? t('fits')(id) : t('needs')(now, id, [...id].map(soundOf).map(s => s.split(' ').join('/')).join(' + '))}${twin ? t('taken')(twin.id) : ''}</span>`;
+}
+function backToList(msg, id) { storeList(); toast(msg); swap('sWords'); paintWords(); const row = id && $('rows').querySelector(`[data-id="${id}"]`); if (row) row.focus({ preventScroll: true }); }
+function saveWord() { if (!$('eWord').value.trim()) return; const did = setPeg(editing, $('eWord').value, $('eDesc').value); backToList(t('changed')(did ? 1 : 0), editing); }
+function openText() { swap('sText'); delete $('xReset').dataset.sure; $('xReset').textContent = t('resetAll'); $('xReset').hidden = !Object.keys(mine).length; $('xText').value = PEGS.map(p => `${p.id} ${p.w}${meaning(p) ? ': ' + meaning(p) : ''}`).join('\n'); $('xText').scrollTop = 0; }
+/* Reads "14 Taco: picture", "14 Taco", "14: picture", or number, word and description in spreadsheet columns */
+function readLine(line) {
+  const m = line.match(/^\s*#?(\d{1,3})(?!\d)[.)]?\s*(.*)$/); if (!m || !BY_ID[m[1]] || BY_ID[m[1]].kind !== 'peg') return null;
+  const id = m[1], raw = line.slice(line.indexOf(id) + id.length);
+  if (/^\s*\t/.test(raw)) { const c = raw.replace(/^\s*\t/, '').split('\t').map(x => x.trim()); return { id, w: c[0] || undefined, d: c[1] || undefined }; }
+  const rest = m[2].trim(), only = rest.match(/^[:=|]\s*(.*)$/);
+  if (only) { const v = only[1].trim(); return !v ? null : !/\s/.test(v) || toDigits(v) === id ? { id, w: v } : { id, d: v }; }
+  const k = rest.search(/\s*[:=|]|\s[-–—]\s/); if (k < 0) return rest ? { id, w: rest } : null;
+  return { id, w: rest.slice(0, k), d: rest.slice(k).replace(/^\s*[:=|\-–—]\s*/, '') };
+}
+function saveText() {
+  let n = 0, bad = 0;
+  for (const line of $('xText').value.split('\n')) { if (!line.trim()) continue; const r = readLine(line); if (!r) bad++; else if (setPeg(r.id, r.w, r.d)) n++; }
+  backToList(t('changed')(n) + (bad ? t('skipped')(bad) : ''));
+}
+/* Keep Save in sight above the phone keyboard */
+if (window.visualViewport) { const fit = () => { const v = visualViewport, r = document.documentElement.style; r.setProperty('--vh', v.height + 'px'); r.setProperty('--vt', v.offsetTop + 'px'); }; visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); fit(); }
 
 /* ---------- Input ---------- */
 function letGo() { held.l = held.r = held.j = false; document.querySelectorAll('.t-btn.on').forEach(b => b.classList.remove('on')); }
@@ -1082,12 +1166,17 @@ on('bGuide', () => openGuide()); on('bPauseGuide', () => openGuide()); on('bList
 on('bSound', () => { save.sound = !save.sound; keep(); if (save.sound) { wakeAudio(); SFX.good(0); } else if ('speechSynthesis' in window) speechSynthesis.cancel(); paint(); });
 on('gBack', () => { page--; paintGuide(); });
 on('gNext', () => { if (page < GUIDE.en.length - 1) { page++; paintGuide(); } else { G = null; resumeAfter = false; phase = 'menu'; closeSheet(); save.set = 'snd'; save.dir = 'fwd'; keep(); startRound(); } });
-document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { if (sheet === 'sImages') { $('sImages').hidden = true; sheet = 'sWords'; $('sWords').hidden = false; } else closeSheet(); }));
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { if (sheet === 'sEdit' || sheet === 'sText') swap('sWords'); else closeSheet(); }));
 $('setsBody').addEventListener('click', e => { const b = e.target.closest('[data-set]'); if (b && !b.disabled) { save.set = b.dataset.set; keep(); closeSheet(); } });
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.v; $('find').value = ''; paintWords(); } });
 $('find').addEventListener('input', paintWords);
-$('rows').addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (b) say(b.dataset.say); });
-on('bImages', () => { openSheet('sImages'); $('imgText').value = Object.keys(mine).sort((a, b) => a - b).map(i => `${i} ${BY_ID[i].w}: ${mine[i]}`).join('\n'); }); on('bSaveImages', saveImages);
+$('rows').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) openWord(b.dataset.id); });
+on('bText', openText); on('xSave', saveText); on('eSave', saveWord); on('eSay', () => say($('eWord').value));
+on('eReset', () => { delete mine[editing]; backToList(t('changed')(1), editing); });
+on('xReset', () => { if (!$('xReset').dataset.sure) { $('xReset').dataset.sure = 1; $('xReset').textContent = t('sure'); return; } mine = {}; backToList(t('restored')); });
+$('eWord').addEventListener('input', checkWord);
+$('eWord').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('eDesc').focus(); } });
+$('eDesc').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveWord(); } });
 $('board').addEventListener('click', e => { if (e.target.closest('#bHint')) hint(); });
 
 for (const [id, k] of [['tL', 'l'], ['tR', 'r'], ['tJ', 'j']]) {

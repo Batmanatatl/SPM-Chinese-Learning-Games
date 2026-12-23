@@ -13,10 +13,12 @@ A one-file HTML5 game, with nothing to install, for learning the Spanish phoneti
 - Jump into the sign with the right answer, or tap it. The answer then shows which consonant makes which digit.
 - A round is up to 25 cards. Words you miss come back before the round ends and stay on your list until you get them right first time in another round.
 - **Calm** has no enemies. **With erasers** gives you three hearts, and every five right in a row wins one back.
-- Progress, missed words and your own pictures are saved on the device only.
+- Progress, missed words and your own list are saved on the device only.
 
 ## Keys
 `←` `→` move, `Space` jump, `1` `2` `3` go straight to a sign, `S` hint, `L` word list, `P` pause, `M` sound, `Enter` main button.
 
 ## Changing the words
-The words are near the top of the script in `index.html`, one per line: `number|word|English meaning|Spanish picture`. The word has to spell its number in the code.
+**In the game, for one player:** open **Edit words**, tap a word, change it or its description, and save. The game shows whether the new word makes the right number. **As text** edits the whole list at once: one line per word, such as `14 Taco: a taco with wings`, or three columns pasted from a spreadsheet. Changes stay on that device.
+
+**For everyone:** the original words are near the top of the script in `index.html`, one per line: `number|word|English meaning|Spanish picture`.
