@@ -175,7 +175,9 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .pin canvas, .art canvas, .night canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hill { position: absolute !important; left: 0; bottom: 100%; width: 100%; height: clamp(24px, 5vw, 60px); margin-bottom: -1px; fill: currentColor; display: block; z-index: 1; pointer-events: none; }
 .swaps { position: absolute; left: 22px; right: 22px; top: max(74px, calc(var(--sh) * .12)); display: grid; }
-.swaps > div { grid-area: 1 / 1; display: grid; gap: 10px; justify-items: center; align-content: start; text-align: center; will-change: transform; }
+.swaps > div { grid-area: 1 / 1; display: grid; gap: 10px; justify-items: center; align-content: start; text-align: center; }
+.swaps > div, .dg { opacity: 0; visibility: hidden; transform: translateY(38px); transition: opacity .15s, transform .25s, visibility 0s .15s; } .swaps > .gone, .dg.gone { transform: translateY(-38px); }
+.swaps > .now, .dg.now { opacity: 1; visibility: visible; transform: none; transition: opacity .28s .1s, transform .45s .1s cubic-bezier(.2, .8, .2, 1), visibility 0s .1s; }
 .swaps em { font-style: normal; font-weight: 700; font-size: 16px; color: var(--code); min-height: 1.45em; }
 
 /* Bar on top */
@@ -208,7 +210,7 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .ten { min-height: calc(var(--sh) * .86); padding: 90px 22px 40px; display: grid; align-content: center; justify-items: center; text-align: center; gap: 18px; } .ten .big { font-size: min(22vw, calc(var(--sh) * .145)); } .ten p, .all p { color: #cfe4e0; }
 .reel { --z: min(calc(var(--sh) * .4), 74vw); position: absolute; left: 7vw; top: calc(var(--sh) * .12); font: 400 var(--z)/1.2 var(--big); height: 1.2em; overflow: hidden; color: var(--yellow); }
 .reel span { display: block; height: 1.2em; width: .62em; }
-.dg { position: absolute; inset: 0; will-change: transform; }
+.dg { position: absolute; inset: 0; } .reel > div { transition: transform .55s cubic-bezier(.3, .9, .25, 1); }
 .gl { position: absolute; right: 7vw; top: calc(var(--sh) * .12 + min(calc(var(--sh) * .4), 74vw) * .19); width: 40vw; height: calc(min(calc(var(--sh) * .4), 74vw) * .86); display: grid; justify-items: center; align-content: center; gap: 8px; }
 .gl svg { width: 100%; height: 100%; min-height: 0; fill: none; stroke: #f1f9fa; stroke-width: 17; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 .gl svg.low { height: calc(min(calc(var(--sh) * .4), 74vw) * .6); }
@@ -288,10 +290,10 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 /* The letter acts out its tip while its digit is on screen */
 .flip { transform: scaleX(-1); }
 @media (prefers-reduced-motion: no-preference) {
-  .on .flip { animation: flip 3.4s ease-in-out infinite; } .on .flip path { animation: flipc 3.4s ease-in-out infinite; }
-  .on .roll { transform-origin: 50px 50px; animation: roll 7s linear infinite; }
-  .on svg:not(.low) .hot { stroke-dasharray: 120; animation: stroke .7s .1s ease-out backwards; }
-  .on .car, .on .glass { animation: drive .5s ease-in-out infinite alternate; }
+  .now .flip { animation: flip 3.4s ease-in-out infinite; } .now .flip path { animation: flipc 3.4s ease-in-out infinite; }
+  .now .roll { transform-origin: 50px 50px; animation: roll 7s linear infinite; }
+  .now svg:not(.low) .hot { stroke-dasharray: 120; animation: stroke .7s .1s ease-out backwards; }
+  .now .car, .now .glass { animation: drive .5s ease-in-out infinite alternate; }
 }
 @keyframes flip { 0%, 22% { transform: scaleX(1); } 42%, 84% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
 @keyframes flipc { 0%, 32% { stroke: #f1f9fa; } 42%, 84% { stroke: #ffc93c; } 100% { stroke: #f1f9fa; } }
@@ -301,6 +303,7 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 @media (prefers-reduced-motion: reduce) { .flip { stroke: var(--yellow) !important; } }
 .wide .grid b { font-size: min(64px, 5.4vw); } .wide .grid button > span { font-size: min(29px, 2.8vw); flex-wrap: nowrap; gap: 0 min(11px, 1vw); } .wide .grid small { font-size: clamp(12px, 1.5vw, 16px); } .wide .grid { column-gap: 12px; } .wide .grid button { gap: min(14px, 1.2vw); min-height: min(104px, 11vw); }
 @media (max-height: 560px) { .hero .foot p { display: none; } .wide .hero .foot { justify-content: center; } .site:not(.wide) .dg .tx p { font-size: 16px; line-height: 1.4; } .dg .tx { gap: 4px; } }
+@media (prefers-reduced-motion: reduce) { .swaps > div, .dg, .reel > div { transition: none !important; } .swaps > div, .dg { transform: none !important; } }
 
 @media (max-height: 560px) and (orientation: portrait) { .panel { gap: 7px; } .ground { padding: 10px 14px; } .set-btn { min-height: 50px; padding: 6px 14px; } .btn { min-height: 48px; } .title { font-size: 28px; top: 58px; } .cards { top: 112px; } .card { min-height: 104px; } .pick { height: 92px; } }
 @media (max-height: 480px) and (orientation: landscape) {
@@ -1358,7 +1361,7 @@ function place() { if (!scenes.length) return null; const y = site.scrollTop, al
 function sizeSite(at = place()) {
   if (sheet !== 'sTheory') return;
   SW = site.clientWidth; SH = site.clientHeight; site.style.setProperty('--sh', SH + 'px'); site.style.setProperty('--sw', SW + 'px'); site.classList.toggle('wide', SW > SH * 1.05 && SW > 600);
-  scenes = [...site.children].map(el => { const cv = el.querySelector('canvas'), s = { el, top: el.offsetTop, h: el.offsetHeight, tone: el.dataset.tone || '', run: SCENE[el.dataset.sc], cv }; if (cv) { const d = Math.min(devicePixelRatio || 1, 2); s.w = cv.clientWidth; s.ch = cv.clientHeight; cv.width = s.w * d; cv.height = s.ch * d; s.c = cv.getContext('2d'); s.d = d; } const sw = el.querySelector('.swaps'); if (sw) { s.text = Math.max(...[...sw.children].map(e => sw.offsetTop + e.lastElementChild.offsetTop + e.lastElementChild.offsetHeight)); el.style.setProperty('--tb', s.text + 'px'); } if (el.dataset.sc === 'goose') s.says = [...el.querySelectorAll('.says > div')].map(e => e.offsetTop + e.offsetHeight / 2); return s; });
+  scenes = [...site.children].map(el => { const cv = el.querySelector('canvas'), s = { el, top: el.offsetTop, h: el.offsetHeight, tone: el.dataset.tone || '', run: SCENE[el.dataset.sc], cv }; if (cv) { const d = Math.min(devicePixelRatio || 1, 2); s.w = cv.clientWidth; s.ch = cv.clientHeight; cv.width = s.w * d; cv.height = s.ch * d; s.c = cv.getContext('2d'); s.d = d; } const sw = el.querySelector('.swaps'); if (sw) { s.txt = [...sw.children]; s.text = Math.max(...[...sw.children].map(e => sw.offsetTop + e.lastElementChild.offsetTop + e.lastElementChild.offsetHeight)); el.style.setProperty('--tb', s.text + 'px'); } if (el.dataset.sc === 'goose') s.says = [...el.querySelectorAll('.says > div')].map(e => e.offsetTop + e.offsetHeight / 2); return s; });
   if (at && site.children[at[0]]) site.scrollTop = scenes[at[0]].top + at[1] * scenes[at[0]].h;
   seen = site.scrollTop; stale = true;
 }
@@ -1379,8 +1382,8 @@ function siteFrame(now, dt) {
   $('sBar').style.transform = `scaleX(${y / Math.max(1, site.scrollHeight - SH)})`;
 }
 const move = (e, x, y, o = 1, more = '') => { e.style.transform = `translate3d(${x}px,${y}px,0) ${more}`; e.style.opacity = o; e.style.visibility = o < 0.01 ? 'hidden' : ''; };
-/* Texts that take turns in the same place; v says whose turn it is */
-function turns(box, v) { [...box.children].forEach((e, i) => { const d = v - i, o = clamp(1 - Math.abs(d) * 2.4); move(e, 0, STILL.matches ? 0 : -d * 46, i === 0 && d < 0 || i === box.children.length - 1 && d > 0 ? 1 : o); }); }
+/* Texts that take turns in the same place. The scroll says whose turn it is and the change plays by itself, so stopping halfway never leaves the screen without words. */
+function turns(list, k) { if (list.turn === k) return; list.turn = k; [...list].forEach((e, i) => { e.classList.toggle('now', i === k); e.classList.toggle('gone', i < k); }); }
 const steps = (p, cuts, r = 0.05) => cuts.reduce((v, a) => v + seg(p, a - r, a + r), 0);
 const bigFont = z => `400 ${z}px "Big", Impact, sans-serif`;
 const FALL = [[0.08, 0.18, '7'], [0.9, 0.14, '3'], [0.5, 0.11, '52'], [0.22, 0.42, '9'], [0.8, 0.4, '14'], [0.06, 0.62, '188'], [0.6, 0.62, '4'], [0.94, 0.66, '06'], [0.36, 0.7, '2'], [0.7, 0.24, '8'], [0.3, 0.24, '100'], [0.48, 0.47, '1']];
@@ -1397,19 +1400,18 @@ const SCENE = {
     move(s.el.querySelector('.foot'), 0, 0, 1);
   },
   six(s, p, t) {
-    const { c, w, ch: h } = s, v = steps(p, [0.3, 0.68], 0.06); turns(s.el.querySelector('.swaps'), v);
+    const { c, w, ch: h } = s, v = steps(p, [0.3, 0.68], 0.06); turns(s.txt, Math.round(v));
     const wide = site.classList.contains('wide'), cx = wide ? w * 0.72 : w / 2, base = h * (wide ? 0.93 : 0.96), z = wide ? h * 0.92 : Math.min((base - s.text - 14) / 0.87, w * 1.25), up = seg(p, 0.27, 0.42), grow = seg(p, 0.6, 0.74);
     c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.font = bigFont(z);
     c.fillStyle = '#fff'; c.globalAlpha = 0.25 + 0.75 * up; c.fillText('6', cx, base); c.globalAlpha = 1 - up; c.strokeStyle = '#132b33'; c.lineWidth = 3; c.setLineDash([10, 9]); c.strokeText('6', cx, base); c.setLineDash([]); c.globalAlpha = 1;
     if (up) drawHero(c, 2, cx, base + 6 + (1 - up) * h * 0.7, z * (0.56 + grow * 0.05), { t, mood: v > 1.5 ? 'happy' : '', blink: t % 3.2 < 0.12, air: up < 0.9 ? -1 : 0 });
   },
-  digits(s, p, t) {
-    const f = Math.min(p * 10, 9.99), i = Math.floor(f), v = i + (i < 9 ? seg(f - i, 0.66, 1) : 0), on = Math.round(v); s.dg = s.dg || [...s.el.querySelectorAll('.dg')]; s.rail = s.rail || [...s.el.querySelectorAll('.rail button')];
-    s.el.querySelector('.reel > div').style.transform = `translate3d(0,${-v * 10}%,0)`;
-    s.dg.forEach((e, k) => { const d = v - k; move(e, 0, STILL.matches ? 0 : -d * 90, clamp(1 - Math.abs(d) * 2.2)); e.classList.toggle('on', k === on); }); s.rail.forEach((e, k) => k === on ? e.setAttribute('aria-current', 'true') : e.removeAttribute('aria-current'));
+  digits(s, p) {
+    const k = Math.floor(Math.min(p * 10, 9.99)); s.dg = s.dg || [...s.el.querySelectorAll('.dg')]; if (s.dg.turn === k) return; turns(s.dg, k);
+    s.el.querySelector('.reel > div').style.transform = `translate3d(0,${-k * 10}%,0)`; s.el.querySelectorAll('.rail button').forEach((e, i) => i === k ? e.setAttribute('aria-current', 'true') : e.removeAttribute('aria-current'));
   },
   taco(s, p) {
-    turns(s.el.querySelector('.swaps'), steps(p, [0.2, 0.5, 0.8], 0.045)); s.tag = s.tag || [...s.el.querySelectorAll('.tag')];
+    turns(s.txt, Math.round(steps(p, [0.2, 0.5, 0.8]))); s.tag = s.tag || [...s.el.querySelectorAll('.tag')];
     const b = s.el.querySelector('.bench'), W = b.clientWidth, g = s.tag[0].offsetWidth * 1.12, join = seg(p, 0.5, 0.64);
     s.tag.forEach((e, i) => { const drop = i % 2 ? seg(p, i === 1 ? 0.22 : 0.29, i === 1 ? 0.4 : 0.47) : 0, x = (i - 1.5) * g * (i % 2 ? 1 : 1 - join) + (i % 2 ? 0 : join * (i ? 0.5 : -0.5) * g), sw = STILL.matches ? 0 : Math.sin(p * 40 + i) * 2.5 * (1 - seg(p, 0.1, 0.2)); move(e, W / 2 + x - e.offsetWidth / 2, drop * drop * SH, 1 - seg(drop, 0.85, 1), `rotate(${sw + drop * (i === 1 ? -38 : 32)}deg)`); });
     [...s.el.querySelectorAll('.ans span')].forEach((e, i) => { const u = seg(p, 0.6 + i * 0.05, 0.72 + i * 0.05); move(e, W / 2 + (i - 0.5) * g - e.offsetWidth / 2, (u - 1) * 40, u); });
@@ -1437,7 +1439,7 @@ const SCENE = {
     if (swap) { const x = cx - (1 - swap) * w * 0.9; c.fillStyle = 'rgba(60,14,10,.22)'; blob(c, x, fl + 3, z0 * 0.42, z0 * 0.035); hatLoaf(c, x, fl, z0 * 0.98, swap < 1 ? v * 30 : STILL.matches ? 0 : t * 4, t); }
   },
   long(s, p, t) {
-    const { c, w, ch: h } = s, wide = site.classList.contains('wide'), cut = seg(p, 0.16, 0.3), name = seg(p, 0.36, 0.46), pic = seg(p, 0.66, 0.82); turns(s.el.querySelector('.swaps'), steps(p, [0.34, 0.66], 0.05));
+    const { c, w, ch: h } = s, wide = site.classList.contains('wide'), cut = seg(p, 0.16, 0.3), name = seg(p, 0.36, 0.46), pic = seg(p, 0.66, 0.82); turns(s.txt, Math.round(steps(p, [0.34, 0.66])));
     c.fillStyle = '#fff'; for (const [x, y, r] of STARS) { c.globalAlpha = 0.35 + 0.35 * Math.sin((STILL.matches ? 0 : t * 1.6) + x * 40); blob(c, x * w, y * h * 1.4, r, r); } c.globalAlpha = 1;
     const pair = s.el.querySelector('.pair'), [a, b] = pair.children, g = Math.min(SW * 0.035, 34), small = wide ? 0.45 : 0.6, from = pair.offsetTop + (wide ? 0 : h * 0.07), to = wide ? Math.max(h * 0.1, 60) : pair.offsetTop, y = from + (to - from) * pic - pair.offsetTop;
     move(pair, 0, y, 1, `scale(${1 - pic * (1 - small)})`); move(a, -cut * g, 0); move(b, cut * g, 0); for (const e of [a, b]) move(e.firstElementChild, 0, (name - 1) * 24, name);
