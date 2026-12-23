@@ -17,6 +17,7 @@ A one-file HTML5 game, with nothing to install, for learning the Spanish phoneti
 - Jump into the sign with the right answer, or tap it. The answer then shows which consonant makes which digit.
 - A round is up to 25 cards. Words you miss come back before the round ends and stay on your list until you get them right first time in another round.
 - **Calm** has no enemies. **With erasers** gives you three hearts, and every five right in a row wins one back.
+- **Sound:** Spanish words are read by a Spanish voice. In English, the meaning follows in an English voice. The voices come from the device; with no Spanish voice installed, the words are not read aloud.
 - Progress, missed words and your own list are saved on the device only.
 
 ## Keys

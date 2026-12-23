@@ -736,7 +736,7 @@ const t = k => TEXT[save.lang][k];
 const meaning = p => { const m = mine[p.id] || {}; return m.d || (m.w ? '' : p[save.lang] || ''); };
 
 /* ---------- Sound ---------- */
-let ac = null, voice = null;
+let ac = null;
 function wakeAudio() { if (!save.sound) return; const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = ac || new A(); if (ac.state !== 'running') ac.resume().catch(() => {}); }
 function tone(f, d, type = 'triangle', v = 0.12, to = 0, at = 0) {
   if (!save.sound || !ac) return;
@@ -748,10 +748,25 @@ const SFX = {
   jump: () => tone(300, 0.13, 'triangle', 0.09, 620), good: n => { const b = 523 * Math.pow(1.0595, Math.min(n, 12)); tone(b, 0.12); tone(b * 1.26, 0.12, 'triangle', 0.12, 0, 0.08); tone(b * 1.5, 0.24, 'triangle', 0.12, 0, 0.16); },
   bad: () => tone(230, 0.24, 'sine', 0.16, 110), stomp: () => tone(420, 0.12, 'square', 0.05, 120), end: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.12, 0, i * 0.12))
 };
-function findVoice() { if (!('speechSynthesis' in window)) return; const v = speechSynthesis.getVoices().filter(x => /^es/i.test(x.lang)); voice = v.find(x => /^es[-_](CO|MX|US|419)/i.test(x.lang)) || v[0] || null; }
-if ('speechSynthesis' in window) { findVoice(); speechSynthesis.addEventListener?.('voiceschanged', findVoice); }
-/* Only ever speaks with a Spanish voice: an English one would teach the wrong sounds */
-function say(word) { if (!save.sound || !voice) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(word); u.voice = voice; u.lang = voice.lang; u.rate = 0.9; speechSynthesis.speak(u); }
+/* Voices. Devices list many, in no useful order: Apple's start with toy robots like "Eddy" that mangle Spanish.
+   So each one gets a score. Latin American Spanish comes first because it says S, Z and CE the same way, as the code does. */
+const ROBOTS = /^(Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Fred|Good News|Jester|Junior|Kathy|Organ|Ralph|Superstar|Trinoids|Whisper|Wobble|Zarvox)\b/i;
+const GOOD = { es: /Paulina|Ang[eé]lica|Juan|Soledad|Carlos|Francisca|Isabela|Jimena|Ximena|M[oó]nica|Marisol|Jorge|Sabina|Dalia/i, en: /Samantha|Ava|Allison|Karen|Daniel|Moira|Tessa|Zira|Aria|Jenny/i };
+function pickVoice(lang) {
+  if (!('speechSynthesis' in window)) return null;
+  const score = v => { const l = v.lang.replace('_', '-'); return (ROBOTS.test(v.name) ? -100 : 0) + (GOOD[lang].test(v.name) ? 8 : 0) + (/premium|enhanced|natural|neural|mejorad|óptim/i.test(v.name) ? 6 : 0) + ((lang === 'es' ? /-(CO|MX|US|419|AR|CL|PE|VE)/i : /-(US|CA|GB)/i).test(l) ? 5 : 0) + (v.localService ? 3 : 0); };
+  return speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith(lang)).sort((a, b) => score(b) - score(a))[0] || null;
+}
+if ('speechSynthesis' in window) speechSynthesis.getVoices(); // some browsers only start loading them when asked
+function speak(text, lang) { const v = pickVoice(lang); if (!v || !text) return false; const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang.replace('_', '-'); u.rate = lang === 'es' ? 0.9 : 1; speechSynthesis.speak(u); return true; }
+function hush() { if ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel(); }
+/* Spanish words are only ever read by a Spanish voice; an English one would teach the wrong sounds.
+   In English, the meaning follows, read by an English voice. Returns true when both were read. */
+const inEnglish = p => p.w === p.w0 ? p.en.replace(/\s*\([^)]*\)/g, '').split(/[:,]/)[0].replace(/[“”!]/g, '').trim() : '';
+function say(word, p) { if (!save.sound || !('speechSynthesis' in window)) return false; hush(); return speak(word, 'es') && !!p && save.lang === 'en' && speak(inEnglish(p), 'en'); }
+/* iPhones only allow speech after it has been used once inside a tap */
+let primed = false;
+function prime() { if (primed || !save.sound || !('speechSynthesis' in window)) return; primed = true; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }
 
 /* ---------- Page helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -828,7 +843,7 @@ let G = null; // the round being played
 let signs = [], bits = [], foes = [];
 
 function startRound(only) {
-  wakeAudio();
+  wakeAudio(); prime();
   let pool = only || SETS[save.set]();
   if (save.set === 'snd' && !only) pool = save.dir === 'fwd' ? SOUNDS : save.dir === 'back' ? ATOMS : [...SOUNDS, ...shuffle(ATOMS).slice(0, 10)];
   // Up to 25 cards: missed words first, then the ones you know least
@@ -904,9 +919,9 @@ function hitSign(s) {
     if (clean || (c.again && !c.slips)) G.done++;
     if (G.score > save.best) { save.best = G.score; G.best = true; }
     keep();
-    mood('happy', 0.9); SFX.good(G.streak); if (p.kind === 'peg') say(p.w);
+    mood('happy', 0.9); SFX.good(G.streak); const both = p.kind === 'peg' && say(p.w, p);
     burst(s.x + s.w / 2, s.y + s.h / 2, ['#ffc93c', '#ffffff', HEROES[save.hero].scarf], 14);
-    G.wait = c.slips ? 1.9 : 1.25;
+    G.wait = c.slips ? 1.9 : both ? 1.7 : 1.25;
   } else {
     s.state = 'no'; c.slips++; G.streak = 0;
     if (!save.missed.includes(p.id)) save.missed.push(p.id);
@@ -1170,7 +1185,7 @@ function toast(msg) { const b = $('toast'); b.textContent = msg; b.classList.add
 function openWord(id) {
   const p = BY_ID[id]; editing = id; swap('sEdit');
   $('eTitle').textContent = t('editN')(id); $('eWord').value = p.w; $('eDesc').value = meaning(p);
-  $('eReset').hidden = !mine[id]; $('eSay').hidden = !voice; checkWord();
+  $('eReset').hidden = !mine[id]; $('eSay').hidden = !pickVoice('es'); checkWord();
 }
 function checkWord() {
   const w = $('eWord').value.trim(), id = editing, now = toDigits(w), box = $('eCheck'), twin = w && PEGS.find(p => p.id !== id && p.w.toLowerCase() === w.toLowerCase());
@@ -1204,16 +1219,16 @@ if (window.visualViewport) { const fit = () => { const v = visualViewport, r = d
 function letGo() { held.l = held.r = held.j = false; document.querySelectorAll('.t-btn.on').forEach(b => b.classList.remove('on')); }
 function pause() { if (phase === 'play') show('pause'); }
 const on = (id, f) => $(id).addEventListener('click', f);
-HEROES.forEach((h, i) => { const b = document.createElement('button'); b.onclick = () => { save.hero = i; keep(); wakeAudio(); SFX.jump(); say(h.word); paint(); }; $('pick').append(b); });
+HEROES.forEach((h, i) => { const b = document.createElement('button'); b.onclick = () => { save.hero = i; keep(); wakeAudio(); SFX.jump(); const p = BY_ID[h.id]; if (p.w === h.word) say(p.w, p); paint(); }; $('pick').append(b); });
 document.querySelectorAll('.lang').forEach(b => b.addEventListener('click', () => { save.lang = save.lang === 'en' ? 'es' : 'en'; keep(); paint(); if (sheet === 'sGuide') paintGuide(); }));
 /* Choices react when the finger lands. A phone drops the click if the finger slides a little, and the choice looks stuck. */
 function choice(id, set) { const go = e => { const b = e.target.closest('button'); if (b) { set(b.dataset); keep(); paint(); } }; $(id).addEventListener('pointerdown', go); $(id).addEventListener('click', go); }
 choice('dirs', d => save.dir = d.v); choice('modes', d => save.mode = d.v); choice('langs', d => save.lang = d.lang);
 on('bPlay', () => startRound()); on('bAgain', () => startRound(G.only)); on('bMenu', () => { G = null; show('menu'); }); on('bQuit', () => { G = null; signs = []; foes = []; show('menu'); });
 on('bResume', () => show('play')); on('bPause', pause); on('bSet', () => { openSheet('sSets'); paintSets(); });
-on('bTheory', () => openSheet('sTheory')); on('bPauseTheory', () => openSheet('sTheory')); on('bGame', () => { wakeAudio(); show('menu'); }); on('bHome', () => show('home'));
+on('bTheory', () => openSheet('sTheory')); on('bPauseTheory', () => openSheet('sTheory')); on('bGame', () => { wakeAudio(); prime(); show('menu'); }); on('bHome', () => show('home'));
 on('bList', openWords); on('bWords', openWords); $('toc').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openGuide(+b.dataset.page); });
-on('bSound', () => { save.sound = !save.sound; keep(); if (save.sound) { wakeAudio(); SFX.good(0); } else if ('speechSynthesis' in window) speechSynthesis.cancel(); paint(); });
+on('bSound', () => { save.sound = !save.sound; keep(); if (save.sound) { wakeAudio(); SFX.good(0); } else hush(); paint(); });
 on('gBack', () => { page--; paintGuide(); });
 on('gNext', () => { if (page < GUIDE.en.length - 1) { page++; paintGuide(); } else { G = null; resumeAfter = false; phase = 'menu'; closeSheet(); save.set = 'snd'; save.dir = 'fwd'; keep(); startRound(); } });
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { upSheet(); }));
