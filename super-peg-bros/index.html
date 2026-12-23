@@ -171,7 +171,7 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .site .link { display: inline-flex; align-items: center; gap: 6px; color: inherit; font-size: 16px; }
 .site .link svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .sc { height: calc(var(--sh) * var(--n, 1)); }
-.pin { position: sticky; top: 0; height: var(--sh); overflow: hidden; }
+.pin { position: sticky; top: 0; height: var(--sh); overflow: hidden; overflow: clip; }
 .pin canvas, .art canvas, .night canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hill { position: absolute !important; left: 0; bottom: 100%; width: 100%; height: clamp(24px, 5vw, 60px); margin-bottom: -1px; fill: currentColor; display: block; z-index: 1; pointer-events: none; }
 .swaps { position: absolute; left: 22px; right: 22px; top: max(74px, calc(var(--sh) * .12)); display: grid; }
