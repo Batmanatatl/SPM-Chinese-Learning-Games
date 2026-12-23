@@ -1077,8 +1077,8 @@ new ResizeObserver(resize).observe($('stage'));
 
 function mood(m, d) { me.mood = m; me.moodT = d; }
 function burst(x, y, cols, n) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = (60 + Math.random() * 170) * S; bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 90 * S, r: (2 + Math.random() * 3.5) * S, c: cols[i % cols.length], life: 0.8 }); } }
-/* aimed: the player chose a sign. Otherwise, jumping near an eraser is a dodge, and a wrong sign just swings. */
-function jump(k = 1, aimed = false) { if (me.air) return; me.dodge = !aimed && foes.some(f => !f.hit && Math.abs(f.x - me.x) < 120 * S); me.vy = -745 * S * k; me.air = true; me.sq = -1; SFX.jump(); }
+/* aimed: the player chose a sign. Otherwise, a jump near an eraser is meant for the eraser, and a wrong sign just swings out of the way. */
+function jump(k = 1, aimed = false) { if (me.air) return; me.dodge = !aimed && foes.some(f => !f.hit && Math.abs(f.x - me.x) < 135 * S); me.vy = -745 * S * k; me.air = true; me.sq = -1; SFX.jump(); }
 function goTo(i) { const s = signs[i]; if (phase === 'play' && s && !s.state && !G.card.solved) me.target = s; }
 
 function step(dt) {
@@ -1104,7 +1104,8 @@ function step(dt) {
     if (phase === 'play' && me.vy < 0) {
       const top = floor + me.y - heroH(); let best = null;
       for (const s of signs) if (s.state !== 'no' && wasTop >= s.y + s.h - 2 && top < s.y + s.h && me.x > s.x - 6 && me.x < s.x + s.w + 6) { const d = Math.abs(me.x - s.x - s.w / 2); if (!best || d < best.d) best = { s, d }; }
-      if (best) { me.y = best.s.y + best.s.h + heroH() - floor; me.vy = 130 * S; if (me.dodge && !best.s.ok) { best.s.av += (me.x - best.s.x - best.s.w / 2) / best.s.w * -4; best.s.lv = -160 * S; } else hitSign(best.s); }
+      if (best && me.dodge && !best.s.ok) { best.s.av += (me.x < best.s.x + best.s.w / 2 ? -1 : 1) * 5; best.s.lv = -260 * S; } // jumping at an eraser: the sign swings aside and the jump goes on
+      else if (best) { me.y = best.s.y + best.s.h + heroH() - floor; me.vy = 130 * S; if (me.dodge) me.calm = 1; hitSign(best.s); }
     }
     if (Math.abs(me.vx) > 5) { me.walk += dt * 13; me.face = Math.sign(me.vx); } else me.walk = 0;
   }

@@ -21,7 +21,7 @@ An HTML5 game in one file, with nothing to install, for learning the Spanish pho
   - The beam spends charge while it is on, and every right answer first time adds a charge. The button and the bars under the feet show how much is left.
   - Four right in a row: twice as strong, wider, and through several erasers in line. Eight in a row: burns at once and never runs out. A mistake ends the streak.
   - Burning an eraser when it is very close is worth double. One that reaches you takes one of three hearts, and every five right in a row wins one back.
-  - Tap a sign and the character hops over any eraser on the way.
+  - Tap a sign and the character hops over any eraser on the way. Jump near an eraser and wrong signs swing aside, so going for the eraser never costs a wrong answer.
 - **Sounds by car:** opens the game next door, [Pole Position](../pole-position/), as it is, on its Sounds drill. It needs the `pole-position` folder beside this one; everything else works without it.
 - **Sound:** Spanish words are read by a Spanish voice. In English, the meaning follows in an English voice. The voices come from the device; with no Spanish voice installed, the words are not read aloud.
 - Progress, missed words and your own list are saved on the device only.
