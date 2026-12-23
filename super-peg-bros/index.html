@@ -769,7 +769,7 @@ const TEXT = {
     keys: '← → move    Space jump    1 2 3 go straight to a sign    S hint    E laser    P pause',
     paused: 'Paused', resume: 'Keep going', quit: 'Quit', again: 'Play again', menu: 'Menu', back: 'Back', next: 'Next', save: 'Save', choose: 'What to practise',
     askW: 'Which word?', askN: 'Which number?', askS: 'Which sounds?', askD: 'Which digit?', hint: 'Hint',
-    setSnd: 'Sounds 0–9', setMissed: n => `Words you missed (${n})`, setN: r => `Words ${r}`, setL: (n, r) => `Level ${n}: ${r}`, lvNote: 'The higher you go, the more alike the wrong answers get and the faster the erasers.', laser: 'Laser', laserTip: 'Right answers charge your eye laser. Hold your finger on an eraser to burn it.', holdIt: 'Hold your finger on the eraser', holdKey: 'Hold E to fire', closeCall: '+100 Just in time!', laserUp: n => n === 3 ? 'Endless laser!' : 'Stronger laser!', empty0: 'No charge', car: 'By car', carTile: 'Sounds by car', carLong: 'Practise the sounds by car, in Pole Position', carLink: 'Or practise them by car',
+    setSnd: 'Sounds 0–9', setMissed: n => `Words you missed (${n})`, setN: r => `Words ${r}`, setL: (n, r) => `Level ${n}: ${r}`, lvNote: 'The higher you go, the more alike the wrong answers get and the faster the erasers.', laser: 'Laser', laserTip: 'Jump on the erasers, or hold your finger on one to burn it. Right answers charge the laser.', holdIt: 'Jump on it, or hold it to burn it', holdKey: 'Jump on it, or hold E to fire', closeCall: '+100 Just in time!', laserUp: n => n === 3 ? 'Endless laser!' : 'Stronger laser!', empty0: 'No charge', car: 'By car', carTile: 'Sounds by car', carLong: 'Practise the sounds by car, in Pole Position', carLink: 'Or practise them by car',
     gStart: 'Start here', gCore: 'Levels of 20 words', gMore: 'To review',
     tSounds: 'Sounds', find: 'Search a number or a word', none: 'Nothing matches that.',
     theory: 'The theory', theorySub: 'How it works', game: 'The game', gameSub: 'The best part', theWords: 'The words', wordsEdit: 'See or edit words', wordsSub: 'From 1 to 100, plus 00 to 09. Swap any for your own.', tapWord: 'Tap a word to change it.', word: 'Word', desc: 'Description', descNote: 'The picture you want to see in your head.', cancel: 'Cancel', listen: 'Listen', reset: 'Back to the original', editN: n => `Number ${n}`,
@@ -784,7 +784,7 @@ const TEXT = {
     keys: '← → moverse    Espacio saltar    1 2 3 ir directo a un letrero    S pista    E láser    P pausa',
     paused: 'En pausa', resume: 'Seguir', quit: 'Salir', again: 'Otra vez', menu: 'Menú', back: 'Atrás', next: 'Siguiente', save: 'Guardar', choose: '¿Qué quieres practicar?',
     askW: '¿Qué palabra?', askN: '¿Qué número?', askS: '¿Qué sonidos?', askD: '¿Qué cifra?', hint: 'Pista',
-    setSnd: 'Sonidos 0–9', setMissed: n => `Las que fallaste (${n})`, setN: r => `Palabras ${r}`, setL: (n, r) => `Nivel ${n}: ${r}`, lvNote: 'Mientras más subes, más se parecen las respuestas y más rápido van los borradores.', laser: 'Láser', laserTip: 'Cada acierto carga el láser de tus ojos. Mantén el dedo en un borrador para quemarlo.', holdIt: 'Mantén el dedo en el borrador', holdKey: 'Mantén la E para disparar', closeCall: '+100 ¡Por un pelo!', laserUp: n => n === 3 ? '¡Láser sin fin!' : '¡Láser más fuerte!', empty0: 'Sin carga', car: 'En carro', carTile: 'Sonidos en carro', carLong: 'Practicar los sonidos en carro, con Pole Position', carLink: 'O practícalos en carro',
+    setSnd: 'Sonidos 0–9', setMissed: n => `Las que fallaste (${n})`, setN: r => `Palabras ${r}`, setL: (n, r) => `Nivel ${n}: ${r}`, lvNote: 'Mientras más subes, más se parecen las respuestas y más rápido van los borradores.', laser: 'Láser', laserTip: 'Cáeles encima a los borradores, o mantén el dedo en uno para quemarlo. Cada acierto carga el láser.', holdIt: 'Cáele encima o quémalo', holdKey: 'Cáele encima, o mantén la E', closeCall: '+100 ¡Por un pelo!', laserUp: n => n === 3 ? '¡Láser sin fin!' : '¡Láser más fuerte!', empty0: 'Sin carga', car: 'En carro', carTile: 'Sonidos en carro', carLong: 'Practicar los sonidos en carro, con Pole Position', carLink: 'O practícalos en carro',
     gStart: 'Empieza por aquí', gCore: 'Niveles de 20 palabras', gMore: 'Para repasar',
     tSounds: 'Sonidos', find: 'Busca un número o una palabra', none: 'No hay nada con eso.',
     theory: 'La teoría', theorySub: 'Cómo funciona', game: 'El juego', gameSub: 'La mejor parte', theWords: 'Las palabras', wordsEdit: 'Ver o editar palabras', wordsSub: 'Del 1 al 100, más del 00 al 09. Cambia las que quieras por las tuyas.', tapWord: 'Toca una palabra para cambiarla.', word: 'Palabra', desc: 'Descripción', descNote: 'La imagen que quieres ver en tu mente.', cancel: 'Cancelar', listen: 'Escuchar', reset: 'Volver a la original', editN: n => `Número ${n}`,
@@ -838,7 +838,7 @@ function tone(f, d, type = 'triangle', v = 0.12, to = 0, at = 0) {
 }
 const SFX = {
   jump: () => tone(300, 0.13, 'triangle', 0.09, 620), good: n => { const b = 523 * Math.pow(1.0595, Math.min(n, 12)); tone(b, 0.12); tone(b * 1.26, 0.12, 'triangle', 0.12, 0, 0.08); tone(b * 1.5, 0.24, 'triangle', 0.12, 0, 0.16); },
-  bad: () => tone(230, 0.24, 'sine', 0.16, 110), zap: () => { tone(900, 0.2, 'sawtooth', 0.05, 90); tone(150, 0.22, 'triangle', 0.14, 45); }, dry: () => { tone(190, 0.07, 'square', 0.03, 120); tone(150, 0.09, 'square', 0.03, 90, 0.1); }, power: () => [392, 587, 880].forEach((f, i) => tone(f, 0.16, 'square', 0.035, f * 1.5, 0.25 + i * 0.09)), end: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.12, 0, i * 0.12))
+  bad: () => tone(230, 0.24, 'sine', 0.16, 110), stomp: () => { tone(420, 0.12, 'square', 0.05, 120); tone(170, 0.12, 'triangle', 0.12, 70); }, zap: () => { tone(900, 0.2, 'sawtooth', 0.05, 90); tone(150, 0.22, 'triangle', 0.14, 45); }, dry: () => { tone(190, 0.07, 'square', 0.03, 120); tone(150, 0.09, 'square', 0.03, 90, 0.1); }, power: () => [392, 587, 880].forEach((f, i) => tone(f, 0.16, 'square', 0.035, f * 1.5, 0.25 + i * 0.09)), end: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.12, 0, i * 0.12))
 };
 /* The laser's own sound, for as long as it is held */
 let buzz = null;
@@ -952,7 +952,7 @@ function startRound(only) {
   if (save.set === 'snd' && !only && save.dir === 'both') { const x = deck.filter(p => p.back), y = deck.filter(p => !p.back); deck.length = 0; while (x.length || y.length) deck.push(...shuffle([x.pop(), y.pop()].filter(Boolean))); }
   G = { only: only || null, set: save.set, mode: save.mode, queue: deck.map(item => ({ item, again: false })), total: deck.length, done: 0, firstTry: 0, missed: [], score: 0, streak: 0, hearts: 3, wait: 0, card: null, turns: [], foeIn: 5, shots: 2, sky: 0, seen: 0 };
   signs = []; bits = []; foes = []; beams = []; pops = []; cease(); shown = '';
-  Object.assign(me, { x: W / 2, y: 0, vx: 0, vy: 0, air: false, face: 1, safe: 0, mood: '', moodT: 0, target: null, calm: 0 });
+  Object.assign(me, { x: W / 2, y: 0, vx: 0, vy: 0, air: false, face: 1, safe: 0, mood: '', moodT: 0, target: null, calm: 0, feet: 0 });
   nextCard(); show('play');
 }
 function rivals(item, sound) {
@@ -1056,7 +1056,7 @@ function paintDone() {
 /* ---------- World ---------- */
 const cv = $('game'), cx = cv.getContext('2d');
 let W = 390, H = 400, S = 1, floor = 380, beamY = 100, fx = 0, fw = 390, clock = 0;
-const me = { x: 195, y: 0, vx: 0, vy: 0, air: false, face: 1, walk: 0, safe: 0, mood: '', moodT: 0, target: null, sq: 0, dodge: false, calm: 0 };
+const me = { x: 195, y: 0, vx: 0, vy: 0, air: false, face: 1, walk: 0, safe: 0, mood: '', moodT: 0, target: null, sq: 0, dodge: false, calm: 0, feet: 0 };
 const held = { l: false, r: false, j: false };
 const heroH = () => 74 * S;
 function resize() {
@@ -1125,8 +1125,9 @@ function play(dt) {
   if (G.mode === 'foes') erasers(dt);
 }
 
-/* Erasers walk in to rub the words out, and the player burns them with the eyes: hold a finger on one, or hold the Laser button or E. The beam follows the finger and spends charge while it is on.
-   Every clean answer adds a charge, and the streak makes the beam stronger. 1: burns one eraser. 2 (four in a row): twice as fast, wider, through several. 3 (eight in a row): at once, on both sides, and it never runs out. */
+/* Erasers walk in to rub the words out, and the player burns them with the eyes: hold a finger on one, or hold the Laser button or E to fire where the character is looking. Or jump on them.
+   Nothing here fires, turns or aims by itself: no beam without something held, and it stops once its target is gone, so the next eraser takes a new press.
+   Every clean answer adds a charge, and the streak makes the beam stronger. 1: burns one eraser. 2 (four in a row): twice as fast, wider, through several. 3 (eight in a row): at once, and it never runs out. */
 const power = () => G.streak >= 8 ? 3 : G.streak >= 4 ? 2 : 1;
 const RAY = [0, '#ff5a45', '#ffc93c', '#5fe3ff'];
 const armed = () => G.shots > 0.02 || power() === 3;
@@ -1145,10 +1146,15 @@ function erasers(dt) {
   for (const f of foes) {
     if (f.hit) { f.hit += dt; continue; }
     f.hot = Math.max(0, f.hot - dt); f.x += f.v * dt * (f.hot ? 0.12 : 1); // the beam holds it back
-    if (Math.abs(f.x - me.x) < 27 * S && -me.y < 18 * S && !me.safe && !me.calm) { me.safe = 1.8; G.streak = 0; mood('ouch', 0.7); SFX.bad(); hurt(); if (phase !== 'play') return; paintBoard(); }
+    const feet = -me.y;
+    if (Math.abs(f.x - me.x) < 36 * S && me.feet > feet && me.feet > 7 * S && feet < 34 * S) { // came down on it
+      f.hit = 0.01; f.flat = true; me.y = Math.min(me.y, -8 * S); me.vy = -330 * S; me.air = true; me.dodge = true; me.calm = Math.max(me.calm, 0.5); SFX.stomp(); burst(f.x, floor - 8 * S, ['#f2788f', '#ffffff'], 12); G.score += 50; pops = [{ text: '+50', life: 0.9 }]; if (G.score > save.best) { save.best = G.score; G.best = true; } save.burned = (save.burned || 0) + 1; keep(); paintBoard(); continue;
+    }
+    if (Math.abs(f.x - me.x) < 27 * S && feet < 18 * S && !me.safe && !me.calm) { me.safe = 1.8; G.streak = 0; mood('ouch', 0.7); SFX.bad(); hurt(); if (phase !== 'play') return; paintBoard(); }
   }
+  me.feet = -me.y;
   foes = foes.filter(f => f.hit < 0.5 && f.x > -60 && f.x < W + 60);
-  const near = foes.some(f => !f.hit && Math.sign(f.v) !== Math.sign(f.x - me.x) && Math.abs(f.x - me.x) < 150 * S); $('tZ').classList.toggle('hot', near && armed()); charge();
+  const near = foes.some(f => !f.hit && Math.sign(f.v) !== Math.sign(f.x - me.x) && Math.sign(f.x - me.x) === me.face && Math.abs(f.x - me.x) < 150 * S); $('tZ').classList.toggle('hot', near && armed()); charge();
 }
 /* The eyes, in screen coordinates */
 const eyes = () => HEROES[save.hero].eyes.map(([x, y]) => [me.x + x * me.face * heroH() / 100, floor + me.y + y * heroH() / 100]);
@@ -1156,11 +1162,11 @@ function beam(dt) {
   line = null; if (!ray) return;
   if (!armed()) { if (!ray.dry) { ray.dry = true; hum(0); pops = [{ text: t('empty0'), life: 1.1 }]; SFX.dry(); } return; }
   ray.dry = false; const lv = power(), live = foes.filter(f => !f.hit && f.x > -24 * S && f.x < W + 24 * S), Y = floor - 20 * S, close = (l, x) => l.sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
-  let to; // where it points: the finger, helped onto an eraser when it is nearly there; with the button, the nearest eraser ahead, or else behind
+  let to; // where it points: the finger, helped onto an eraser when it is nearly there; with the button, straight ahead, wherever the character is looking
   if (ray.x !== undefined) { const f = close(live, ray.x); to = f && Math.abs(f.x - ray.x) < 46 ? [f.x, Y] : [ray.x, Math.max(ray.y, floor - 50 * S)]; }
-  else { const f = close(live.filter(f => Math.sign(f.x - me.x) === me.face), me.x) || close(live, me.x); to = f ? [f.x, Y] : [me.x + me.face * 230 * S, Y]; }
-  if (Math.abs(to[0] - me.x) > 8 * S) me.face = Math.sign(to[0] - me.x);
-  const E = eyes(), eye = E[E.length - 1], ends = [to]; if (lv === 3) { const o = close(live.filter(f => Math.sign(f.x - me.x) !== Math.sign(to[0] - me.x)), me.x); ends.push(o ? [o.x, Y] : [2 * me.x - to[0], to[1]]); }
+  else { const f = close(live.filter(f => Math.sign(f.x - me.x) === me.face), me.x); to = f ? [f.x, Y] : [me.x + me.face * 230 * S, Y]; }
+  if (ray.x !== undefined && Math.abs(to[0] - me.x) > 8 * S) me.face = Math.sign(to[0] - me.x);
+  const E = eyes(), eye = E[E.length - 1], ends = [to];
   const wide = (lv > 1 ? 36 : 22) * S, reach = (f, [x, y]) => { const dx = x - eye[0], dy = y - eye[1], k = Math.max(0, Math.min(1.25, ((f.x - eye[0]) * dx + (Y - eye[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(eye[0] + dx * k - f.x, eye[1] + dy * k - Y) < wide; };
   let hits = live.filter(f => ends.some(e => reach(f, e))); if (lv === 1 && hits.length > 1) hits = [close(hits, me.x)];
   for (const f of hits) {
@@ -1172,6 +1178,7 @@ function beam(dt) {
     }
   }
   if (lv < 3) G.shots = Math.max(0, G.shots - dt);
+  if (hits.length && hits.every(f => f.hit)) return cease();
   line = { E, ends, lv, on: hits.length > 0 }; hum(lv, hits.length > 0);
 }
 let shown = '';
@@ -1186,7 +1193,7 @@ function drawLaser() {
       cx.globalAlpha = 0.5; cx.fillStyle = col; const r = w * (line.on ? 5 + Math.sin(clock * 40) : 2.6); blob(cx, X, Y, r, r); cx.globalAlpha = 1; cx.fillStyle = '#fff'; blob(cx, X, Y, r * 0.42, r * 0.42);
     }
   }
-  if (armed() && me.mood !== 'ouch') for (const [x, y] of E) { const p = line ? 1 : 0.75 + 0.25 * Math.sin(clock * (3 + lv * 2)); cx.fillStyle = col; cx.globalAlpha = 0.3 * p; blob(cx, x, y, (8 + lv * 2.5) * k, (8 + lv * 2.5) * k); cx.globalAlpha = 0.95; blob(cx, x, y, 3.4 * k, 3.7 * k); cx.globalAlpha = 1; cx.fillStyle = '#fff'; blob(cx, x, y, 1.5 * k, 1.6 * k); }
+  if (line) for (const [x, y] of E) { const p = 1; cx.fillStyle = col; cx.globalAlpha = 0.3 * p; blob(cx, x, y, (8 + lv * 2.5) * k, (8 + lv * 2.5) * k); cx.globalAlpha = 0.95; blob(cx, x, y, 3.4 * k, 3.7 * k); cx.globalAlpha = 1; cx.fillStyle = '#fff'; blob(cx, x, y, 1.5 * k, 1.6 * k); }
   cx.globalAlpha = 1; // the charge, under the feet
   for (let i = 0; i < 3; i++) { const x = me.x + (i - 1) * 15 * S - 6 * S, f = lv === 3 ? 1 : Math.max(0, Math.min(1, G.shots - i)); cx.fillStyle = 'rgba(255,255,255,.26)'; cx.beginPath(); cx.roundRect(x, floor + 6.5 * S, 12 * S, 5 * S, 2.5 * S); cx.fill(); if (f > 0.05) { cx.fillStyle = col; cx.beginPath(); cx.roundRect(x, floor + 6.5 * S, 12 * S * f, 5 * S, 2.5 * S); cx.fill(); } }
 }
@@ -1249,7 +1256,7 @@ function draw() {
     rack(cx, fx + 2, fx + fw - 2, beamY, floor, S);
     for (const s of signs) sign(cx, { ...s, y: s.y - (s.drop > 0 ? Math.pow(Math.min(1, s.drop), 2) * 60 * S : 0), pegY: beamY, s: S, alpha: (1 - Math.min(1, s.drop)) * (G.card && G.card.solved && !s.ok ? 0.35 : 1), tag: keysOnly ? String(s.i + 1) : '' });
   }
-  for (const f of foes) { cx.globalAlpha = f.hit ? Math.max(0, 1 - f.hit * 2.2) : 1; drawEraser(cx, f.x + (f.hot ? Math.sin(clock * 90) * 2 * S : 0), floor + 1, 40 * S * (1 - f.burn * 0.28) * (1 - f.hit * 0.9), f.hot ? clock * 3 : clock, false, Math.sign(f.v)); } cx.globalAlpha = 1;
+  for (const f of foes) { cx.globalAlpha = f.hit ? Math.max(0, 1 - f.hit * 2.2) : 1; drawEraser(cx, f.x + (f.hot ? Math.sin(clock * 90) * 2 * S : 0), floor + 1, 40 * S * (1 - f.burn * 0.28) * (f.flat ? 1 : 1 - f.hit * 0.9), f.hot ? clock * 3 : clock, !!f.flat, Math.sign(f.v)); } cx.globalAlpha = 1;
   if (!(me.safe && Math.floor(clock * 11) % 2)) {
     cx.fillStyle = 'rgba(8,35,32,.25)'; const k = Math.max(0.4, 1 + me.y / (200 * S)); blob(cx, me.x, floor + 1, 25 * S * k, 4 * S * k);
     drawHero(cx, save.hero, me.x, floor + me.y, heroH(), { t: clock, walk: me.walk, run: Math.min(1, Math.abs(me.vx) / (200 * S)), air: me.air ? (me.vy < 0 ? -1 : 1) : 0, blink, mood: me.mood, sq: me.sq }, me.face);
@@ -1608,7 +1615,7 @@ for (const [id, k] of [['tL', 'l'], ['tR', 'r'], ['tJ', 'j']]) {
 cv.addEventListener('pointerdown', e => {
   if (phase !== 'play') return; wakeAudio();
   const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-  if (G.mode === 'foes' && signs.length && y > signs[0].y + signs[0].h + 26 * S) { try { cv.setPointerCapture(e.pointerId); } catch (x) {} return fire(e.pointerId, x, y); }
+  if (G.mode === 'foes' && y > floor - 74 * S && foes.some(f => !f.hit && Math.abs(f.x - x) < 46)) { try { cv.setPointerCapture(e.pointerId); } catch (x) {} return fire(e.pointerId, x, y); }
   const s = signs.find(s => x > s.x - 4 && x < s.x + s.w + 4 && y > s.y - 30 * S && y < s.y + s.h + 26 * S); if (s) goTo(s.i);
 });
 cv.addEventListener('pointermove', e => { if (ray && ray.by === e.pointerId) { const r = cv.getBoundingClientRect(); ray.x = e.clientX - r.left; ray.y = e.clientY - r.top; } });
@@ -1634,6 +1641,7 @@ addEventListener('keydown', e => {
   e.preventDefault();
 });
 addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (k === 'e') cease('key'); if (k === 'arrowleft' || k === 'a') held.l = false; if (k === 'arrowright' || k === 'd') held.r = false; if (k === ' ' || k === 'arrowup' || k === 'w') held.j = false; });
+for (const k of ['touchend', 'touchcancel']) addEventListener(k, e => { if (!e.touches.length) letGo(); });
 addEventListener('blur', letGo); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 /* Long-press on iPhone and Android must never select text or open a menu on the controls */
 const HOLD = '.t-btn, canvas#game, .pick';
@@ -1646,6 +1654,11 @@ show('home');
 if (location.hash === '#guide' || location.hash === '#guia') openTheory();
 document.fonts?.load?.('700 20px Peg').catch(() => {}); document.fonts?.load?.('400 20px Big').then(() => { stale = true; if (sheet === 'sTheory') sizeSite(); }).catch(() => {});
 requestAnimationFrame(loop);
+/* Phones may keep an old copy for a while. If there is a newer one, load it, once, and only from the front page. */
+if (/^http/.test(location.protocol)) fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(r => {
+  const now = Date.parse(r.headers.get('last-modified')), mine = Date.parse(document.lastModified); let tried; try { tried = sessionStorage.peg_fresh; sessionStorage.peg_fresh = now; } catch (e) { return; }
+  if (r.ok && now > mine + 1000 && tried !== String(now) && atHome()) location.reload();
+}).catch(() => {});
 </script>
 </body>
 </html>
