@@ -4,12 +4,12 @@ A one-file HTML5 game, with nothing to install, for learning the Spanish phoneti
 
 **Play:** https://batmanatatl.github.io/SPM-Chinese-Learning-Games/super-peg-bros/
 
-**Guide to the system, to send to students**
+**The theory page, to send to students**
 - English: https://batmanatatl.github.io/SPM-Chinese-Learning-Games/super-peg-bros/#guide
 - Español: https://batmanatatl.github.io/SPM-Chinese-Learning-Games/super-peg-bros/#guia
 
 ## What's inside
-- **The theory:** the guide in six short pages, and the word list, where any word can be changed.
+- **The theory:** the whole system as one scrolling page, from morning to night. The scenes move as you scroll, two tools turn any Spanish word into its number and any number into its word, and **Contents** jumps to any part. The word list, where any word can be changed, opens from here.
 - **The game:** choose a set, a direction and a mode, then play.
 
 ## How it plays
@@ -22,6 +22,11 @@ A one-file HTML5 game, with nothing to install, for learning the Spanish phoneti
 
 ## Keys
 `←` `→` move, `Space` jump, `1` `2` `3` go straight to a sign, `S` hint, `L` word list, `P` pause, `M` sound, `Enter` main button.
+
+## How the theory page is built
+Everything is in `index.html`. The texts are in `SITE`, in both languages, and each scene is a function in `SCENE` that receives how far the reader has scrolled, from 0 to 1. With reduced motion switched on in the device, scenes change without moving.
+
+The large type is Anton and the rest is Poppins, both under the SIL Open Font License and embedded in the file.
 
 ## Changing the words
 **In the game, for one player:** open **The theory**, then **See or edit words**, tap a word, change it or its description, and save. The game shows whether the new word makes the right number. **As text** edits the whole list at once: one line per word, such as `14 Taco: a taco with wings`, or three columns pasted from a spreadsheet. Changes stay on that device.
