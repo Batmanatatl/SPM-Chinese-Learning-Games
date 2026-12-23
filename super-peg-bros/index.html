@@ -200,9 +200,12 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .hero h3 { position: absolute; left: 14px; right: 14px; top: calc(var(--sh) * .15); text-align: center; font-size: min(21vw, calc(var(--sh) * .145)); line-height: 1.1; }
 .hero h3 > span > span, .hero .l2 > span { display: block; } .hero .w { display: inline-block; white-space: nowrap; }
 .hero .l1 span span .w { margin: 0; } .hero i { font-style: normal; display: inline-block; will-change: transform; }
-.hero .foot { position: absolute; left: 0; right: 0; padding: 0 20px; bottom: 0; height: 20%; z-index: 2; background: var(--ground); color: #fff; display: grid; align-content: center; justify-items: center; gap: 2px; text-align: center; }
-.hero .foot p { font-size: 17px; } .hero .foot div { display: flex; flex-wrap: wrap; justify-content: center; }
-.hero .foot .link { padding: 0 9px; } .hero .foot .link:first-child { color: var(--yellow); }
+.hero .sub { position: absolute; left: 20px; right: 20px; max-width: none; text-align: center; font-weight: 500; font-size: max(min(17px, 4.3vw), min(2.6vw, 23px)); white-space: nowrap; color: var(--ink); }
+.wide .hero .sub { font-size: clamp(16px, calc(var(--sh) * .027), 22px); }
+/* The next page peeks in like a hill, instead of a straight edge that looks like the end */
+.next { position: absolute; z-index: 2; left: -15%; right: -15%; bottom: -34px; background: var(--yellow); border-radius: 50% 50% 0 0 / 100% 100% 0 0; will-change: transform; }
+.next button { position: absolute; inset: 0; width: 100%; border-radius: inherit; padding-top: 12px; display: grid; justify-items: center; align-content: start; gap: 5px; font: 700 max(17px, min(2.5vw, 21px))/1.2 var(--peg); color: var(--ink); }
+.next svg { width: 22px; height: 11px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 /* 2 Six is a bear */
 .six .pin { background: var(--yellow); }
 /* 3 Ten digits */
@@ -274,8 +277,7 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 
 /* Wide windows: computers, and phones on their side */
 .wide .big { font-size: min(9.4vw, calc(var(--sh) * .22)); } .wide .big.mid { font-size: min(5.8vw, calc(var(--sh) * .135)); } .wide p { font-size: clamp(16px, calc(var(--sh) * .026), 21px); }
-.wide .hero h3 { font-size: min(11.5vw, calc(var(--sh) * .22)); top: calc(var(--sh) * .115); } .wide .hero .foot { height: 18%; }
-.wide .hero .foot { grid-auto-flow: column; justify-content: space-between; align-items: center; padding: 0 24px; } .wide .hero .foot div { flex-wrap: nowrap; }
+.wide .hero h3 { font-size: min(11.5vw, calc(var(--sh) * .2)); top: calc(var(--sh) * .115); }
 .wide .six .swaps, .wide .long .swaps { right: auto; left: 5.5vw; width: 41vw; top: 0; height: 100%; } .wide .six .swaps > div, .wide .long .swaps > div { align-content: center; justify-items: start; text-align: left; }
 .wide .reel { --z: calc(var(--sh) * .72); left: 6vw; top: calc(var(--sh) * .1); }
 .wide .gl { left: 34vw; right: auto; width: 27vw; top: calc(var(--sh) * .24); height: calc(var(--sh) * .52); } .wide .gl svg.low { height: calc(var(--sh) * .4); } .wide .gl b { font-size: calc(var(--sh) * .1); } .wide .gl b.only { font-size: min(11vw, calc(var(--sh) * .3)); }
@@ -302,8 +304,9 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 @keyframes drive { to { transform: translateY(-2px); } }
 @media (prefers-reduced-motion: reduce) { .flip { stroke: var(--yellow) !important; } }
 .wide .grid b { font-size: min(64px, 5.4vw); } .wide .grid button > span { font-size: min(29px, 2.8vw); flex-wrap: nowrap; gap: 0 min(11px, 1vw); } .wide .grid small { font-size: clamp(12px, 1.5vw, 16px); } .wide .grid { column-gap: 12px; } .wide .grid button { gap: min(14px, 1.2vw); min-height: min(104px, 11vw); }
-@media (max-height: 560px) { .hero .foot p { display: none; } .wide .hero .foot { justify-content: center; } .site:not(.wide) .dg .tx p { font-size: 16px; line-height: 1.4; } .dg .tx { gap: 4px; } }
+@media (max-height: 560px) { .hero .sub { display: none; } .site:not(.wide) .dg .tx p { font-size: 16px; line-height: 1.4; } .dg .tx { gap: 4px; } }
 @media (prefers-reduced-motion: reduce) { .swaps > div, .dg, .reel > div { transition: none !important; } .swaps > div, .dg { transform: none !important; } }
+@media (min-width: 600px) and (orientation: portrait) { .site:not(.wide) .hero h3 { font-size: calc(var(--sh) * .13); } }
 
 @media (max-height: 560px) and (orientation: portrait) { .panel { gap: 7px; } .ground { padding: 10px 14px; } .set-btn { min-height: 50px; padding: 6px 14px; } .btn { min-height: 48px; } .title { font-size: 28px; top: 58px; } .cards { top: 112px; } .card { min-height: 104px; } .pick { height: 92px; } }
 @media (max-height: 480px) and (orientation: landscape) {
@@ -1329,7 +1332,8 @@ function paintSite() {
 <section class="sc hero" data-sc="hero" data-go="0" style="--n:2.3"><div class="pin"><canvas></canvas>
   <h3 class="big l1" aria-label="${L.l1.join(' ')}"><span aria-hidden="true">${L.l1.map(x => `<span>${x.split(' ').map(w => `<span class="w">${letters(w)}</span>`).join(' ')}</span>`).join('')}</span></h3>
   <h3 class="big l2">${L.l2.map(x => `<span>${x}</span>`).join(' ')}</h3>
-  <div class="foot"><p>${L.sub}</p><div><button class="link" data-jump="six">${t('how')}<svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><button class="link" data-words>${t('wordsEdit')}</button></div></div>
+  <p class="sub">${L.sub}</p>
+  <div class="next"><button data-glide="six">${t('how')}<svg viewBox="0 0 24 12" aria-hidden="true"><path d="M3 2l9 8 9-8"/></svg></button></div>
 </div></section>
 <section class="sc six" data-sc="six" data-tone="sun" style="--n:2.6"><div class="pin"><canvas></canvas>${swaps(L.six, x => `<div><h3 class="big mid">${x[0]}</h3><p>${x[1]}</p></div>`)}</div></section>
 <section class="ten" data-tone="dark" data-go="1">${hill}<h3 class="big">${L.ten[0]}</h3><p>${L.ten[1]}</p></section>
@@ -1361,14 +1365,37 @@ function place() { if (!scenes.length) return null; const y = site.scrollTop, al
 function sizeSite(at = place()) {
   if (sheet !== 'sTheory') return;
   SW = site.clientWidth; SH = site.clientHeight; site.style.setProperty('--sh', SH + 'px'); site.style.setProperty('--sw', SW + 'px'); site.classList.toggle('wide', SW > SH * 1.05 && SW > 600);
-  scenes = [...site.children].map(el => { const cv = el.querySelector('canvas'), s = { el, top: el.offsetTop, h: el.offsetHeight, tone: el.dataset.tone || '', run: SCENE[el.dataset.sc], cv }; if (cv) { const d = Math.min(devicePixelRatio || 1, 2); s.w = cv.clientWidth; s.ch = cv.clientHeight; cv.width = s.w * d; cv.height = s.ch * d; s.c = cv.getContext('2d'); s.d = d; } const sw = el.querySelector('.swaps'); if (sw) { s.txt = [...sw.children]; s.text = Math.max(...[...sw.children].map(e => sw.offsetTop + e.lastElementChild.offsetTop + e.lastElementChild.offsetHeight)); el.style.setProperty('--tb', s.text + 'px'); } if (el.dataset.sc === 'goose') s.says = [...el.querySelectorAll('.says > div')].map(e => e.offsetTop + e.offsetHeight / 2); return s; });
+  scenes = [...site.children].map(el => { const cv = el.querySelector('canvas'), s = { el, top: el.offsetTop, h: el.offsetHeight, tone: el.dataset.tone || '', run: SCENE[el.dataset.sc], cv }; if (cv) { const d = Math.min(devicePixelRatio || 1, 2); s.w = cv.clientWidth; s.ch = cv.clientHeight; cv.width = s.w * d; cv.height = s.ch * d; s.c = cv.getContext('2d'); s.d = d; } const sw = el.querySelector('.swaps'); if (sw) { s.txt = [...sw.children]; s.text = Math.max(...[...sw.children].map(e => sw.offsetTop + e.lastElementChild.offsetTop + e.lastElementChild.offsetHeight)); el.style.setProperty('--tb', s.text + 'px'); } if (el.dataset.sc === 'hero') sizeHero(s); if (el.dataset.sc === 'goose') s.says = [...el.querySelectorAll('.says > div')].map(e => e.offsetTop + e.offsetHeight / 2); return s; });
   if (at && site.children[at[0]]) site.scrollTop = scenes[at[0]].top + at[1] * scenes[at[0]].h;
   seen = site.scrollTop; stale = true;
 }
+/* The first screen: where the grass is, how far the next page peeks in, and where the full stop of the headline sits */
+function sizeHero(s) {
+  const q = x => s.el.querySelector(x), h = s.ch, l1 = q('.l1'), l2 = q('.l2'), e = [...s.el.querySelectorAll('.l1 i')].pop(), px = parseFloat(getComputedStyle(e).fontSize);
+  s.fl = h - Math.max(h * 0.165, 84); s.peek = Math.max(h * 0.1, 60); s.next = q('.next'); s.next.style.height = h - s.fl + 34 + 'px'; q('.sub').style.top = l1.offsetTop + Math.max(l1.offsetHeight, l2.offsetHeight) + 4 + 'px';
+  s.c.font = bigFont(px); s.c.textAlign = 'center'; s.c.textBaseline = 'alphabetic'; const m = s.c.measureText('.'), base = l1.offsetTop + e.offsetTop + e.offsetHeight / 2 + ((m.fontBoundingBoxAscent || px) - (m.fontBoundingBoxDescent || 0)) / 2;
+  s.dot = { e, x: l1.offsetLeft + e.offsetLeft + e.offsetWidth / 2, y: base - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2, w: m.actualBoundingBoxLeft + m.actualBoundingBoxRight, h: m.actualBoundingBoxAscent + m.actualBoundingBoxDescent };
+}
+/* The invitation to scroll: "Numbers slip away." loses its own full stop. It comes loose, bounces on the grass and drops behind the next page, which gives a little. Returns how hard the grass and the next page were hit, and how to draw it on top. */
+function slip(s, p, t) {
+  const o = s.cue = s.cue || { at: null, n: 0 }, { c, ch: h, w, fl, dot: D } = s; D.e.style.opacity = 1;
+  if (STILL.matches || p > 0.012 || !$('sIndex').hidden) { o.at = null; o.n = 0; busy = false; return [0, 0, null]; }
+  if (o.at === null) o.at = t + 1.3;
+  const u = t - o.at, G = h * 2.7, loose = 0.75, y1 = fl - D.h / 2 + 2, up = h * 0.085, t1 = Math.sqrt(2 * (y1 - D.y) / G), y2 = h - s.peek + D.h, ta = Math.sqrt(2 * up / G), tb = Math.sqrt(2 * (y2 - y1 + up) / G), T = loose + t1 + ta + tb, back = T + 0.85;
+  if (u > back + 0.35 + [3.2, 5, 7, 9][Math.min(o.n, 3)]) { o.at = t; o.n++; }
+  busy = u > 0 && u < back + 0.4; if (!busy) return [0, 0, null];
+  D.e.style.opacity = 0; let x = D.x, y = D.y, a = 0, k = 1, flat = 1;
+  if (u < loose) { const v = u / loose; a = Math.sin(u * 26) * 0.24 * v; y += v * v * 3; }
+  else if (u < T) { const v = u - loose, f = v / (T - loose), b = v - t1; x += (w / 2 - D.x) * f; a = (w / 2 > D.x ? 1 : -1) * f * 7; if (b < 0) y += G * v * v / 2; else { y = y1 - Math.sqrt(2 * up * G) * b + G * b * b / 2; flat = 1 - 0.4 * Math.exp(-b * 16); } }
+  else if (u < back) k = 0; else { const v = clamp((u - back) / 0.35) - 1; k = 1 + 2.7 * v * v * v + 1.7 * v * v; }
+  const draw = () => { if (!k) return; c.save(); c.translate(x, y); if (flat < 1) { c.translate(0, D.h * (1 - flat) / 2); c.scale(2 - flat, flat); } c.rotate(a); c.scale(k, k); c.fillStyle = '#132b33'; c.fillRect(-D.w / 2, -D.h / 2, D.w, D.h); c.restore(); };
+  const g = u - loose - t1, n = u - T + 0.05; return [g > 0 ? Math.sin(Math.PI * clamp(g / 0.42)) : 0, n > 0 ? Math.sin(n * 15) * Math.exp(-n * 5.5) : 0, draw];
+}
+let busy = false;
 /* Runs every frame while the page is open: what scrolls drives what moves */
 function siteFrame(now, dt) {
   const y = site.scrollTop, gap = y - seen; beat++;
-  if (Math.abs(gap) < 0.4 && !stale && (STILL.matches || beat % 2)) return; // at rest, idle animation runs at half speed
+  if (Math.abs(gap) < 0.4 && !stale && (STILL.matches || beat % 2 && !busy)) return; // at rest, idle animation runs at half speed
   const moved = stale || Math.abs(gap) >= 0.4; seen = STILL.matches || Math.abs(gap) > SH * 2 ? y : Math.abs(gap) < 0.4 ? y : seen + gap * (1 - Math.exp(-dt * 16)); stale = false;
   let under = scenes[0];
   for (const s of scenes) {
@@ -1389,15 +1416,15 @@ const bigFont = z => `400 ${z}px "Big", Impact, sans-serif`;
 const FALL = [[0.08, 0.18, '7'], [0.9, 0.14, '3'], [0.5, 0.11, '52'], [0.22, 0.42, '9'], [0.8, 0.4, '14'], [0.06, 0.62, '188'], [0.6, 0.62, '4'], [0.94, 0.66, '06'], [0.36, 0.7, '2'], [0.7, 0.24, '8'], [0.3, 0.24, '100'], [0.48, 0.47, '1']];
 const SCENE = {
   hero(s, p, t) {
-    const { c, w, ch: h } = s, k = Math.min(h / 640, 1.35), fl = h * (site.classList.contains('wide') ? 0.8 : 0.79); scenery(c, w, h, fl, k, 0.03, t);
+    const { c, w, ch: h } = s, k = Math.min(h / 640, 1.35), fl = s.fl; scenery(c, w, h, fl, k, 0.03, t); c.fillStyle = daylight(0.03)[4]; c.fillRect(0, fl, w, h - fl);
     c.textAlign = 'center'; c.textBaseline = 'middle'; const z = Math.min(w * 0.17, h * 0.15);
     FALL.forEach(([x, y, n], i) => { const f = seg(p, 0.04 + (i * 7 % 12) * 0.02, 0.34 + (i * 7 % 12) * 0.02); if (f >= 1) return; const q = STILL.matches ? 0 : Math.sin(t * 0.9 + i * 1.7) * 6; c.save(); c.globalAlpha = 0.62; c.translate(x * w, y * h + q + f * f * h); c.rotate((i % 2 ? 1 : -1) * (0.08 + f * 1.3)); c.font = bigFont(z * (0.7 + (i % 3) * 0.2)); c.fillStyle = '#fff'; c.fillText(n, 0, 0); c.restore(); });
     s.l1 = s.l1 || [...s.el.querySelectorAll('.l1 i')]; s.l1.forEach((e, i) => { const f = seg(p, 0.1 + (i * 5 % 9) * 0.018, 0.4 + (i * 5 % 9) * 0.018); move(e, 0, f * f * h * 0.95, 1 - seg(f, 0.8, 1), `rotate(${(i % 2 ? 1 : -1) * f * 70}deg)`); });
-    const b = seg(p, 0.5, 0.68); move(s.el.querySelector('.l2'), 0, (1 - b) * 50, b);
+    const [thud, give, draw] = slip(s, p, t), b = seg(p, 0.5, 0.68); move(s.el.querySelector('.l2'), 0, (1 - b) * 50, b);
     const m = Math.min(w, Math.max(560, h * 0.95)), x0 = (w - m) / 2, size = Math.min(m * 0.245, h * 0.2);
-    c.save(); c.beginPath(); c.rect(0, 0, w, fl + 3); c.clip();
-    HEROES.forEach((_, i) => { const mine = i === save.hero, a = 0.52 + i * 0.05, u = mine ? 1 : seg(p, a, a + 0.12), hop = mine ? Math.sin(Math.PI * seg(p, 0.6, 0.8)) : Math.sin(Math.PI * u) * 0.5; if (!u) return; const x = x0 + m * (i + 0.5) / 4; drawHero(c, i, x, fl + (1 - u) * size * 1.2 - hop * size * 0.5, size, { t: t + i, mood: p > 0.56 ? 'happy' : '', blink: (t + i) % 3.4 < 0.12, air: hop > 0.05 ? -1 : 0 }, mine && p < 0.5 && i > 1 ? -1 : 1); }); c.restore();
-    move(s.el.querySelector('.foot'), 0, 0, 1);
+    c.save(); c.beginPath(); c.rect(0, 0, w, fl + 5); c.clip();
+    HEROES.forEach((_, i) => { const mine = i === save.hero, a = 0.52 + i * 0.05, u = mine ? 1 : seg(p, a, a + 0.12), hop = mine ? Math.sin(Math.PI * seg(p, 0.58, 0.76)) * 0.75 + thud * 0.3 : Math.sin(Math.PI * u) * 0.5; if (!u) return; const x = x0 + m * (i + 0.5) / 4; drawHero(c, i, x, fl + (1 - u) * size * 1.2 - hop * size * 0.5, size, { t: t + i, mood: p > 0.56 ? 'happy' : '', blink: (t + i) % 3.4 < 0.12, air: hop > 0.05 ? -1 : 0 }, mine && p < 0.5 && i > 1 ? -1 : 1); }); c.restore(); if (draw) draw();
+    const rise = seg(p, 0.5, 1), nod = STILL.matches ? 0 : Math.sin(t * 1.7) * 2; move(s.next, 0, (h - fl - 4 - s.peek) * (1 - rise) + (give * 11 + nod) * (1 - rise)); s.el.querySelector('.sub').style.opacity = 1 - seg(p, 0.05, 0.13) + seg(p, 0.74, 0.84); const go = s.next.firstElementChild; move(go, 0, give * 5, 1 - seg(p, 0.03, 0.14));
   },
   six(s, p, t) {
     const { c, w, ch: h } = s, v = steps(p, [0.3, 0.68], 0.06); turns(s.txt, Math.round(v));
@@ -1465,11 +1492,18 @@ site.addEventListener('focusin', e => { const x = e.target; if (x.id !== 'gIn' &
 site.addEventListener('focusout', e => { site.querySelectorAll('.typing').forEach(x => x.classList.remove('typing')); if (e.target.id === 'nIn') tryNumber(slideWord); if (e.target.tagName === 'INPUT') setTimeout(() => { if (document.activeElement.tagName !== 'INPUT' && Math.abs(site.clientHeight - SH) > 2) sizeSite(); }, 350); });
 
 function jumpTo(sel, smooth) { const e = typeof sel === 'string' ? site.querySelector(sel) : sel; if (e) site.scrollTo({ top: e.offsetTop, behavior: smooth && !STILL.matches ? 'smooth' : 'auto' }); }
+/* Goes down at reading speed, so the scenes on the way can be seen. Any touch takes over. */
+let gliding = 0;
+function glide(sel) {
+  const to = site.querySelector(sel).offsetTop, from = site.scrollTop; if (STILL.matches) { site.scrollTop = to; return; } const id = ++gliding, t0 = performance.now(), T = 2600;
+  (function go(n) { if (id !== gliding || sheet !== 'sTheory') return; const v = clamp((n - t0) / T); site.scrollTop = from + (to - from) * (v < 0.5 ? 2 * v * v : 1 - 2 * (1 - v) * (1 - v)); if (v < 1) requestAnimationFrame(go); })(t0);
+}
+for (const x of ['wheel', 'touchstart', 'keydown', 'pointerdown']) site.addEventListener(x, () => gliding++, { passive: true });
 function indexOpen(o) { $('sIndex').hidden = !o; $('sMenu').setAttribute('aria-expanded', o); nav.classList.toggle('open', o); if (o) $('sIndex').querySelector('button').focus({ preventScroll: true }); }
 function toDigit(i) { const s = scenes.find(s => s.el.dataset.sc === 'digits'), far = Math.abs(s.top + (i + 0.3) / 10 * (s.h - SH) - site.scrollTop) > SH * 1.6; site.scrollTo({ top: s.top + (i + 0.3) / 10 * (s.h - SH), behavior: far || STILL.matches ? 'auto' : 'smooth' }); }
 $('sTheory').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.jump) jumpTo('.' + d.jump, true); else if (d.to) { indexOpen(false); jumpTo(`[data-go="${d.to}"]`); site.focus({ preventScroll: true }); } else if (d.digit) toDigit(+d.digit);
+  if (d.glide) glide('.' + d.glide); else if (d.jump) jumpTo('.' + d.jump, true); else if (d.to) { indexOpen(false); jumpTo(`[data-go="${d.to}"]`); site.focus({ preventScroll: true }); } else if (d.digit) toDigit(+d.digit);
   else if ('words' in d || b.id === 'bList') { indexOpen(false); openWords(); } else if (d.word) { $('gIn').value = d.word; tryWord(d.word); }
   else if (b.id === 'nOut') { prime(); const p = BY_ID[slideWord]; say(p.w, p); }
   else if (b.id === 'sMenu') indexOpen($('sIndex').hidden);

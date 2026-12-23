@@ -26,6 +26,8 @@ A one-file HTML5 game, with nothing to install, for learning the Spanish phoneti
 ## How the theory page is built
 Everything is in `index.html`. The texts are in `SITE`, in both languages, and each scene is a function in `SCENE` that receives how far the reader has scrolled, from 0 to 1. With reduced motion switched on in the device, scenes change without moving.
 
+The first screen invites people to scroll without instructions: the headline loses its own full stop, which bounces on the grass and drops behind the next page (`slip`). The next page peeks in from below, and tapping it goes down (`glide`).
+
 The large type is Anton and the rest is Poppins, both under the SIL Open Font License and embedded in the file.
 
 ## Changing the words
