@@ -40,6 +40,21 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .hearts svg.on { fill: #ff7d7d; }
 .off-line { display: none; } .muted .off-line { display: inline; } .muted .on-line { display: none; }
 .title { position: absolute; left: 0; right: 0; top: clamp(52px, 11vh, 110px); text-align: center; color: var(--ink); font: 700 clamp(32px, 9.6vw, 60px)/1 var(--peg); letter-spacing: -.02em; pointer-events: none; }
+/* Front page: two stacks of paper, each hung from a peg */
+.cards { position: absolute; left: 50%; transform: translateX(-50%); top: calc(clamp(52px, 11vh, 110px) + clamp(32px, 9.6vw, 60px) + clamp(30px, 5.5vh, 56px)); width: min(560px, calc(100% - 40px)); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(22px, 6vw, 64px); }
+.card { --c: #fff; --c2: #d5e6e8; --c3: #bcd3d6; position: relative; min-height: clamp(112px, 19vh, 158px); color: var(--ink); touch-action: none; transform-origin: 50% 0; }
+.card.game { --c: var(--yellow); --c2: #eeb01f; --c3: #d3940f; }
+.card::before, .card::after, .card > span { content: ""; position: absolute; inset: 0; border-radius: 16px; transform-origin: 50% 12px; }
+.card::before { background: var(--c3); transform: rotate(-5deg); }
+.card::after { background: var(--c2); transform: rotate(3.5deg); z-index: 1; }
+.card > span { background: var(--c); z-index: 2; display: grid; align-content: center; justify-items: center; gap: 5px; padding: 20px 10px 12px; }
+.card > span::before { content: ""; position: absolute; top: -9px; left: 50%; margin-left: -10px; width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle, #fff3c9 0 22%, #ff6b4a 24%); }
+.card b { font: 700 clamp(21px, 5.8vw, 29px)/1.1 var(--peg); }
+.card small { font-size: clamp(14px, 3.7vw, 16px); line-height: 1.25; color: #3c5a60; }
+.card.game small { color: #4d3a05; }
+.card:active { transform: scale(.97); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .card::before, .card::after { transition: transform .2s; } .card:hover::before { transform: rotate(-8deg); } .card:hover::after { transform: rotate(6deg); } }
+.ground.low { height: clamp(34px, 9vh, 96px); padding: 0; }
 .pick { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100%, 520px); height: 118px; display: grid; grid-template-columns: repeat(4, 1fr); }
 .pick button { border-radius: 16px; touch-action: none; }
 
@@ -94,6 +109,13 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .sheet header { display: flex; align-items: center; gap: 8px; padding: 8px 8px 4px 20px; max-width: 680px; width: 100%; margin: 0 auto; }
 .sheet h2 { font: 700 21px/1.2 var(--peg); flex: 1; }
 .sheet header button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 22px; }
+.sheet header.nest { padding: 8px 12px 4px 8px; gap: 4px; } .sheet header.nest svg { stroke-linejoin: round; }
+.toc { margin-bottom: 24px; }
+.toc button { width: 100%; min-height: 56px; display: grid; grid-template-columns: 34px 1fr 20px; gap: 8px; align-items: center; text-align: left; padding: 8px 0; border-top: 1px solid var(--line); }
+.toc button:first-child { border-top: 0; } #bList { grid-template-columns: 1fr 20px; }
+.toc i { font: 700 22px/1 var(--peg); color: var(--code); }
+.toc b { font: 700 17px/1.25 var(--peg); display: block; } .toc small { font-size: 15px; color: var(--soft-ink); }
+.toc svg { width: 20px; height: 20px; fill: none; stroke: #8fabb0; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .sheet header button.txt { width: auto; padding: 0 12px; font-weight: 600; font-size: 15px; color: var(--soft-ink); }
 .sheet header svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .sheet .body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 20px 24px; max-width: 680px; width: 100%; margin: 0 auto; -webkit-overflow-scrolling: touch; }
@@ -153,11 +175,11 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .guide-foot .btn { width: auto; min-width: 104px; font-size: 17px; padding: 8px 14px; }
 .guide-foot .dots[hidden] ~ .btn { flex: 1; }
 
-@media (max-height: 560px) and (orientation: portrait) { .panel { gap: 7px; } .ground { padding: 10px 14px; } .set-btn { min-height: 50px; padding: 6px 14px; } .btn { min-height: 48px; } .title { font-size: 28px; top: 58px; } .pick { height: 92px; } }
+@media (max-height: 560px) and (orientation: portrait) { .panel { gap: 7px; } .ground { padding: 10px 14px; } .set-btn { min-height: 50px; padding: 6px 14px; } .btn { min-height: 48px; } .title { font-size: 28px; top: 58px; } .cards { top: 112px; } .card { min-height: 104px; } .pick { height: 92px; } }
 @media (max-height: 480px) and (orientation: landscape) {
   .ground { padding: 8px 14px; } .panel { max-width: 900px; gap: 8px; }
-  .panel.menu { grid-template-columns: 1fr 1.15fr .9fr; align-items: center; } .panel.menu .set-btn { grid-row: 1 / 3; height: 100%; } .panel.menu .btn { grid-column: 3; grid-row: 1; min-height: 46px; } .panel.menu .links { grid-column: 3; grid-row: 2; flex-wrap: nowrap; } .panel.menu .link { padding: 0 6px; font-size: 14px; line-height: 1.15; } .panel.menu .dirs { grid-column: 2; grid-row: 1; } .panel.menu .modes { grid-column: 2; grid-row: 2; }
-  .title { font-size: 30px; top: 14px; } .pick { height: 100px; }
+  .panel.menu { grid-template-columns: 1fr 1.15fr .9fr; align-items: center; } .panel.menu .set-btn { grid-row: 1 / 3; height: 100%; } .panel.menu .btn { grid-column: 3; grid-row: 1 / 3; height: 100%; } .panel.menu .dirs { grid-column: 2; grid-row: 1; } .panel.menu .modes { grid-column: 2; grid-row: 2; }
+  .title { font-size: 30px; top: 14px; } .cards { top: 66px; width: min(460px, 100% - 40px); } .card { min-height: 78px; } .card > span { padding: 12px 8px 8px; gap: 1px; } .card b { font-size: 21px; } .card small { font-size: 14px; } .pick { height: 100px; }
   .t-btn { min-height: 48px; }
   .board { top: 6px; padding: 5px 14px 7px; width: 300px; } .board .ask { display: none; } .board .q { min-height: 44px; font-size: 26px; } .board .q.long { font-size: 21px; } .board .info { min-height: 24px; font-size: 14px; }
   .panel.done, .panel.paused { grid-template-columns: 1fr 1fr; align-items: center; } .panel.done .wide-col, .panel.paused .wide-col { grid-column: 1 / -1; } .missed { max-height: 60px; }
@@ -170,9 +192,14 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
   <main class="stage" id="stage">
     <canvas id="game"></canvas>
     <h1 class="title" id="title">Super Peg Bros</h1>
+    <nav class="cards" id="cards">
+      <button class="card" id="bTheory"><span><b data-t="theory"></b><small data-t="theorySub"></small></span></button>
+      <button class="card game" id="bGame"><span><b data-t="game"></b><small data-t="gameSub"></small></span></button>
+    </nav>
     <div class="pick" id="pick" role="group"></div>
 
     <div class="top">
+      <div class="pill" id="upPill" hidden><button id="bHome" data-tl="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
       <div class="pill langs" id="langs" role="group" aria-label="Language / Idioma"><button data-lang="en" aria-label="English">EN</button><button data-lang="es" aria-label="Español">ES</button></div>
       <div class="pill stats" id="stats" hidden><span id="count"></span><span class="hearts" id="hearts"></span><span id="score"></span></div>
       <div class="pill">
@@ -195,7 +222,6 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
       <div class="seg dirs" id="dirs" role="group"><button data-v="fwd"></button><button data-v="back"></button><button data-v="both" data-t="both"></button></div>
       <div class="seg modes" id="modes" role="group"><button data-v="calm" data-t="calm"></button><button data-v="foes" data-t="foes"></button></div>
       <button class="btn" id="bPlay" data-t="play"></button>
-      <div class="links"><button class="link" id="bGuide" data-t="how"></button><button class="link" id="bList" data-t="wordsEdit"></button></div>
     </div>
     <div class="panel" id="pPlay" hidden>
       <div class="pads">
@@ -208,7 +234,7 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
     <div class="panel paused" id="pPause" hidden>
       <h2 class="wide-col" data-t="paused"></h2>
       <button class="btn" id="bResume" data-t="resume"></button>
-      <div class="links"><button class="link" id="bPauseList" data-t="words"></button><button class="link" id="bPauseGuide" data-t="how"></button><button class="link" id="bQuit" data-t="quit"></button></div>
+      <div class="links"><button class="link" id="bPauseTheory" data-t="theory"></button><button class="link" id="bQuit" data-t="quit"></button></div>
     </div>
     <div class="panel done" id="pDone" hidden>
       <div><h2 id="doneH"></h2><p class="sub" id="doneS"></p></div>
@@ -221,8 +247,13 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 
 <section class="sheet" id="sSets" hidden><header><h2 data-t="choose"></h2><button data-close data-tl="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="body" id="setsBody"></div></section>
 
+<section class="sheet" id="sTheory" hidden>
+  <header class="nest"><button data-close data-tl="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-t="theory"></h2><button class="txt lang"></button></header>
+  <div class="body"><p class="label" data-t="how"></p><div class="toc" id="toc"></div><p class="label" data-t="theWords"></p><div class="toc"><button id="bList"><span><b data-t="wordsEdit"></b><small data-t="wordsSub"></small></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+</section>
+
 <section class="sheet" id="sWords" hidden>
-  <header><h2 data-t="words"></h2><button class="txt" id="bText" data-t="asText"></button><button data-close data-tl="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <header class="nest"><button data-close data-tl="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-t="words"></h2><button class="txt" id="bText" data-t="asText"></button></header>
   <div class="body">
     <div class="seg" id="tabs" role="group"><button data-v="snd" data-t="tSounds"></button><button data-v="z">00–09</button><button data-v="a">1–100</button><button data-v="b">101–200</button></div>
     <div class="tools"><input id="find" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-tp="find"></div>
@@ -250,7 +281,7 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 </section>
 
 <section class="sheet" id="sGuide" hidden>
-  <header><h2 data-t="how"></h2><button class="txt" id="gLang"></button><button data-close data-tl="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <header class="nest"><button data-close data-tl="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-t="how"></h2><button class="txt lang"></button></header>
   <div class="body guide" id="gBody"></div>
   <footer class="guide-foot"><button class="btn alt" id="gBack" data-t="back"></button><div class="dots" id="gDots"></div><button class="btn" id="gNext"></button></footer>
 </section>
@@ -651,7 +682,7 @@ const TEXT = {
     setSnd: 'Sounds 0–9', setMissed: n => `Words you missed (${n})`, setN: r => `Words ${r}`,
     gStart: 'Start here', gCore: 'The first hundred', gMore: 'Once you know those', gMix: 'Mixed',
     tSounds: 'Sounds', find: 'Search a number or a word', none: 'Nothing matches that.',
-    wordsEdit: 'Edit words', tapWord: 'Tap a word to change it.', word: 'Word', desc: 'Description', descNote: 'The picture you want to see in your head.', cancel: 'Cancel', listen: 'Listen', reset: 'Back to the original', editN: n => `Number ${n}`,
+    theory: 'The theory', theorySub: 'How it works', game: 'The game', gameSub: 'The best part', theWords: 'The words', wordsEdit: 'See or edit words', wordsSub: 'All 210, from 00 to 200. Swap any for your own.', tapWord: 'Tap a word to change it.', word: 'Word', desc: 'Description', descNote: 'The picture you want to see in your head.', cancel: 'Cancel', listen: 'Listen', reset: 'Back to the original', editN: n => `Number ${n}`,
     fits: n => `It fits: this word makes <b>${n}</b>.`, needs: (now, n, s) => `This word makes <b>${now || 'no number'}</b>, not ${n}. For ${n} it needs: ${s}. You can still save it.`, empty: 'Write a word.', taken: n => ` You already use it for ${n}.`,
     asText: 'As text', whole: 'Whole list', textNote: 'One word per line: number, word, then a colon and the description. You can also paste three columns from a spreadsheet. Lines you leave out stay as they are.', resetAll: 'Bring back the whole original list', sure: 'Tap again to erase your changes',
     changed: n => !n ? 'Nothing changed.' : n === 1 ? 'Saved. 1 word changed.' : `Saved. ${n} words changed.`, skipped: n => n === 1 ? ' 1 line didn’t start with a number from the list.' : ` ${n} lines didn’t start with a number from the list.`, restored: 'The original list is back.',
@@ -666,7 +697,7 @@ const TEXT = {
     setSnd: 'Sonidos 0–9', setMissed: n => `Las que fallaste (${n})`, setN: r => `Palabras ${r}`,
     gStart: 'Empieza por aquí', gCore: 'Las primeras cien', gMore: 'Cuando ya sepas esas', gMix: 'Mezcladas',
     tSounds: 'Sonidos', find: 'Busca un número o una palabra', none: 'No hay nada con eso.',
-    wordsEdit: 'Editar palabras', tapWord: 'Toca una palabra para cambiarla.', word: 'Palabra', desc: 'Descripción', descNote: 'La imagen que quieres ver en tu mente.', cancel: 'Cancelar', listen: 'Escuchar', reset: 'Volver a la original', editN: n => `Número ${n}`,
+    theory: 'La teoría', theorySub: 'Cómo funciona', game: 'El juego', gameSub: 'La mejor parte', theWords: 'Las palabras', wordsEdit: 'Ver o editar palabras', wordsSub: 'Son 210, del 00 al 200. Cambia las que quieras por las tuyas.', tapWord: 'Toca una palabra para cambiarla.', word: 'Palabra', desc: 'Descripción', descNote: 'La imagen que quieres ver en tu mente.', cancel: 'Cancelar', listen: 'Escuchar', reset: 'Volver a la original', editN: n => `Número ${n}`,
     fits: n => `Coincide: esta palabra da <b>${n}</b>.`, needs: (now, n, s) => `Esta palabra ${now ? `da <b>${now}</b>` : 'no da ningún número'}, no ${n}. Para ${n} necesita: ${s}. Igual puedes guardarla.`, empty: 'Escribe una palabra.', taken: n => ` Ya la usas para el ${n}.`,
     asText: 'Como texto', whole: 'Toda la lista', textNote: 'Una palabra por línea: número, palabra, dos puntos y la descripción. También puedes pegar tres columnas de una hoja de cálculo. Las líneas que no pongas quedan como están.', resetAll: 'Recuperar toda la lista original', sure: 'Toca otra vez para borrar tus cambios',
     changed: n => !n ? 'No hubo cambios.' : n === 1 ? 'Guardado. 1 palabra cambiada.' : `Guardado. ${n} palabras cambiadas.`, skipped: n => n === 1 ? ' 1 línea no empezaba con un número de la lista.' : ` ${n} líneas no empezaban con un número de la lista.`, restored: 'Volvió la lista original.',
@@ -730,14 +761,17 @@ const markHTML = w => decode(w).map(u => u.d !== null ? `<em>${esc(u.t)}</em>` :
 const setName = k => k === 'snd' ? t('setSnd') : k === 'missed' ? t('setMissed')(save.missed.length) : t('setN')(k);
 const known = list => list.length ? list.reduce((a, p) => a + Math.min(save.level[p.id] || 0, 2), 0) / (list.length * 2) : 0;
 
-let phase = 'menu', sheet = null, resumeAfter = false;
+/* Pages: home > menu (choose how to play) > play. Sheets open on top and remember the way back. */
+let phase = 'home', sheet = null, trail = [], resumeAfter = false;
 function show(p) {
   phase = p;
   $('pMenu').hidden = p !== 'menu'; $('pPlay').hidden = p !== 'play'; $('pPause').hidden = p !== 'pause'; $('pDone').hidden = p !== 'done';
-  $('title').hidden = $('pick').hidden = $('langs').hidden = p !== 'menu';
-  $('stats').hidden = p === 'menu' || p === 'done'; $('board').hidden = p !== 'play' && p !== 'pause';
+  const front = p === 'home' || p === 'menu';
+  $('title').hidden = $('pick').hidden = $('langs').hidden = !front; $('cards').hidden = p !== 'home'; $('upPill').hidden = p !== 'menu';
+  $('ground').classList.toggle('low', p === 'home');
+  $('stats').hidden = front || p === 'done'; $('board').hidden = p !== 'play' && p !== 'pause';
   $('bPause').hidden = $('bWords').hidden = p !== 'play';
-  letGo(); resize(); paint();
+  letGo(); resize(); paint(); guard();
 }
 function paint() {
   document.documentElement.lang = save.lang;
@@ -745,7 +779,7 @@ function paint() {
   document.querySelectorAll('[data-tl]').forEach(e => { e.setAttribute('aria-label', t(e.dataset.tl)); if (e.tagName === 'BUTTON' && !e.classList.contains('t-btn')) e.title = t(e.dataset.tl); });
   document.querySelectorAll('[data-tp]').forEach(e => { e.placeholder = t(e.dataset.tp); e.setAttribute('aria-label', t(e.dataset.tp)); });
   document.querySelectorAll('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === save.lang));
-  if (save.set === 'missed' && !save.missed.length && phase === 'menu') save.set = '1–25';
+  if (save.set === 'missed' && !save.missed.length && (phase === 'menu' || phase === 'home')) save.set = '1–25';
   $('setName').textContent = setName(save.set); $('setBar').style.width = known(SETS[save.set]()) * 100 + '%';
   const d = $('dirs').children, list = SETS[save.set](), ex = list.find(p => p.id === '14') || list.find(p => p.kind === 'peg' && p.w.length < 6) || BY_ID['14'];
   const [num, word] = save.set === 'snd' ? ['3', 'M'] : [ex.id, ex.w];
@@ -755,17 +789,34 @@ function paint() {
   $('bSound').classList.toggle('muted', !save.sound); $('bSound').setAttribute('aria-pressed', save.sound);
   $('pick').setAttribute('aria-label', t('choices'));
   [...$('pick').children].forEach((b, i) => { const p = BY_ID[HEROES[i].id]; b.setAttribute('aria-label', t('hero')(p.id, p.w, p.en)); b.setAttribute('aria-pressed', i === save.hero); });
-  $('gLang').textContent = save.lang === 'en' ? 'Español' : 'English';
+  document.querySelectorAll('.lang').forEach(b => b.textContent = save.lang === 'en' ? 'Español' : 'English');
+  $('toc').innerHTML = GUIDE[save.lang].map((g, i) => `<button data-page="${i}"><i>${i + 1}</i><b>${g.s}</b><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
   if (phase === 'play' || phase === 'pause') paintBoard(); if (phase === 'done') paintDone();
 }
 function openSheet(id) {
   if (phase === 'play') { resumeAfter = true; phase = 'pause'; }
   if (sheet) $(sheet).hidden = true;
-  sheet = id; $(id).hidden = false; const b = $(id).querySelector('.body'); b.scrollTop = 0; letGo();
+  trail = [id]; sheet = id; $(id).hidden = false; $(id).querySelector('.body').scrollTop = 0; letGo(); guard();
 }
+/* One step deeper inside the sheets, or one step back */
+function swap(id) {
+  places[sheet] = $(sheet).querySelector('.body').scrollTop; $(sheet).hidden = true; const back = trail.indexOf(id);
+  if (back > -1) trail.length = back + 1; else { trail.push(id); $(id).querySelector('.body').scrollTop = 0; }
+  sheet = id; $(id).hidden = false; $(id).querySelector('.body').scrollTop = back > -1 ? places[id] || 0 : 0;
+}
+const places = {};
+function upSheet() { if (trail.length > 1) swap(trail[trail.length - 2]); else closeSheet(); }
+/* The phone's own back gesture goes up one page instead of leaving the game */
+let guarded = false;
+const atHome = () => phase === 'home' && !sheet;
+function guard() { if (!atHome() && !guarded) { guarded = true; try { history.pushState({ peg: 1 }, ''); } catch (e) { guarded = false; } } }
+function goUp() {
+  if (sheet) upSheet(); else if (phase === 'play') pause(); else if (phase === 'menu') show('home'); else if (phase !== 'home') { G = null; signs = []; foes = []; show('menu'); }
+}
+addEventListener('popstate', () => { guarded = false; goUp(); guard(); });
 function closeSheet() {
   if (!sheet) return;
-  $(sheet).hidden = true; sheet = null;
+  $(sheet).hidden = true; sheet = null; trail = [];
   if (/^#gu/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   if (resumeAfter) { resumeAfter = false; phase = 'play'; }
   paint();
@@ -983,7 +1034,7 @@ function scenery(c, w, h, fl, s, p, tm, title) { // title: keep the sky behind t
   const [top, low, far, near, grass] = daylight(p), g = c.createLinearGradient(0, 0, 0, fl); g.addColorStop(0, top); g.addColorStop(1, low); c.fillStyle = g; c.fillRect(0, 0, w, h);
   const night = Math.max(0, (p - 0.8) / 0.2);
   if (night > 0) { c.fillStyle = '#fff'; for (const [x, y, r] of STARS) { c.globalAlpha = night * (0.55 + 0.45 * Math.sin(tm * 1.6 + x * 40)); blob(c, x * w, y * fl, r, r); } c.globalAlpha = 1; }
-  const sunY = fl * (0.3 + Math.pow(Math.max(0, p - 0.3) / 0.6, 2) * 0.55); c.fillStyle = p > 0.6 ? '#ffe3a1' : '#fff6d2'; if (p < 0.97) blob(c, title ? w * 0.86 : w * (0.16 + p * 0.68), title ? fl * 0.5 : sunY, 27 * s, 27 * s);
+  const sunY = fl * (0.3 + Math.pow(Math.max(0, p - 0.3) / 0.6, 2) * 0.55); c.fillStyle = p > 0.6 ? '#ffe3a1' : '#fff6d2'; if (p < 0.97) blob(c, title ? w * (title === 'home' ? 0.13 : 0.86) : w * (0.16 + p * 0.68), title ? fl * (title === 'home' ? 0.6 : 0.5) : sunY, 27 * s, 27 * s);
   if (night > 0) { const mx = w * 0.17, my = fl * (0.36 - night * 0.12); c.globalAlpha = night; c.fillStyle = '#fdf3cf'; const R = 23 * s; c.beginPath(); c.arc(mx, my, R, -1.15, 1.05, true); c.quadraticCurveTo(mx - R * 0.45, my + R * 0.35, mx + R * Math.cos(-1.15), my + R * Math.sin(-1.15)); c.fill(); c.globalAlpha = 1; }
   c.fillStyle = '#fff'; c.globalAlpha = 0.85 - night * 0.7;
   (title ? [[0.1, 0.6, 0.8, 3], [0.6, 0.5, 0.65, 2]] : [[0.1, 0.36, 1, 5], [0.55, 0.22, 0.75, 3.5], [0.84, 0.47, 1.15, 6]]).forEach(([x, y, k, v]) => { const X = ((x * w + tm * v) % (w + 160)) - 80, Y = y * fl; c.beginPath(); c.roundRect(X - 38 * k * s, Y - 9 * k * s, 76 * k * s, 18 * k * s, 9 * k * s); c.roundRect(X - 18 * k * s, Y - 21 * k * s, 40 * k * s, 26 * k * s, 13 * k * s); c.fill(); }); c.globalAlpha = 1;
@@ -1015,10 +1066,10 @@ function sign(c, o) { // o: x,y,w,h,text,a,lift,fall,state,pegY,s,alpha,tag
 }
 const keysOnly = !matchMedia('(any-pointer: coarse)').matches;
 function draw() {
-  scenery(cx, W, H, floor, S, G && phase !== 'menu' ? G.sky : 0.06, clock, phase === 'menu');
+  scenery(cx, W, H, floor, S, G && phase !== 'menu' && phase !== 'home' ? G.sky : 0.06, clock, (phase === 'menu' || phase === 'home') && phase);
   const blink = clock % 3.4 < 0.13;
-  if (phase === 'menu') {
-    const pw = Math.min(W, 520), x0 = (W - pw) / 2, tall = Math.min(92, H * 0.3), py = floor - tall * 1.25;
+  if (phase === 'menu' || phase === 'home') {
+    const pw = Math.min(W, 520), x0 = (W - pw) / 2, tall = phase === 'home' ? Math.min(128, H * 0.21) : Math.min(92, H * 0.3), py = floor - tall * 1.25;
     HEROES.forEach((h, i) => { const on = i === save.hero, x = x0 + pw * (i + 0.5) / 4, k = on ? tall : tall * 0.74, up = on ? Math.abs(Math.sin(clock * 3)) * 5 : 0; cx.fillStyle = 'rgba(12,45,40,.22)'; blob(cx, x, floor + 1, k * 0.33, 3.5); drawHero(cx, i, x - 2, floor - up, k, { t: clock + i, blink: (clock + i * 0.9) % 3.4 < 0.13, mood: '' }); });
     const h = HEROES[save.hero], x = x0 + pw * (save.hero + 0.5) / 4, txt = BY_ID[h.id].w === h.word ? `${h.id} ${h.word}` : h.word; cx.font = `700 17px ${PEGFONT}`; const w = cx.measureText(txt).width + 24, y = py - 26, X = Math.max(x0 + 8, Math.min(x0 + pw - w - 8, x - w / 2));
     cx.fillStyle = '#fff'; cx.beginPath(); cx.roundRect(X, y, w, 32, 10); cx.fill(); cx.beginPath(); cx.moveTo(x - 6, y + 31); cx.lineTo(x + 6, y + 31); cx.lineTo(x, y + 38); cx.fill(); cx.fillStyle = '#132b33'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(txt, X + w / 2, y + 17);
@@ -1041,25 +1092,25 @@ function loop(now) { const dt = Math.min(0.04, (now - last) / 1000 || 0); last =
 /* ---------- Guide ---------- */
 const GUIDE = {
   en: [
-    { art: 'pegs', h: 'Numbers slip away.<br>Pictures stay.', p: ['Try to picture a 6. There’s nothing to see. Now picture a bear.', 'In this system every number gets one word you can see, and 6 is always <b>oso</b>, a bear. That word is a <b>peg</b>: whatever you hang on it will still be there when you come back.'] },
-    { h: 'Ten digits, ten sounds', p: ['Each digit has its own consonant sounds, in Spanish. Learn these first and everything else follows.'], code: true },
-    { h: 'Turn a word into its number', p: ['Say it out loud and keep only the consonants. Type any Spanish word:'], word: 'Tigre', words: ['Queso', 'Cereza', 'Perro', 'Guitarra'], list: ['Vowels are worth nothing. Neither are H, X and Y.', 'LL counts once, and so does RR.', 'C and G change with the vowel. <b>Ca, co, cu</b> is 4 but <b>ce, ci</b> is 6. <b>Ga, go, gu</b> is 8 but <b>ge, gi</b> is 7.'] },
-    { h: 'Turn a number into its peg', p: ['Go the other way: take the sounds of the number and add vowels until you hear a word you can see. Try any number from 0 to 200:'], num: '14', nums: ['7', '02', '52', '142'], after: 'The words are already chosen for you. If one doesn’t work for you, swap it in the word list for another with the same sounds. After that, always keep the same word and the same picture.' },
-    { art: 'goose', h: 'Now hang something on it', p: ['Say number 4 on your shopping list is bread. Number 4 is <b>oca</b>, a goose. So picture a goose wearing a loaf of bread as a hat.', 'The sillier it is, the better it sticks. Make it enormous, make it move, make a thousand of them, or swap one thing for another.', 'For a long number, cut it into pairs and link the pictures. <b>3206</b> is 32, <b>mono</b>, and 06, <b>rosa</b>: a monkey eating a giant rose.'] },
-    { art: 'team', h: 'What to practise, and when', ol: ['The ten sounds, until you don’t have to think.', 'Words 1 to 25. Number to word first, then word to number.', 'The next 25, and so on. The words you miss come back until you know them.', 'Away from the game, turn licence plates and prices into sounds.'], p: [], last: true }
+    { s: 'Numbers as pictures', art: 'pegs', h: 'Numbers slip away.<br>Pictures stay.', p: ['Try to picture a 6. There’s nothing to see. Now picture a bear.', 'In this system every number gets one word you can see, and 6 is always <b>oso</b>, a bear. That word is a <b>peg</b>: whatever you hang on it will still be there when you come back.'] },
+    { s: 'Ten digits, ten sounds', h: 'Ten digits, ten sounds', p: ['Each digit has its own consonant sounds, in Spanish. Learn these first and everything else follows.'], code: true },
+    { s: 'From word to number', h: 'Turn a word into its number', p: ['Say it out loud and keep only the consonants. Type any Spanish word:'], word: 'Tigre', words: ['Queso', 'Cereza', 'Perro', 'Guitarra'], list: ['Vowels are worth nothing. Neither are H, X and Y.', 'LL counts once, and so does RR.', 'C and G change with the vowel. <b>Ca, co, cu</b> is 4 but <b>ce, ci</b> is 6. <b>Ga, go, gu</b> is 8 but <b>ge, gi</b> is 7.'] },
+    { s: 'From number to word', h: 'Turn a number into its peg', p: ['Go the other way: take the sounds of the number and add vowels until you hear a word you can see. Try any number from 0 to 200:'], num: '14', nums: ['7', '02', '52', '142'], after: 'The words are already chosen for you. If one doesn’t work for you, swap it in the word list for another with the same sounds. After that, always keep the same word and the same picture.' },
+    { s: 'Hang what you want to remember', art: 'goose', h: 'Now hang something on it', p: ['Say number 4 on your shopping list is bread. Number 4 is <b>oca</b>, a goose. So picture a goose wearing a loaf of bread as a hat.', 'The sillier it is, the better it sticks. Make it enormous, make it move, make a thousand of them, or swap one thing for another.', 'For a long number, cut it into pairs and link the pictures. <b>3206</b> is 32, <b>mono</b>, and 06, <b>rosa</b>: a monkey eating a giant rose.'] },
+    { s: 'What to practise, and when', art: 'team', h: 'What to practise, and when', ol: ['The ten sounds, until you don’t have to think.', 'Words 1 to 25. Number to word first, then word to number.', 'The next 25, and so on. The words you miss come back until you know them.', 'Away from the game, turn licence plates and prices into sounds.'], p: [], last: true }
   ],
   es: [
-    { art: 'pegs', h: 'Los números se van.<br>Las imágenes se quedan.', p: ['Trata de imaginar un 6. No hay nada que ver. Ahora imagina un oso.', 'En este sistema cada número tiene una palabra que se puede ver, y el 6 siempre es <b>oso</b>. Esa palabra es un <b>colgadero</b>: lo que cuelgues ahí seguirá ahí cuando vuelvas.'] },
-    { h: 'Diez cifras, diez sonidos', p: ['Cada cifra tiene sus propios sonidos consonantes. Aprende esto primero y lo demás sale solo.'], code: true },
-    { h: 'Convierte una palabra en su número', p: ['Dila en voz alta y quédate solo con las consonantes. Escribe cualquier palabra:'], word: 'Tigre', words: ['Queso', 'Cereza', 'Perro', 'Guitarra'], list: ['Las vocales no valen nada. La H, la X y la Y tampoco.', 'La LL cuenta una sola vez, y la RR también.', 'La C y la G cambian según la vocal. <b>Ca, co, cu</b> es 4, pero <b>ce, ci</b> es 6. <b>Ga, go, gu</b> es 8, pero <b>ge, gi</b> es 7.'] },
-    { h: 'Convierte un número en su colgadero', p: ['Ahora al revés: toma los sonidos del número y ponles vocales hasta que oigas una palabra que puedas ver. Prueba con cualquier número del 0 al 200:'], num: '14', nums: ['7', '02', '52', '142'], after: 'Las palabras ya están escogidas. Si alguna no te sirve, cámbiala en la lista por otra con los mismos sonidos. Después usa siempre la misma palabra y la misma imagen.' },
-    { art: 'goose', h: 'Ahora cuelga algo ahí', p: ['Digamos que el número 4 de tu lista de compras es pan. El 4 es <b>oca</b>. Entonces imagina una oca con un pan de sombrero.', 'Mientras más absurda, mejor se pega. Hazla enorme, ponla en movimiento, imagina mil, o cambia una cosa por otra.', 'Si el número es largo, pártelo en parejas y une las imágenes. <b>3206</b> es 32, <b>mono</b>, y 06, <b>rosa</b>: un mono comiéndose una rosa gigante.'] },
-    { art: 'team', h: 'Qué practicar, y cuándo', ol: ['Los diez sonidos, hasta que no tengas que pensar.', 'Las palabras del 1 al 25. Primero de número a palabra, luego de palabra a número.', 'Las 25 siguientes, y así. Las que falles vuelven hasta que te las sepas.', 'Fuera del juego, convierte placas de carros y precios en sonidos.'], p: [], last: true }
+    { s: 'Números en imágenes', art: 'pegs', h: 'Los números se van.<br>Las imágenes se quedan.', p: ['Trata de imaginar un 6. No hay nada que ver. Ahora imagina un oso.', 'En este sistema cada número tiene una palabra que se puede ver, y el 6 siempre es <b>oso</b>. Esa palabra es un <b>colgadero</b>: lo que cuelgues ahí seguirá ahí cuando vuelvas.'] },
+    { s: 'Diez cifras, diez sonidos', h: 'Diez cifras, diez sonidos', p: ['Cada cifra tiene sus propios sonidos consonantes. Aprende esto primero y lo demás sale solo.'], code: true },
+    { s: 'De palabra a número', h: 'Convierte una palabra en su número', p: ['Dila en voz alta y quédate solo con las consonantes. Escribe cualquier palabra:'], word: 'Tigre', words: ['Queso', 'Cereza', 'Perro', 'Guitarra'], list: ['Las vocales no valen nada. La H, la X y la Y tampoco.', 'La LL cuenta una sola vez, y la RR también.', 'La C y la G cambian según la vocal. <b>Ca, co, cu</b> es 4, pero <b>ce, ci</b> es 6. <b>Ga, go, gu</b> es 8, pero <b>ge, gi</b> es 7.'] },
+    { s: 'De número a palabra', h: 'Convierte un número en su colgadero', p: ['Ahora al revés: toma los sonidos del número y ponles vocales hasta que oigas una palabra que puedas ver. Prueba con cualquier número del 0 al 200:'], num: '14', nums: ['7', '02', '52', '142'], after: 'Las palabras ya están escogidas. Si alguna no te sirve, cámbiala en la lista por otra con los mismos sonidos. Después usa siempre la misma palabra y la misma imagen.' },
+    { s: 'Cuelga lo que quieras recordar', art: 'goose', h: 'Ahora cuelga algo ahí', p: ['Digamos que el número 4 de tu lista de compras es pan. El 4 es <b>oca</b>. Entonces imagina una oca con un pan de sombrero.', 'Mientras más absurda, mejor se pega. Hazla enorme, ponla en movimiento, imagina mil, o cambia una cosa por otra.', 'Si el número es largo, pártelo en parejas y une las imágenes. <b>3206</b> es 32, <b>mono</b>, y 06, <b>rosa</b>: un mono comiéndose una rosa gigante.'] },
+    { s: 'Qué practicar, y cuándo', art: 'team', h: 'Qué practicar, y cuándo', ol: ['Los diez sonidos, hasta que no tengas que pensar.', 'Las palabras del 1 al 25. Primero de número a palabra, luego de palabra a número.', 'Las 25 siguientes, y así. Las que falles vuelven hasta que te las sepas.', 'Fuera del juego, convierte placas de carros y precios en sonidos.'], p: [], last: true }
   ]
 };
 let page = 0;
 const codeRows = () => DIGITS.map(d => `<div class="r"><span class="n">${d}</span><span class="w">${CODE[d].s.replace(/\(([^)]*)\)/g, '<small style="font-weight:400">($1)</small>')}</span><span class="m">${CODE[d][save.lang]}</span></div>`).join('');
-function openGuide(n = 0) { page = n; openSheet('sGuide'); paintGuide(); }
+function openGuide(n = 0) { page = n; if (sheet !== 'sTheory') openSheet('sTheory'); swap('sGuide'); paintGuide(); }
 function paintGuide() {
   const g = GUIDE[save.lang], p = g[page];
   $('gBody').innerHTML = (p.art ? `<canvas id="gArt"></canvas>` : '') + `<h3>${p.h}</h3>` + p.p.map(x => `<p>${x}</p>`).join('')
@@ -1071,7 +1122,6 @@ function paintGuide() {
   $('gDots').innerHTML = g.map((_, i) => `<i class="${i === page ? 'on' : ''}"></i>`).join('');
   $('gDots').hidden = !!p.last;
   $('gBack').style.visibility = page ? '' : 'hidden'; $('gNext').textContent = p.last ? t('start') : t('next');
-  $('gLang').textContent = save.lang === 'en' ? 'Español' : 'English';
   const inp = $('gIn');
   if (inp) {
     const out = $('gOut'), go = () => {
@@ -1112,12 +1162,11 @@ function paintWords() {
   const list = f ? PEGS.filter(p => p.id.startsWith(f) || flat(p.w).includes(f) || flat(meaning(p)).includes(f)) : tab === 'z' ? ZERO : tab === 'a' ? between(1, 100) : between(101, 200);
   $('rows').innerHTML = list.map(p => `<button data-id="${p.id}" class="${mine[p.id] ? 'mine' : ''}"><span class="n">${p.id}</span><span class="w" lang="es">${markHTML(p.w)}</span><span class="m">${esc(meaning(p))}</span><svg viewBox="0 0 24 24"><path d="M4 20l1-5L16.5 3.5l4 4L9 19z"/></svg></button>`).join('') || `<p class="note">${t('none')}</p>`;
 }
-function openWords() { tab = save.set === 'snd' ? 'snd' : save.set === '00–09' ? 'z' : /^1\d\d/.test(save.set) ? 'b' : 'a'; $('find').value = ''; openSheet('sWords'); paintWords(); }
+function openWords() { tab = save.set === 'snd' && !sheet ? 'snd' : save.set === '00–09' ? 'z' : /^1\d\d/.test(save.set) ? 'b' : 'a'; $('find').value = ''; if (sheet) swap('sWords'); else openSheet('sWords'); paintWords(); }
 
 /* Changing words: one at a time by tapping, or the whole list as text */
-let editing = null, listAt = 0;
+let editing = null;
 function toast(msg) { const b = $('toast'); b.textContent = msg; b.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => b.classList.remove('on'), 2600); }
-function swap(id) { const b = $('sWords').querySelector('.body'); if (sheet === 'sWords') listAt = b.scrollTop; $(sheet).hidden = true; sheet = id; $(id).hidden = false; if (id === 'sWords') b.scrollTop = listAt; else $(id).querySelector('.body').scrollTop = 0; }
 function openWord(id) {
   const p = BY_ID[id]; editing = id; swap('sEdit');
   $('eTitle').textContent = t('editN')(id); $('eWord').value = p.w; $('eDesc').value = meaning(p);
@@ -1156,17 +1205,18 @@ function letGo() { held.l = held.r = held.j = false; document.querySelectorAll('
 function pause() { if (phase === 'play') show('pause'); }
 const on = (id, f) => $(id).addEventListener('click', f);
 HEROES.forEach((h, i) => { const b = document.createElement('button'); b.onclick = () => { save.hero = i; keep(); wakeAudio(); SFX.jump(); say(h.word); paint(); }; $('pick').append(b); });
-on('gLang', () => { save.lang = save.lang === 'en' ? 'es' : 'en'; keep(); paint(); paintGuide(); });
+document.querySelectorAll('.lang').forEach(b => b.addEventListener('click', () => { save.lang = save.lang === 'en' ? 'es' : 'en'; keep(); paint(); if (sheet === 'sGuide') paintGuide(); }));
 /* Choices react when the finger lands. A phone drops the click if the finger slides a little, and the choice looks stuck. */
 function choice(id, set) { const go = e => { const b = e.target.closest('button'); if (b) { set(b.dataset); keep(); paint(); } }; $(id).addEventListener('pointerdown', go); $(id).addEventListener('click', go); }
 choice('dirs', d => save.dir = d.v); choice('modes', d => save.mode = d.v); choice('langs', d => save.lang = d.lang);
 on('bPlay', () => startRound()); on('bAgain', () => startRound(G.only)); on('bMenu', () => { G = null; show('menu'); }); on('bQuit', () => { G = null; signs = []; foes = []; show('menu'); });
 on('bResume', () => show('play')); on('bPause', pause); on('bSet', () => { openSheet('sSets'); paintSets(); });
-on('bGuide', () => openGuide()); on('bPauseGuide', () => openGuide()); on('bList', openWords); on('bPauseList', openWords); on('bWords', openWords);
+on('bTheory', () => openSheet('sTheory')); on('bPauseTheory', () => openSheet('sTheory')); on('bGame', () => { wakeAudio(); show('menu'); }); on('bHome', () => show('home'));
+on('bList', openWords); on('bWords', openWords); $('toc').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openGuide(+b.dataset.page); });
 on('bSound', () => { save.sound = !save.sound; keep(); if (save.sound) { wakeAudio(); SFX.good(0); } else if ('speechSynthesis' in window) speechSynthesis.cancel(); paint(); });
 on('gBack', () => { page--; paintGuide(); });
 on('gNext', () => { if (page < GUIDE.en.length - 1) { page++; paintGuide(); } else { G = null; resumeAfter = false; phase = 'menu'; closeSheet(); save.set = 'snd'; save.dir = 'fwd'; keep(); startRound(); } });
-document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { if (sheet === 'sEdit' || sheet === 'sText') swap('sWords'); else closeSheet(); }));
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { upSheet(); }));
 $('setsBody').addEventListener('click', e => { const b = e.target.closest('[data-set]'); if (b && !b.disabled) { save.set = b.dataset.set; keep(); closeSheet(); } });
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.v; $('find').value = ''; paintWords(); } });
 $('find').addEventListener('input', paintWords);
@@ -1197,9 +1247,10 @@ addEventListener('keydown', e => {
   if (sheet) { if (k === 'escape') document.querySelector(`#${sheet} [data-close]`).click(); else if (sheet === 'sGuide' && k === 'arrowright') { if (page < GUIDE.en.length - 1) $('gNext').click(); } else if (sheet === 'sGuide' && k === 'arrowleft' && page) $('gBack').click(); return; }
   if (k === 'm' && !e.repeat) return $('bSound').click();
   if (phase !== 'play') {
-    if (k === 'enter' && !btn) $({ menu: 'bPlay', pause: 'bResume', done: 'bNext' }[phase]).click();
+    if (k === 'enter' && !btn) $({ home: 'bGame', menu: 'bPlay', pause: 'bResume', done: 'bNext' }[phase]).click();
     else if (phase === 'pause' && (k === 'p' || k === 'escape')) show('play');
-    else if (phase === 'menu' && !btn && (k === 'arrowleft' || k === 'arrowright')) $('pick').children[(save.hero + (k === 'arrowright' ? 1 : 3)) % 4].click();
+    else if (phase === 'menu' && k === 'escape') show('home');
+    else if ((phase === 'menu' || phase === 'home') && !btn && (k === 'arrowleft' || k === 'arrowright')) $('pick').children[(save.hero + (k === 'arrowright' ? 1 : 3)) % 4].click();
     return;
   }
   if (k === 'arrowleft' || k === 'a') held.l = true; else if (k === 'arrowright' || k === 'd') held.r = true;
@@ -1217,7 +1268,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
 
 /* ---------- Go ---------- */
 if (/lang=es/.test(location.search) || location.hash === '#guia') save.lang = 'es'; else if (/lang=en/.test(location.search) || location.hash === '#guide') save.lang = 'en';
-show('menu');
+show('home');
 if (location.hash === '#guide' || location.hash === '#guia') openGuide();
 document.fonts?.load?.('700 20px Peg').catch(() => {});
 requestAnimationFrame(loop);
