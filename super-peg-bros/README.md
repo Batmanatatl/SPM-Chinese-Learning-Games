@@ -1,6 +1,6 @@
 # Super Peg Bros
 
-A one-file HTML5 game, with nothing to install, for learning the Spanish phonetic number code and the first hundred peg words (1–100, plus 00–09) from Harry Lorayne's *Cómo adquirir una supermemoria*. In English and Spanish.
+An HTML5 game in one file, with nothing to install, for learning the Spanish phonetic number code and the first hundred peg words (1–100, plus 00–09) from Harry Lorayne's *Cómo adquirir una supermemoria*. In English and Spanish.
 
 **Play:** https://batmanatatl.github.io/SPM-Chinese-Learning-Games/super-peg-bros/
 
@@ -15,13 +15,16 @@ A one-file HTML5 game, with nothing to install, for learning the Spanish phoneti
 ## How it plays
 - Four characters, each one a peg word: 02 Rana, 4 Oca, 6 Oso, 93 Puma.
 - Jump into the sign with the right answer, or tap it. The answer then shows which consonant makes which digit.
-- A round is up to 25 cards. Words you miss come back before the round ends and stay on your list until you get them right first time in another round.
-- **Calm** has no enemies. **With erasers** gives you three hearts, and every five right in a row wins one back.
+- **Five levels of twenty words:** 1–20, 21–40, 41–60, 61–80 and 81–100. The higher the level, the more alike the wrong answers are and the faster the erasers. A round is up to 20 words. Words you miss come back before the round ends and stay on your list until you get them right first time in another round.
+- **Calm** has no enemies. **With erasers**, erasers walk in to rub you out, and there is nothing extra to press: every right answer first time charges the character's **eye laser**, which fires by itself when an eraser comes close (or tap the eraser). The dots under the feet show the charge.
+  - Four right in a row: it reaches further and goes through every eraser on that side. Eight in a row: it hits both sides and never runs out.
+  - A mistake costs one charge and the streak. An eraser that reaches you with no charge left takes one of three hearts. Every five right in a row wins one back.
+- **Sounds by car:** opens the game next door, [Pole Position](../pole-position/), as it is, on its Sounds drill. It needs the `pole-position` folder beside this one; everything else works without it.
 - **Sound:** Spanish words are read by a Spanish voice. In English, the meaning follows in an English voice. The voices come from the device; with no Spanish voice installed, the words are not read aloud.
 - Progress, missed words and your own list are saved on the device only.
 
 ## Keys
-`←` `→` move, `Space` jump, `1` `2` `3` go straight to a sign, `S` hint, `L` word list, `P` pause, `M` sound, `Enter` main button.
+`←` `→` move, `Space` jump, `1` `2` `3` go straight to a sign, `S` hint, `E` laser, `L` word list, `P` pause, `M` sound, `Enter` main button.
 
 ## How the theory page is built
 Everything is in `index.html`. The texts are in `SITE`, in both languages, and each scene is a function in `SCENE` that receives how far the reader has scrolled, from 0 to 1. With reduced motion switched on in the device, scenes change without moving.
