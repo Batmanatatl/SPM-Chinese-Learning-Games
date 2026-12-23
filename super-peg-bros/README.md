@@ -1,6 +1,6 @@
 # Super Peg Bros
 
-A one-file HTML5 game, with nothing to install, for learning the Spanish phonetic number code and the peg words 00–200 from Harry Lorayne's *Cómo adquirir una supermemoria*. In English and Spanish.
+A one-file HTML5 game, with nothing to install, for learning the Spanish phonetic number code and the first hundred peg words (1–100, plus 00–09) from Harry Lorayne's *Cómo adquirir una supermemoria*. In English and Spanish.
 
 **Play:** https://batmanatatl.github.io/SPM-Chinese-Learning-Games/super-peg-bros/
 
