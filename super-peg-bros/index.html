@@ -1796,16 +1796,16 @@ const hold = (v, a, b) => Math.max(a, Math.min(b, v)), tint = (h, k) => mix(h, k
 /* The road, as the eye sees it: z is how far something is (the car is at 1), X the lane (-1, 0, 1) */
 const sight = o => ({ cx: o.w / 2, D: o.y0 - o.hz, B: Math.min(o.w, o.lw * 6) * 0.17, bend: 0, pan: 0, pos: 0, p: 0.06, t: 0, ...o });
 const yAt = (V, z) => V.hz + V.D / z, xAt = (V, X, z) => V.cx + X * V.lw / z + V.bend * V.B * (1 - 1 / z) * (1 - 1 / z);
-const EDGE = [1, 1.25, 1.6, 2.1, 3, 4.5, 7, 12, 40];
+const EDGE = [1, 1.09, 1.2, 1.32, 1.46, 1.62, 1.82, 2.1, 2.5, 3, 3.7, 4.6, 6, 8, 12, 20, 40, 150]; // where the edges of the road are worked out: close together where a bend would show corners
 function strip(c, V, X1, X2, zs) { c.beginPath(); for (const z of zs) c.lineTo(xAt(V, X1, z), yAt(V, z)); for (let i = zs.length; i--;) c.lineTo(xAt(V, X2, zs[i]), yAt(V, zs[i])); c.fill(); }
 function drawRoad(c, V) {
   const { w, h, hz, pos, p } = V, zn = V.D / (h - hz) * 0.97, N = 0.36, late = hold((p - 0.45) / 0.5, 0, 1), all = [zn, ...EDGE.filter(z => z > zn + 0.02)];
-  const each = f => { for (let j = Math.floor((pos + zn - 1) / N / 2) - 1; ; j++) { const a = Math.max(zn, 1 + 2 * j * N - pos), b = 1 + (2 * j + 1) * N - pos; if (a > 8) break; if (b > zn) f(a, b); } };
+  const each = f => { for (let j = Math.floor((pos + zn - 1) / N / 2) - 1; ; j++) { const a = Math.max(zn, 1 + 2 * j * N - pos), b = 1 + (2 * j + 1) * N - pos; if (a > 8) break; if (b > zn) f(a, b, a > 3 ? [a, b] : [a, a + (b - a) * 0.25, a + (b - a) * 0.5, a + (b - a) * 0.75, b]); } };
   scenery(c, w, hz + 2, hz, V.s * 0.66, p, V.t, 'race', V.pan);
   c.fillStyle = daylight(p)[4]; c.fillRect(0, hz - 1, w, h - hz + 2); c.fillStyle = 'rgba(255,255,255,.075)'; each((a, b) => c.fillRect(0, yAt(V, b), w, yAt(V, a) - yAt(V, b)));
-  c.fillStyle = mix('#ffffff', '#93a4bd', late); strip(c, V, -1.75, 1.75, all); c.fillStyle = mix('#ffc93c', '#b98a35', late); each((a, b) => { strip(c, V, -1.75, -1.55, [a, b]); strip(c, V, 1.55, 1.75, [a, b]); });
+  c.fillStyle = mix('#ffffff', '#93a4bd', late); strip(c, V, -1.75, 1.75, all); c.fillStyle = mix('#ffc93c', '#b98a35', late); each((a, b, l) => { strip(c, V, -1.75, -1.55, l); strip(c, V, 1.55, 1.75, l); });
   c.fillStyle = mix('#4c6673', '#26333f', late); strip(c, V, -1.57, 1.57, all);
-  c.fillStyle = 'rgba(255,255,255,.62)'; each((a, b) => { for (const X of [-0.5, 0.5]) strip(c, V, X - 0.022, X + 0.022, [a, b]); });
+  c.fillStyle = 'rgba(255,255,255,.62)'; each((a, b, l) => { for (const X of [-0.5, 0.5]) strip(c, V, X - 0.022, X + 0.022, l); });
 }
 /* A line across the road: yellow for the signs, chequered for the start and the finish */
 function drawLine(c, V, at, chess) {
