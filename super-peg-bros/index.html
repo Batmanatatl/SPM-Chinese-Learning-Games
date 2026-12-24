@@ -60,6 +60,27 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .pick { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100%, 520px); height: 118px; display: grid; grid-template-columns: repeat(4, 1fr); }
 .pick button { border-radius: 16px; touch-action: none; }
 
+/* Three games, each pinned up with a small live picture of itself. The one still being built hangs crooked from one corner. */
+.games { position: absolute; inset: 54px 0 0; margin: auto; width: 100%; max-width: 600px; max-height: 860px; padding: 4px 16px 20px; display: grid; gap: 20px 14px; grid-template: "h h" auto "m m" 1.55fr "c n" 1fr / .92fr 1.08fr; }
+.games h2 { grid-area: h; text-align: center; color: var(--ink); font: 700 clamp(25px, 7.4vw, 38px)/1.2 var(--peg); letter-spacing: -.015em; }
+.door { grid-area: c; position: relative; min-height: 0; border-radius: 18px; background: #fff; box-shadow: 0 5px 0 #a9ccd4; color: var(--ink); text-align: left; touch-action: none; }
+.door.main { grid-area: m; background: var(--yellow); box-shadow: 0 5px 0 #d3940f; }
+.door::before { content: ""; position: absolute; z-index: 1; top: -9px; left: 50%; margin-left: -10px; width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle, #fff3c9 0 22%, #ff6b4a 24%); }
+/* Laid out from the card's edges and not as part of the button, because browsers stretch the inside of a button differently */
+.in { --pad: 6px; position: absolute; inset: 6px 6px 9px; display: flex; flex-direction: column; }
+.in i { flex: 1 1 0; min-height: 0; position: relative; overflow: hidden; border-radius: 12px; margin-bottom: 7px; }
+.in canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.in b, .in small { padding: 0 var(--pad); }
+.door b { font: 700 min(17px, 3.8vw)/1.25 var(--peg); letter-spacing: -.02em; } .door small { font-size: min(14px, 3.9vw); line-height: 1.3; color: #3c5a60; }
+.door.main .in { --pad: 8px; bottom: 10px; } .door.main i { margin-bottom: 9px; } .door.main b { font-size: clamp(20px, 6vw, 27px); } .door.main small { font-size: clamp(15px, 4vw, 17px); color: #4d3a05; }
+.door.soon { grid-area: n; border: 2px dashed #5d8894; background: rgba(255, 255, 255, .93); box-shadow: none; transform: rotate(2.4deg); transform-origin: 14px 4px; }
+.door.soon::before { left: 14px; margin: 0; } .door.soon .in { inset: 4px 4px 7px; }
+.door:active { scale: .98; }
+@media (hover: hover) { .door:not(.soon):hover { translate: 0 -4px; } }
+@media (prefers-reduced-motion: no-preference) { .door { transition: translate .18s, scale .12s; } .games > * { animation: pinned .45s cubic-bezier(.2, .9, .3, 1.2) backwards; } .games > :nth-child(3) { animation-delay: .08s; } .games > :nth-child(4) { animation-delay: .16s; } }
+@keyframes pinned { from { opacity: 0; translate: 0 28px; } }
+@media (orientation: landscape) { .games { max-width: 1080px; max-height: 660px; padding: 8px 28px 28px; gap: 24px 26px; grid-template: "h h" auto "m c" 1fr "m n" 1fr / 1.62fr 1fr; } .door b { font-size: 19px; } .door small { font-size: 15px; } }
+
 /* The question board */
 .board { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); width: min(350px, calc(100% - 24px)); background: var(--ground); border-radius: 18px; padding: 10px 16px 12px; text-align: center; }
 .board .ask { font-size: 14px; color: var(--soft); }
@@ -328,6 +349,7 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 
 @media (max-height: 560px) and (orientation: portrait) { .panel { gap: 7px; } .ground { padding: 10px 14px; } .set-btn { min-height: 50px; padding: 6px 14px; } .btn { min-height: 48px; } .title { font-size: 28px; top: 58px; } .cards { top: 112px; } .card { min-height: 104px; } .pick { height: 92px; } }
 @media (max-height: 480px) and (orientation: landscape) {
+  .games { inset: 0; max-width: 940px; max-height: none; padding: 8px 12px 14px; gap: 14px 12px; grid-template: "h h h" 40px "m c n" 1fr / 1.5fr .92fr 1.05fr; } .games h2 { font-size: 25px; line-height: 40px; } .door b, .door.main b { font-size: min(17px, 2.3vw); } .door small, .door.main small { font-size: min(14px, 2.35vw); } .door .in, .door.main .in { bottom: 7px; } .door.soon .in { bottom: 5px; } .door i, .door.main i { margin-bottom: 5px; }
   .ground { padding: 8px 14px; } .panel { max-width: 900px; gap: 8px; }
   .panel.menu { grid-template-columns: 1fr 1.15fr .9fr; align-items: center; } .panel.menu .set-btn { grid-row: 1 / 3; height: 100%; } .panel.menu .go-row { grid-column: 3; grid-row: 1 / 3; height: 100%; flex-direction: column; } .panel.menu .go-row .btn { flex: 1; min-height: 40px; } .tip { display: none; } .panel.menu .dirs { grid-column: 2; grid-row: 1; } .panel.menu .modes { grid-column: 2; grid-row: 2; }
   .title { font-size: 30px; top: 14px; } .cards { top: 66px; width: min(460px, 100% - 40px); } .card { min-height: 78px; } .card > span { padding: 12px 8px 8px; gap: 1px; } .card b { font-size: 21px; } .card small { font-size: 14px; } .pick { height: 100px; }
@@ -350,6 +372,12 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
       <button class="card game" id="bGame"><span><b data-t="game"></b><small data-t="gameSub"></small></span></button>
     </nav>
     <div class="pick" id="pick" role="group"></div>
+    <section class="games" id="games" aria-labelledby="gamesH" hidden>
+      <h2 id="gamesH" data-t="pickGame"></h2>
+      <button class="door main" id="gMain"><span class="in"><i><canvas aria-hidden="true"></canvas></i><b>Super Peg Bros</b><small data-t="mainSub"></small></span></button>
+      <button class="door" id="gCar"><span class="in"><i><canvas aria-hidden="true"></canvas></i><b>Pole Position</b><small data-t="carSub"></small></span></button>
+      <button class="door soon" id="gNew"><span class="in"><i><canvas aria-hidden="true"></canvas></i><b data-t="soon"></b><small id="soonSub" data-t="soonSub" aria-live="polite"></small></span></button>
+    </section>
 
     <div class="top">
       <div class="pill" id="upPill" hidden><button id="bHome" data-tl="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
@@ -621,7 +649,7 @@ const HEROES = [
     limb(c, -20, -42, -29, air ? -62 : -28 + s * 4 * p.run, 13, D);
     c.fillStyle = B; blob(c, 0, -34, 27, 27);
     c.fillStyle = L; blob(c, 6, -30, 16, 18);
-    limb(c, 21, -43, 31, air ? -64 : -29 - s * 4 * p.run, 13, B);
+    if (!p.work) limb(c, 21, -43, 31, air ? -64 : -29 - s * 4 * p.run, 13, B);
     c.fillStyle = B; blob(c, -16, -87, 9.5, 9.5); blob(c, 22, -87, 9.5, 9.5);
     c.fillStyle = L; blob(c, -16, -86, 5, 5); blob(c, 22, -86, 5, 5);
     c.fillStyle = B; blob(c, 3, -70, 29, 24);
@@ -642,7 +670,7 @@ const HEROES = [
     limb(c, -14, -42, -22, air ? -58 : -27 + s * 4 * p.run, 10, D);
     c.fillStyle = B; blob(c, 0, -33, 21, 25);
     c.fillStyle = L; blob(c, 6, -29, 12, 17);
-    limb(c, 16, -42, 25, air ? -60 : -28 - s * 4 * p.run, 10, B);
+    if (!p.work) limb(c, 16, -42, 25, air ? -60 : -28 - s * 4 * p.run, 10, B);
     c.fillStyle = B;
     blob(c, -15, -86, 10, 10.5, -0.4); blob(c, 24, -86, 10, 10.5, 0.4);
     c.fillStyle = '#8a5a34'; blob(c, -14.5, -85, 5.2, 5.6, -0.4); blob(c, 23.5, -85, 5.2, 5.6, 0.4);
@@ -772,7 +800,7 @@ const TEXT = {
     setSnd: 'Sounds 0–9', setMissed: n => `Words you missed (${n})`, setN: r => `Words ${r}`, setL: (n, r) => `Level ${n}: ${r}`, lvNote: 'The higher you go, the more alike the wrong answers get and the faster the erasers.', laser: 'Laser', laserTip: 'Jump on the erasers, or hold your finger on one to burn it. Right answers charge the laser.', holdIt: 'Jump on it, or hold it to burn it', holdKey: 'Jump on it, or hold E to fire', closeCall: '+100 Just in time!', laserUp: n => n === 3 ? 'Endless laser!' : 'Stronger laser!', empty0: 'No charge', car: 'By car', carTile: 'Sounds by car', carLong: 'Practise the sounds by car, in Pole Position', carLink: 'Or practise them by car',
     gStart: 'Start here', gCore: 'Levels of 20 words', gMore: 'To review',
     tSounds: 'Sounds', find: 'Search a number or a word', none: 'Nothing matches that.',
-    theory: 'The theory', theorySub: 'How it works', game: 'The game', gameSub: 'The best part', theWords: 'The words', wordsEdit: 'See or edit words', wordsSub: 'From 1 to 100, plus 00 to 09. Swap any for your own.', tapWord: 'Tap a word to change it.', word: 'Word', desc: 'Description', descNote: 'The picture you want to see in your head.', cancel: 'Cancel', listen: 'Listen', reset: 'Back to the original', editN: n => `Number ${n}`,
+    theory: 'The theory', theorySub: 'How it works', game: 'The game', gameSub: 'The best part', pickGame: 'Choose a game', mainSub: 'Jump into the right answer', carSub: 'Practise by car', soon: 'Under construction', soonSub: 'Coming soon', soonTap: 'Not ready yet', theWords: 'The words', wordsEdit: 'See or edit words', wordsSub: 'From 1 to 100, plus 00 to 09. Swap any for your own.', tapWord: 'Tap a word to change it.', word: 'Word', desc: 'Description', descNote: 'The picture you want to see in your head.', cancel: 'Cancel', listen: 'Listen', reset: 'Back to the original', editN: n => `Number ${n}`,
     fits: n => `It fits: this word makes <b>${n}</b>.`, needs: (now, n, s) => `This word makes <b>${now || 'no number'}</b>, not ${n}. For ${n} it needs: ${s}. You can still save it.`, empty: 'Write a word.', taken: n => ` You already use it for ${n}.`,
     asText: 'As text', whole: 'Whole list', textNote: 'One word per line: number, word, then a colon and the description. You can also paste three columns from a spreadsheet. Lines you leave out stay as they are.', resetAll: 'Bring back the whole original list', sure: 'Tap again to erase your changes',
     changed: n => !n ? 'Nothing changed.' : n === 1 ? 'Saved. 1 word changed.' : `Saved. ${n} words changed.`, skipped: n => n === 1 ? ' 1 line didn’t start with a number from the list.' : ` ${n} lines didn’t start with a number from the list.`, restored: 'The original list is back.',
@@ -787,7 +815,7 @@ const TEXT = {
     setSnd: 'Sonidos 0–9', setMissed: n => `Las que fallaste (${n})`, setN: r => `Palabras ${r}`, setL: (n, r) => `Nivel ${n}: ${r}`, lvNote: 'Mientras más subes, más se parecen las respuestas y más rápido van los borradores.', laser: 'Láser', laserTip: 'Cáeles encima a los borradores, o mantén el dedo en uno para quemarlo. Cada acierto carga el láser.', holdIt: 'Cáele encima o quémalo', holdKey: 'Cáele encima, o mantén la E', closeCall: '+100 ¡Por un pelo!', laserUp: n => n === 3 ? '¡Láser sin fin!' : '¡Láser más fuerte!', empty0: 'Sin carga', car: 'En carro', carTile: 'Sonidos en carro', carLong: 'Practicar los sonidos en carro, con Pole Position', carLink: 'O practícalos en carro',
     gStart: 'Empieza por aquí', gCore: 'Niveles de 20 palabras', gMore: 'Para repasar',
     tSounds: 'Sonidos', find: 'Busca un número o una palabra', none: 'No hay nada con eso.',
-    theory: 'La teoría', theorySub: 'Cómo funciona', game: 'El juego', gameSub: 'La mejor parte', theWords: 'Las palabras', wordsEdit: 'Ver o editar palabras', wordsSub: 'Del 1 al 100, más del 00 al 09. Cambia las que quieras por las tuyas.', tapWord: 'Toca una palabra para cambiarla.', word: 'Palabra', desc: 'Descripción', descNote: 'La imagen que quieres ver en tu mente.', cancel: 'Cancelar', listen: 'Escuchar', reset: 'Volver a la original', editN: n => `Número ${n}`,
+    theory: 'La teoría', theorySub: 'Cómo funciona', game: 'El juego', gameSub: 'La mejor parte', pickGame: 'Elige un juego', mainSub: 'Salta a la respuesta correcta', carSub: 'Practica en carro', soon: 'En construcción', soonSub: 'Muy pronto', soonTap: 'Aún no está listo', theWords: 'Las palabras', wordsEdit: 'Ver o editar palabras', wordsSub: 'Del 1 al 100, más del 00 al 09. Cambia las que quieras por las tuyas.', tapWord: 'Toca una palabra para cambiarla.', word: 'Palabra', desc: 'Descripción', descNote: 'La imagen que quieres ver en tu mente.', cancel: 'Cancelar', listen: 'Escuchar', reset: 'Volver a la original', editN: n => `Número ${n}`,
     fits: n => `Coincide: esta palabra da <b>${n}</b>.`, needs: (now, n, s) => `Esta palabra ${now ? `da <b>${now}</b>` : 'no da ningún número'}, no ${n}. Para ${n} necesita: ${s}. Igual puedes guardarla.`, empty: 'Escribe una palabra.', taken: n => ` Ya la usas para el ${n}.`,
     asText: 'Como texto', whole: 'Toda la lista', textNote: 'Una palabra por línea: número, palabra, dos puntos y la descripción. También puedes pegar tres columnas de una hoja de cálculo. Las líneas que no pongas quedan como están.', resetAll: 'Recuperar toda la lista original', sure: 'Toca otra vez para borrar tus cambios',
     changed: n => !n ? 'No hubo cambios.' : n === 1 ? 'Guardado. 1 palabra cambiada.' : `Guardado. ${n} palabras cambiadas.`, skipped: n => n === 1 ? ' 1 línea no empezaba con un número de la lista.' : ` ${n} líneas no empezaban con un número de la lista.`, restored: 'Volvió la lista original.',
@@ -838,7 +866,7 @@ function tone(f, d, type = 'triangle', v = 0.12, to = 0, at = 0) {
 }
 const SFX = {
   jump: () => tone(300, 0.13, 'triangle', 0.09, 620), good: n => { const b = 523 * Math.pow(1.0595, Math.min(n, 12)); tone(b, 0.12); tone(b * 1.26, 0.12, 'triangle', 0.12, 0, 0.08); tone(b * 1.5, 0.24, 'triangle', 0.12, 0, 0.16); },
-  bad: () => tone(230, 0.24, 'sine', 0.16, 110), stomp: () => { tone(420, 0.12, 'square', 0.05, 120); tone(170, 0.12, 'triangle', 0.12, 70); }, zap: () => { tone(900, 0.2, 'sawtooth', 0.05, 90); tone(150, 0.22, 'triangle', 0.14, 45); }, dry: () => { tone(190, 0.07, 'square', 0.03, 120); tone(150, 0.09, 'square', 0.03, 90, 0.1); }, power: () => [392, 587, 880].forEach((f, i) => tone(f, 0.16, 'square', 0.035, f * 1.5, 0.25 + i * 0.09)), end: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.12, 0, i * 0.12))
+  bad: () => tone(230, 0.24, 'sine', 0.16, 110), knock: () => { tone(240, 0.06, 'square', 0.05, 110); tone(105, 0.13, 'triangle', 0.18, 60); }, stomp: () => { tone(420, 0.12, 'square', 0.05, 120); tone(170, 0.12, 'triangle', 0.12, 70); }, zap: () => { tone(900, 0.2, 'sawtooth', 0.05, 90); tone(150, 0.22, 'triangle', 0.14, 45); }, dry: () => { tone(190, 0.07, 'square', 0.03, 120); tone(150, 0.09, 'square', 0.03, 90, 0.1); }, power: () => [392, 587, 880].forEach((f, i) => tone(f, 0.16, 'square', 0.035, f * 1.5, 0.25 + i * 0.09)), end: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.12, 0, i * 0.12))
 };
 /* The laser's own sound, for as long as it is held */
 let buzz = null;
@@ -875,14 +903,14 @@ const markHTML = w => decode(w).map(u => u.d !== null ? `<em>${esc(u.t)}</em>` :
 const setName = k => k === 'snd' ? t('setSnd') : k === 'missed' ? t('setMissed')(save.missed.length) : LEVELS.includes(k) ? t('setL')(LEVELS.indexOf(k) + 1, k) : t('setN')(k);
 const known = list => list.length ? list.reduce((a, p) => a + Math.min(save.level[p.id] || 0, 2), 0) / (list.length * 2) : 0;
 
-/* Pages: home > menu (choose how to play) > play. Sheets open on top and remember the way back. */
+/* Pages: home > games (choose one of three) > menu (choose how to play) > play. Sheets open on top and remember the way back. */
 let phase = 'home', sheet = null, trail = [], resumeAfter = false;
 function show(p) {
   phase = p;
   $('pMenu').hidden = p !== 'menu'; $('pPlay').hidden = p !== 'play'; $('pPause').hidden = p !== 'pause'; $('pDone').hidden = p !== 'done';
-  const front = p === 'home' || p === 'menu';
-  $('title').hidden = $('pick').hidden = $('langs').hidden = !front; $('cards').hidden = p !== 'home'; $('upPill').hidden = p !== 'menu';
-  $('ground').classList.toggle('low', p === 'home');
+  const front = p === 'home' || p === 'menu' || p === 'games'; if (p === 'games') opened = clock;
+  $('langs').hidden = !front; $('title').hidden = $('pick').hidden = !front || p === 'games'; $('cards').hidden = p !== 'home'; $('games').hidden = p !== 'games'; $('upPill').hidden = p !== 'menu' && p !== 'games';
+  $('ground').classList.toggle('low', p === 'home' || p === 'games');
   $('stats').hidden = front || p === 'done'; $('board').hidden = p !== 'play' && p !== 'pause';
   $('bPause').hidden = $('bWords').hidden = p !== 'play'; const z = !!G && G.mode === 'foes'; $('tZ').hidden = !z; $('tZ').parentElement.classList.toggle('four', z);
   letGo(); resize(); paint(); guard();
@@ -926,7 +954,7 @@ let guarded = false;
 const atHome = () => phase === 'home' && !sheet;
 function guard() { if (!atHome() && !guarded) { guarded = true; try { history.pushState({ peg: 1 }, ''); } catch (e) { guarded = false; } } }
 function goUp() {
-  if (sheet) upSheet(); else if (phase === 'play') pause(); else if (phase === 'menu') show('home'); else if (phase !== 'home') { G = null; signs = []; foes = []; show('menu'); }
+  if (sheet) upSheet(); else if (phase === 'play') pause(); else if (phase === 'menu') show('games'); else if (phase === 'games') show('home'); else if (phase !== 'home') { G = null; signs = []; foes = []; show('menu'); }
 }
 addEventListener('popstate', () => { guarded = false; goUp(); guard(); });
 function closeSheet() {
@@ -1244,7 +1272,8 @@ function sign(c, o) { // o: x,y,w,h,text,a,lift,fall,state,pegY,s,alpha,tag
 }
 const keysOnly = !matchMedia('(any-pointer: coarse)').matches;
 function draw() {
-  scenery(cx, W, H, floor, S, G && phase !== 'menu' && phase !== 'home' ? G.sky : 0.06, clock, (phase === 'menu' || phase === 'home') && phase);
+  scenery(cx, W, H, floor, S, G && phase !== 'menu' && phase !== 'home' && phase !== 'games' ? G.sky : 0.06, clock, phase === 'games' ? 'home' : (phase === 'menu' || phase === 'home') && phase);
+  if (phase === 'games') return drawDoors();
   const blink = clock % 3.4 < 0.13;
   if (phase === 'menu' || phase === 'home') {
     const pw = Math.min(W, 520), x0 = (W - pw) / 2, tall = phase === 'home' ? Math.min(128, H * 0.21) : Math.min(92, H * 0.3), py = floor - tall * 1.25;
@@ -1507,14 +1536,118 @@ $('sTheory').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.glide) glide('.' + d.glide); else if (d.jump) jumpTo('.' + d.jump, true); else if (d.to) { indexOpen(false); jumpTo(`[data-go="${d.to}"]`); site.focus({ preventScroll: true }); } else if (d.digit) toDigit(+d.digit);
   else if ('words' in d || b.id === 'bList') { indexOpen(false); openWords(); } else if (d.word) { $('gIn').value = d.word; tryWord(d.word); }
-  else if ('race' in d) openRace();
+  else if ('race' in d) openRace(true);
   else if (b.id === 'nOut') { prime(); const p = BY_ID[slideWord]; say(p.w, p); }
   else if (b.id === 'sMenu') indexOpen($('sIndex').hidden);
-  else if (b.id === 'sPlay') { const back = G && phase !== 'home' && phase !== 'menu'; closeSheet(); if (!back) { wakeAudio(); prime(); show('menu'); } }
+  else if (b.id === 'sPlay') { const back = G && !['home', 'games', 'menu'].includes(phase); closeSheet(); if (!back) { wakeAudio(); prime(); show('games'); } }
   else if (b.id === 'bStart') { G = null; resumeAfter = false; phase = 'menu'; closeSheet(); save.set = 'snd'; save.dir = 'fwd'; keep(); wakeAudio(); prime(); startRound(); }
 });
 function openTheory() { openSheet('sTheory'); indexOpen(false); scenes = []; paintSite(); site.scrollTop = 0; seen = 0; site.focus({ preventScroll: true }); }
 addEventListener('resize', () => { if (sheet === 'sTheory' && !(document.activeElement && document.activeElement.tagName === 'INPUT')) requestAnimationFrame(() => sizeSite()); });
+
+/* ---------- The three games. Each card shows a small live version of its own game ---------- */
+const ease = v => v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v);
+/* 1. The main game plays itself: a number, the right sign, an eraser burnt. With the character the player chose. */
+/* Where the player's finger is */
+function finger(c, x, y, s, a, col) { if (a <= 0) return; const R = 15 * s * (1.5 - 0.5 * a); c.globalAlpha = a; c.fillStyle = col; blob(c, x, y, R, R); c.strokeStyle = '#fff'; c.lineWidth = 2.4 * s; c.beginPath(); c.arc(x, y, R, 0, 7); c.stroke(); c.globalAlpha = 1; }
+const DEMO = [['14', ['52', '32', '14']], ['52', ['52', '14', '32']], ['32', ['14', '32', '52']]];
+function doorMain(c, w, h, t) {
+  const T = 6.8, n = Math.floor(t / T), u = t - n * T, [num, order] = DEMO[n % 3], r = order.indexOf(num), was = n ? DEMO[(n - 1) % 3][1].indexOf(DEMO[(n - 1) % 3][0]) : 1;
+  const s = Math.min(h / 271, w / 330), fl = h - 15 * s; scenery(c, w, h, fl, s, 0.06, t + 9);
+  const fw = Math.min(w - 12 * s, 470 * s), x0 = (w - fw) / 2, m = 20 * s, gap = 9 * s, sw = (fw - m * 2 - gap * 2) / 3, sh = 50 * s, y = fl - 120 * s - sh, beam = y - 28 * s, at = i => x0 + m + i * (sw + gap) + sw / 2;
+  const go = 1.25, walk = Math.abs(at(r) - at(was)) / (430 * s), hit = go + walk + 0.07, v = u - hit;
+  // the number
+  const pw = 78 * s, ph = 38 * s, ny = Math.max(7, 13 * s), up = ease(u / 0.3) * (1 - ease((u - T + 0.3) / 0.3)); c.save(); c.globalAlpha = up; c.fillStyle = '#113b39'; c.beginPath(); c.roundRect(w / 2 - pw / 2, ny, pw, ph, 11 * s); c.fill(); c.fillStyle = v > 0 ? '#ffc93c' : '#fff'; c.font = `700 ${25 * s}px ${PEGFONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(num, w / 2, ny + ph / 2 + 1.5 * s); c.restore();
+  // the signs
+  rack(c, x0, x0 + fw, beam, fl, s);
+  order.forEach((id, i) => { const drop = Math.max(0, 1 + i * 0.25 - u * 4.2), ok = i === r && v > 0, out = 1 - ease((u - T + 0.35) / 0.3); sign(c, { x: at(i) - sw / 2, y: y - Math.pow(Math.min(1, drop), 2) * 60 * s, w: sw, h: sh, s, text: BY_ID[id].w, pegY: beam, state: ok ? 'ok' : '', a: ok ? 0.2 * Math.exp(-2.4 * v) * Math.sin(9 * v) : 0, lift: ok ? -15 * s * Math.exp(-7 * v) : 0, alpha: (1 - Math.min(1, drop)) * out * (v > 0 && !ok ? 0.4 : 1) }); });
+  finger(c, at(r), y + sh / 2, s, ease((u - go + 0.24) / 0.16) * (1 - ease((u - go - 0.08) / 0.2)), 'rgba(19,43,51,.3)');
+  // the eraser comes from the far side; a finger holds it, and the eyes burn it for as long as it does
+  const side = at(r) > w / 2 ? -1 : 1, in0 = 3.15, burn = 4.25, dead = 4.95, ex0 = side < 0 ? x0 - 34 * s : x0 + fw + 34 * s, far = ex0 - side * (Math.min(u, burn) - in0) * 74 * s - side * Math.max(0, Math.min(u, dead) - burn) * 9 * s, hot = u > burn && u < dead;
+  if (u > in0 && u < dead) drawEraser(c, far + (hot ? Math.sin(t * 90) * 1.6 * s : 0), fl + 1, 40 * s * (1 - Math.max(0, u - burn) * 0.4), hot ? t * 3 : t, false, -side);
+  finger(c, far, fl - 20 * s, s * 1.35, ease((u - burn + 0.2) / 0.16) * (1 - ease((u - dead) / 0.2)), 'rgba(255,255,255,.28)');
+  // the hero
+  const k = 74 * s, moving = u > go && u < go + walk, x = at(was) + (at(r) - at(was)) * Math.max(0, Math.min(1, walk ? (u - go) / walk : 1)), dir = u > in0 + 0.35 ? side : Math.sign(at(r) - at(was)) || 1;
+  let fy = 0, air = 0; if (v > -0.07 && v <= 0) { fy = -46 * s * (1 + v / 0.07); air = -1; } else if (v > 0 && v < 0.15) { fy = -46 * s * (1 - v / 0.15); air = 1; } else if (v > 0.3 && v < 1.2) { fy = -Math.abs(Math.sin((v - 0.3) / 0.45 * Math.PI)) * 15 * s; air = fy < -3 * s ? -1 : 0; }
+  c.fillStyle = 'rgba(8,35,32,.25)'; blob(c, x, fl + 1, 25 * s * (1 + fy / (160 * s)), 4 * s);
+  drawHero(c, save.hero, x, fl + fy, k, { t, walk: moving ? u * 13 : 0, run: moving ? 1 : 0, air, mood: v > 0 && u < in0 || u > dead ? 'happy' : '', blink: t % 3.4 < 0.13 }, dir);
+  if (hot) {
+    const X = far, Y = fl - 20 * s, wd = 2.9 * s * (0.88 + 0.12 * Math.sin(t * 47)); c.lineCap = 'round';
+    for (const [a, b] of HEROES[save.hero].eyes) { const X0 = x + a * dir * k / 100, Y0 = fl + b * k / 100; for (const [q, col, o] of [[4.2, '#ff5a45', 0.22], [2, '#ff5a45', 0.85], [0.8, '#fff', 1]]) { c.globalAlpha = o; c.strokeStyle = col; c.lineWidth = wd * q; c.beginPath(); c.moveTo(X0, Y0); c.lineTo(X, Y); c.stroke(); } c.globalAlpha = 0.95; c.fillStyle = '#ff5a45'; blob(c, X0, Y0, 3.4 * k / 100, 3.7 * k / 100); }
+    c.globalAlpha = 0.5; c.fillStyle = '#ff5a45'; const R = wd * (5 + Math.sin(t * 40)); blob(c, X, Y, R, R); c.globalAlpha = 1; c.fillStyle = '#fff'; blob(c, X, Y, R * 0.42, R * 0.42);
+  }
+  const q = u - dead; if (q > 0 && q < 0.7) for (let i = 0; i < 12; i++) { const a = i * 2.4, sp = (55 + i * 37 % 60) * s; c.globalAlpha = Math.min(1, (0.7 - q) * 2.4); c.fillStyle = ['#f2788f', '#fff', '#4d6fb3'][i % 3]; blob(c, far + Math.cos(a) * sp * q, fl - 20 * s + (Math.sin(a) * sp - 70 * s) * q + 230 * s * q * q, (2 + i % 3) * s, (2 + i % 3) * s); } c.globalAlpha = 1;
+}
+/* 2. The car game: the road comes at you, and the car picks the lane of the right digit */
+const LAPS = [['L', '5', ['1', '5', '2']], ['M', '3', ['8', '6', '3']], ['T', '1', ['1', '4', '9']], ['S', '6', ['7', '6', '2']]];
+function racer(c, x, y, k, lean) {
+  c.save(); c.translate(x, y); c.scale(k, k); c.fillStyle = 'rgba(0,0,0,.32)'; blob(c, 0, 1, 50, 7); c.rotate(lean);
+  const box = (col, a, b, w, h, r) => { c.fillStyle = col; c.beginPath(); c.roundRect(a, b, w, h, r); c.fill(); };
+  box('#1b1d2a', -37, -38, 13, 18, 4); box('#1b1d2a', 24, -38, 13, 18, 4); // front wheels
+  c.fillStyle = '#c71f2b'; c.beginPath(); c.moveTo(-9, -52); c.lineTo(9, -52); c.lineTo(20, -22); c.lineTo(-20, -22); c.fill();
+  c.fillStyle = '#132b33'; blob(c, 0, -34, 13, 9); c.fillStyle = '#ffc93c'; blob(c, 0, -41, 9.5, 9.5); box('#132b33', -7, -43, 14, 4.5, 2);
+  box('#e8303c', -25, -30, 50, 25, 8); box('#1b1d2a', -50, -31, 23, 32, 6); box('#1b1d2a', 27, -31, 23, 32, 6); box('#3a3e55', -45, -25, 5, 20, 2.5); box('#3a3e55', 32, -25, 5, 20, 2.5);
+  box('#e8303c', -36, -37, 72, 9, 3); box('#fff', -10, -37, 20, 9, 0); box('#a5141f', -36, -37, 5, 17, 2); box('#a5141f', 31, -37, 5, 17, 2); box('#ff8a3c', -5, -14, 10, 6, 2); c.restore();
+}
+function doorCar(c, w, h, t) {
+  const T = 2.9, n = Math.floor(t / T), u = t / T - n, [ask, ans, row] = LAPS[n % 4], prev = n ? LAPS[(n - 1) % 4] : null, lane = row.indexOf(ans) - 1, last = prev ? prev[2].indexOf(prev[1]) - 1 : 0;
+  const hz = h * 0.43, D = h - hz, R = Math.min(w * 0.46, D * 1.3), bend = Math.sin(t * 0.55), mid = v => w / 2 + bend * w * 0.13 * (1 - v) * (1 - v), g = c.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, '#2446d8'); g.addColorStop(1, '#9ad4ff'); c.fillStyle = g; c.fillRect(0, 0, w, hz + 1);
+  const px = w * 0.56 - bend * w * 0.05, m = Math.min(hz * 0.72, w * 0.26); // the mountain, further off than the road
+  c.fillStyle = '#7086d8'; c.beginPath(); c.moveTo(px - m * 3.1, hz); c.lineTo(px - m * 1.9, hz - m * 0.42); c.lineTo(px - m * 0.7, hz); c.moveTo(px + m * 0.6, hz); c.lineTo(px + m * 2, hz - m * 0.5); c.lineTo(px + m * 3.6, hz); c.fill();
+  c.fillStyle = '#4b57b8'; c.beginPath(); c.moveTo(px - m * 1.7, hz + 1); c.lineTo(px - m * 0.22, hz - m); c.lineTo(px + m * 0.22, hz - m); c.lineTo(px + m * 1.7, hz + 1); c.fill();
+  c.fillStyle = '#fff'; c.beginPath(); c.moveTo(px - m * 0.22, hz - m); c.lineTo(px + m * 0.22, hz - m); c.lineTo(px + m * 0.62, hz - m * 0.73); c.lineTo(px + m * 0.3, hz - m * 0.66); c.lineTo(px + m * 0.05, hz - m * 0.78); c.lineTo(px - m * 0.25, hz - m * 0.62); c.lineTo(px - m * 0.62, hz - m * 0.73); c.fill();
+  const px1 = 1 / c.getTransform().a; // slices end on whole pixels, so no seams show between them
+  for (let y = Math.round(hz / px1) * px1, st; y < h; y += st) { // the road, one slice at a time
+    const v = Math.max(0, y - hz) / D + 0.012; st = Math.max(1, Math.round(v * 2.2 / px1)) * px1; const z = 1 / v, on = v < 0.07 ? 0 : Math.floor(z * 1.5 + t * 4.4) & 1, a = R * v, X = mid(v), S1 = st;
+    c.fillStyle = on ? '#2fae4d' : '#28a045'; c.fillRect(0, y, w, S1); c.fillStyle = on ? '#e8303c' : '#fff'; c.fillRect(X - a * 1.13, y, a * 2.26, S1); c.fillStyle = on ? '#474c66' : '#42475f'; c.fillRect(X - a, y, a * 2, S1);
+    if (on) { c.fillStyle = 'rgba(255,255,255,.75)'; c.fillRect(X - a / 3 - a * 0.018, y, a * 0.036, S1); c.fillRect(X + a / 3 - a * 0.018, y, a * 0.036, S1); }
+  }
+  const z = 9.2 - 8.45 * u, v = 1 / z, now = last + (lane - last) * ease((u - 0.24) / 0.3), cv = 0.83, gate = () => { // the three answers over the road
+    const a = R * v, X = mid(Math.min(1, v)), y = hz + D * v, ph = a * 0.5, top = y - a * 1.14; c.globalAlpha = Math.max(0, Math.min(1, (8.6 - z) / 1.4, (1.32 - v) / 0.24));
+    c.fillStyle = '#d7dcee'; c.fillRect(X - a * 1.2, top, a * 0.07, y - top); c.fillRect(X + a * 1.13, top, a * 0.07, y - top); c.fillStyle = '#0e1430'; c.fillRect(X - a * 1.2, top - a * 0.05, a * 2.4, a * 0.1); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `700 ${a * 0.36}px ${PEGFONT}`;
+    row.forEach((d, i) => { const bx = X + (i - 1) * a * 0.745 - a * 0.35, right = i === lane + 1, done = right && z < 1.75; c.fillStyle = done ? '#22834a' : '#131b42'; c.fillRect(bx, top, a * 0.7, ph); c.strokeStyle = done ? '#fff' : Math.abs(now - (i - 1)) < 0.4 ? '#ffc93c' : 'rgba(255,255,255,.4)'; c.lineWidth = Math.max(0.6, a * 0.03); c.strokeRect(bx, top, a * 0.7, ph); c.fillStyle = '#fff'; c.fillText(d, bx + a * 0.35, top + ph * 0.54); }); c.globalAlpha = 1;
+  };
+  if (v < cv) gate();
+  const A = R * cv, slide = ease((u - 0.24) / 0.3) * (1 - ease((u - 0.24) / 0.3)) * 4; racer(c, mid(cv) + now * A * 0.667, hz + D * cv + Math.sin(t * 38) * 0.5, A * 0.6 / 100, (lane - last) * slide * 0.07);
+  if (v >= cv) gate();
+  const bh = Math.min(30, h * 0.22), bw = bh * 1.35, by = Math.max(9, h * 0.06); c.fillStyle = '#0e1430'; c.beginPath(); c.roundRect(w / 2 - bw / 2, by, bw, bh, bh * 0.28); c.fill(); c.fillStyle = '#fff'; c.font = `700 ${bh * 0.68}px ${PEGFONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ask, w / 2, by + bh * 0.54);
+}
+/* 3. The unfinished one: somebody is still hammering its sign into the ground. A tap makes them hurry. */
+let hurry = 0, thanked = -9;
+const BLOW = 1.05;
+function doorNew(c, w, h, t) {
+  const s = Math.min(h / 116, w / 150), fl = h - 14 * s, who = save.hero === 2 ? 3 : 2, z = 76 * s, k = z / 100, n = Math.floor(t / BLOW), q = t / BLOW - n, i = n % 5, x = w / 2 - 36 * s, px = w / 2 + 26 * s;
+  c.fillStyle = '#ffc93c'; c.fillRect(0, 0, w, h); c.fillStyle = '#f6bb2a'; hills(c, w, fl, 74 * s, 0.017 / s, 60, '#f6bb2a');
+  c.fillStyle = '#132b33'; c.fillRect(0, fl, w, h - fl); c.fillStyle = '#ffc93c'; for (let a = -20 * s; a < w + 20 * s; a += 22 * s) { c.beginPath(); c.moveTo(a, h); c.lineTo(a + 11 * s, h); c.lineTo(a + 11 * s + (h - fl), fl); c.lineTo(a + h - fl, fl); c.fill(); } c.fillStyle = '#132b33'; c.fillRect(0, fl, w, 2.2 * s);
+  // each blow drives the post in a little; after five it jumps back out
+  const hitAt = 0.8, blows = i + (q > hitAt ? 1 : 0), since = (q > hitAt ? q - hitAt : q + 1 - hitAt) * BLOW, back = i === 0 && n > 0 && q <= hitAt ? Math.min(1, q / 0.34) : 1, spring = 1 + 2.7 * Math.pow(back - 1, 3) + 1.7 * Math.pow(back - 1, 2), sink = (i === 0 && n > 0 && q <= hitAt ? 5 * (1 - spring) : blows) * 2.4 * s, H = 55 * s, top = fl - H + sink, shake = 0.11 * Math.exp(-7 * since) * Math.sin(38 * since);
+  // cone
+  const kx = w / 2 + 61 * s; c.fillStyle = '#e4532f'; c.beginPath(); c.roundRect(kx - 11 * s, fl - 4 * s, 22 * s, 4.5 * s, 2 * s); c.fill(); c.fillStyle = '#ff6b4a'; c.beginPath(); c.moveTo(kx - 2.5 * s, fl - 27 * s); c.lineTo(kx + 2.5 * s, fl - 27 * s); c.lineTo(kx + 8.5 * s, fl - 4 * s); c.lineTo(kx - 8.5 * s, fl - 4 * s); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(kx - 4.4 * s, fl - 19.5 * s); c.lineTo(kx + 4.4 * s, fl - 19.5 * s); c.lineTo(kx + 6.1 * s, fl - 13 * s); c.lineTo(kx - 6.1 * s, fl - 13 * s); c.fill();
+  // post and board
+  c.save(); c.beginPath(); c.rect(0, 0, w, fl); c.clip(); c.translate(px, fl); c.rotate(shake); c.fillStyle = '#7a4d30'; c.beginPath(); c.roundRect(-4 * s, -H + sink, 8 * s, H + 10 * s, 2.5 * s); c.fill();
+  c.fillStyle = '#b9d0d2'; c.beginPath(); c.roundRect(-21 * s, -H + sink + 11 * s, 42 * s, 34 * s, 7 * s); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.roundRect(-21 * s, -H + sink + 8 * s, 42 * s, 34 * s, 7 * s); c.fill(); c.fillStyle = '#132b33'; c.font = `700 ${25 * s}px ${PEGFONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 0, -H + sink + 26.5 * s); c.restore();
+  // the builder: hat on, one arm for the hammer
+  const [ax, ay] = who === 2 ? [21, -43] : [16, -42], sq = q > hitAt ? 0.5 * Math.exp(-14 * (q - hitAt) * BLOW) : 0, X0 = x + ax * k, Y0 = fl + ay * k, L = Math.hypot(px - X0, 1) * 1.02, low = Math.asin(Math.max(-0.95, Math.min(0.6, (top - 5 * s - Y0) / L))), high = -1.33;
+  const a = q < 0.5 ? low + (high - low) * ease(q / 0.5) : q < 0.68 ? high - 0.1 * Math.sin((q - 0.5) / 0.18 * Math.PI) : q < hitAt ? high + (low - high) * Math.pow((q - 0.68) / (hitAt - 0.68), 2) : low - 0.16 * Math.sin(Math.min(1, (q - hitAt) / 0.16) * Math.PI);
+  c.fillStyle = 'rgba(80,50,0,.2)'; blob(c, x, fl, 25 * k, 3 * s);
+  c.save(); c.translate(X0, Y0); c.rotate(a); c.strokeStyle = '#a8703f'; c.lineWidth = 4.6 * s; c.lineCap = 'round'; c.beginPath(); c.moveTo(L * 0.34, 0); c.lineTo(L * 0.98, 0); c.stroke(); c.fillStyle = '#39505a'; c.beginPath(); c.roundRect(L - 5.5 * s, -8.5 * s, 11 * s, 19 * s, 3 * s); c.fill(); c.fillStyle = '#5d7884'; c.fillRect(L - 5.5 * s, -8.5 * s, 11 * s, 5 * s); limb(c, 0, 0, L * 0.42, 0, 12.5 * k, who === 2 ? '#8a5a3c' : '#dba35c'); c.restore(); // up behind the head, so the face stays in view
+  drawHero(c, who, x, fl, z, { t, work: true, sq, mood: clock - thanked < 1.6 ? 'happy' : '', blink: t % 2.9 < 0.12 });
+  c.save(); c.translate(x, fl); c.scale(k * (1 + sq * 0.18), k * (1 - sq * 0.18)); const hx = who === 2 ? 3 : 4, hy = who === 2 ? -86 : -84; c.fillStyle = '#ff6b4a'; c.beginPath(); c.moveTo(hx - 21, hy); c.bezierCurveTo(hx - 21, hy - 27, hx + 21, hy - 27, hx + 21, hy); c.fill(); c.fillStyle = '#ffb09c'; c.beginPath(); c.roundRect(hx - 4, hy - 21.5, 8, 20, 3); c.fill(); c.fillStyle = '#d9482b'; c.beginPath(); c.roundRect(hx - 25, hy - 3, 57, 6.5, 3.2); c.fill(); c.restore();
+  if (since < 0.2) { c.strokeStyle = '#fff'; c.lineWidth = 2.6 * s; c.lineCap = 'round'; for (let j = 0; j < 6; j++) { const b = -2.9 + j * 0.52, r0 = (7 + since * 50) * s, r1 = r0 + 8 * s * (1 - since / 0.2); c.beginPath(); c.moveTo(px + Math.cos(b) * r0, top - 2 * s + Math.sin(b) * r0); c.lineTo(px + Math.cos(b) * r1, top - 2 * s + Math.sin(b) * r1); c.stroke(); } }
+}
+const doors = [...document.querySelectorAll('#games canvas')].map((cv, i) => ({ cv, c: cv.getContext('2d'), w: 0, h: 0, k: 1, art: [doorMain, doorCar, doorNew][i] }));
+let opened = 0; // when the page came up, so that every game starts from its beginning
+function drawDoors() {
+  const t = Math.max(0, clock - opened);
+  for (const [i, d] of doors.entries()) if (d.w) { d.c.setTransform(d.k, 0, 0, d.k, 0, 0); d.c.globalAlpha = 1; d.art(d.c, d.w, d.h, STILL.matches ? [2.3, 1.75, 0.5][i] : i === 2 ? t + hurry : t); }
+}
+new ResizeObserver(() => { for (const d of doors) { const w = d.cv.clientWidth, h = d.cv.clientHeight, k = Math.min(devicePixelRatio || 1, 2); if (!w || !h) continue; Object.assign(d, { w, h, k }); d.cv.width = Math.round(w * k); d.cv.height = Math.round(h * k); } if (phase === 'games') drawDoors(); }).observe($('games'));
+/* Tapping the unfinished one: a blow of the hammer right now, the card rattles on its pin, and it says so */
+function knock() {
+  wakeAudio(); const q = ((clock - opened + hurry) / BLOW) % 1; hurry += (q < 0.7 ? 0.7 - q : 1.7 - q) * BLOW; thanked = clock; setTimeout(() => SFX.knock(), 90);
+  if (!STILL.matches && $('gNew').animate) $('gNew').animate([2.4, 6, 0.2, 4, 1.6, 2.4].map(a => ({ transform: `rotate(${a}deg)` })), { duration: 850, easing: 'ease-out' });
+  const s = $('soonSub'); s.textContent = t('soonTap'); clearTimeout(knock.t); knock.t = setTimeout(() => s.textContent = t('soonSub'), 2400);
+}
 
 /* ---------- Sets, word list, own pictures ---------- */
 function paintSets() {
@@ -1523,14 +1656,14 @@ function paintSets() {
 const step = (k, i) => `<button data-set="${k}" aria-pressed="${k === save.set}" aria-label="${setName(k)}" style="--h:${i};--k:${known(SETS[k]())}"><b class="big">${i + 1}</b><span>${k}</span></button>`;
   $('setsBody').innerHTML = `<p class="label">${t('gStart')}</p><div class="sets">${tile('snd')}<button data-race><b>${CAR}${t('carTile')}</b><small>Pole Position</small></button></div><p class="label">${t('gCore')}</p><div class="stairs">${LEVELS.map(step).join('')}</div><p class="note">${t('lvNote')}</p>` + group('gMore', ['missed', '00–09', '1–100', '00–100']);
 }
-/* Pole Position, the car game next door, opened as it is inside this one to drill the sounds. Nothing in it is changed: its own Sounds button gets pressed, and the drill it had before comes back on leaving. */
+/* Pole Position, the car game next door, opened as it is inside this one. Nothing in it is changed. From its own card it opens the way it was left. From the sounds buttons, its own Sounds button gets pressed, and the drill it had before comes back on leaving. */
 const CAR = '<svg class="car" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16v-3.500l2-1 2.2-4.300A2 2 0 0 1 9 6h6a2 2 0 0 1 1.8 1.200L19 11.500l2 1V16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM5.5 11.500h13M7 17v2M17 17v2"/></svg>';
 const CAR_PREFS = 'pole_pos_phonetic_82_prefs_v1';
-let carMode = null;
-function openRace() { hush(); if (sheet) swap('sRace'); else { openSheet('sRace'); startRace(); } }
+let carMode = null, carSounds = true;
+function openRace(sounds) { hush(); carSounds = sounds; if (sheet) swap('sRace'); else { openSheet('sRace'); startRace(); } }
 function startRace() {
-  const had = read(CAR_PREFS), f = document.createElement('iframe'); carMode = had && had.mode; f.title = 'Pole Position'; f.allow = 'autoplay';
-  f.onload = () => { try { f.contentDocument.querySelector('[data-mode=phonetic]').click(); f.contentWindow.focus(); } catch (e) {} };
+  const had = read(CAR_PREFS), f = document.createElement('iframe'); carMode = carSounds && had && had.mode; f.title = 'Pole Position'; f.allow = 'autoplay';
+  f.onload = () => { try { if (carSounds) f.contentDocument.querySelector('[data-mode=phonetic]').click(); f.contentWindow.focus(); } catch (e) {} };
   f.src = '../pole-position/index.html'; $('race').replaceChildren(f);
 }
 function endRace() { if (sheet !== 'sRace') return; $('race').replaceChildren(); const now = read(CAR_PREFS); if (now && carMode && now.mode === 'phonetic') { now.mode = carMode; write(CAR_PREFS, now); } }
@@ -1592,11 +1725,12 @@ function choice(id, set) { const go = e => { const b = e.target.closest('button'
 choice('dirs', d => save.dir = d.v); choice('modes', d => save.mode = d.v); choice('langs', d => save.lang = d.lang);
 on('bPlay', () => startRound()); on('bAgain', () => startRound(G.only)); on('bMenu', () => { G = null; show('menu'); }); on('bQuit', () => { G = null; signs = []; foes = []; show('menu'); });
 on('bResume', () => show('play')); on('bPause', pause); on('bSet', () => { openSheet('sSets'); paintSets(); });
-on('bTheory', openTheory); on('bPauseTheory', openTheory); on('bGame', () => { wakeAudio(); prime(); show('menu'); }); on('bHome', () => show('home'));
-on('bWords', openWords); on('bRace', openRace);
+on('bTheory', openTheory); on('bPauseTheory', openTheory); on('bGame', () => { wakeAudio(); prime(); show('games'); }); on('bHome', () => show(phase === 'menu' ? 'games' : 'home'));
+on('gMain', () => { wakeAudio(); prime(); show('menu'); }); on('gCar', () => openRace(false)); on('gNew', knock);
+on('bWords', openWords); on('bRace', () => openRace(true));
 on('bSound', () => { save.sound = !save.sound; keep(); if (save.sound) { wakeAudio(); SFX.good(0); } else hush(); paint(); });
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { upSheet(); }));
-$('setsBody').addEventListener('click', e => { if (e.target.closest('[data-race]')) return openRace(); const b = e.target.closest('[data-set]'); if (b && !b.disabled) { save.set = b.dataset.set; keep(); closeSheet(); } });
+$('setsBody').addEventListener('click', e => { if (e.target.closest('[data-race]')) return openRace(true); const b = e.target.closest('[data-set]'); if (b && !b.disabled) { save.set = b.dataset.set; keep(); closeSheet(); } });
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.v; $('find').value = ''; paintWords(); } });
 $('find').addEventListener('input', paintWords);
 $('rows').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) openWord(b.dataset.id); });
@@ -1629,9 +1763,10 @@ addEventListener('keydown', e => {
   if (sheet) { if (k === 'escape') upSheet(); return; }
   if (k === 'm' && !e.repeat) return $('bSound').click();
   if (phase !== 'play') {
-    if (k === 'enter' && !btn) $({ home: 'bGame', menu: 'bPlay', pause: 'bResume', done: 'bNext' }[phase]).click();
+    if (k === 'enter' && !btn) $({ home: 'bGame', games: 'gMain', menu: 'bPlay', pause: 'bResume', done: 'bNext' }[phase]).click();
     else if (phase === 'pause' && (k === 'p' || k === 'escape')) show('play');
-    else if (phase === 'menu' && k === 'escape') show('home');
+    else if ((phase === 'menu' || phase === 'games') && k === 'escape') goUp();
+    else if (phase === 'games' && '123'.includes(k)) $(['gMain', 'gCar', 'gNew'][k - 1]).click();
     else if ((phase === 'menu' || phase === 'home') && !btn && (k === 'arrowleft' || k === 'arrowright')) $('pick').children[(save.hero + (k === 'arrowright' ? 1 : 3)) % 4].click();
     return;
   }

@@ -10,7 +10,10 @@ An HTML5 game in one file, with nothing to install, for learning the Spanish pho
 
 ## What's inside
 - **The theory:** the whole system as one scrolling page, from morning to night. The scenes move as you scroll, two tools turn any Spanish word into its number and any number into its word, and **Contents** jumps to any part. The word list, where any word can be changed, opens from here.
-- **The game:** choose a set, a direction and a mode, then play.
+- **The game:** opens a page with three cards, each showing a small live picture of its game.
+  1. **Super Peg Bros**, the main game: choose a set, a direction and a mode, then play.
+  2. **Pole Position**, the car game next door, opened as it is.
+  3. **Under construction**, a place kept for the next game. Tapping it only says that it isn't ready yet.
 
 ## How it plays
 - Four characters, each one a peg word: 02 Rana, 4 Oca, 6 Oso, 93 Puma.
@@ -22,12 +25,12 @@ An HTML5 game in one file, with nothing to install, for learning the Spanish pho
   - Four right in a row: twice as strong, wider, and through several erasers in line. Eight in a row: burns at once and never runs out. A mistake ends the streak.
   - Burning an eraser when it is very close is worth double. One that reaches you takes one of three hearts, and every five right in a row wins one back.
   - Tap a sign and the character hops over any eraser on the way. Jump near an eraser and wrong signs swing aside, so going for the eraser never costs a wrong answer.
-- **Sounds by car:** opens the game next door, [Pole Position](../pole-position/), as it is, on its Sounds drill. It needs the `pole-position` folder beside this one; everything else works without it.
+- **Pole Position:** the game next door, [Pole Position](../pole-position/), opens inside this one without any change. From its own card it opens the way it was left; from **Sounds by car**, on its Sounds drill. It needs the `pole-position` folder beside this one; everything else works without it.
 - **Sound:** Spanish words are read by a Spanish voice. In English, the meaning follows in an English voice. The voices come from the device; with no Spanish voice installed, the words are not read aloud.
 - Progress, missed words and your own list are saved on the device only.
 
 ## Keys
-`←` `→` move, `Space` jump, `1` `2` `3` go straight to a sign, `S` hint, hold `E` laser, `L` word list, `P` pause, `M` sound, `Enter` main button.
+`←` `→` move, `Space` jump, `1` `2` `3` go straight to a sign, `S` hint, hold `E` laser, `L` word list, `P` pause, `M` sound, `Enter` main button. On the page with the three games, `1` `2` `3` choose a game.
 
 On opening, the game checks once whether there is a newer version than the copy the phone kept, and loads it.
 
@@ -37,6 +40,9 @@ Everything is in `index.html`. The texts are in `SITE`, in both languages, and e
 The first screen invites people to scroll without instructions: the headline loses its own full stop, which bounces on the grass and drops behind the next page (`slip`). The next page peeks in from below, and tapping it goes down (`glide`).
 
 The large type is Anton and the rest is Poppins, both under the SIL Open Font License and embedded in the file.
+
+## When the third game is ready
+Its card is the button `gNew` in `index.html`. Give it its name in `TEXT` (`soon` and `soonSub`, in both languages), draw its picture in `doorNew`, and make the button open the game instead of calling `knock`, the way `gCar` opens the car game.
 
 ## Changing the words
 **In the game, for one player:** open **The theory**, then **See or edit words**, tap a word, change it or its description, and save. The game shows whether the new word makes the right number. **As text** edits the whole list at once: one line per word, such as `14 Taco: a taco with wings`, or three columns pasted from a spreadsheet. Changes stay on that device.
