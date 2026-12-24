@@ -9,6 +9,7 @@ An HTML5 game in one file, with nothing to install, for learning the Spanish pho
 - Español: https://batmanatatl.github.io/SPM-Chinese-Learning-Games/super-peg-bros/#guia
 
 ## What's inside
+- **The front page** says what this is about in one line, *every number hides a picture*, and then shows it. The four characters stand behind their numbers. Tap a number and its picture comes out: the digits turn into sounds, and the sounds into a word (93 → P, m → **P**u**m**a). That is also how a character is chosen. Below are the two halves of the whole thing, learn it and play it: **The theory** and **The game**.
 - **The theory:** the whole system as one scrolling page, from morning to night. The scenes move as you scroll, two tools turn any Spanish word into its number and any number into its word, and **Contents** jumps to any part. The word list, where any word can be changed, opens from here. After the last screen the sun comes up again, and the page leads to the three games.
 - **The game:** opens a page with three cards, each showing a small live picture of its game.
   1. **Super Peg Bros**, the main game: choose a level, then jump into the right answer.
@@ -49,6 +50,11 @@ The ground is a staircase, and the character stands on the step you will play. T
 - **Three rivals**, the other three characters, but only the next one to catch is in sight. Right answers overtake them; mistakes and crashes let them get away. The race ends on the podium.
 - It lives in this same file.
 
+## Pausing and finishing
+- **Paused:** the scene goes quiet, and the big button, **Keep going**, says how many words are left. Below it, three small ones: **Restart** (the same round from the start), **The theory** (comes back to the round) and **Quit** (to the levels).
+- **At the end** of a round the big button is always the most useful thing to do next: practise the words you missed, or the next level. Below it, **Play again** and **Levels**.
+- A page that has just come in ignores taps for about a third of a second, and the results for a little longer (`calm`). That way a double tap, or someone still hammering the jump button when the round ends, never presses the next thing by accident.
+
 ## Sound
 Short recordings, and no voices: a marimba and a glockenspiel for answers, results and the staircase (each step is a note), wood, whooshes and footsteps for what the characters do, and sparks for the laser and the bolt. A right answer sounds a little higher with every clean answer in a row.
 
@@ -63,9 +69,12 @@ They come from these collections, all in the public domain (CC0), cut, mixed and
 The files are at the very end of `index.html`, as text, in `#sfx`: `"name": [volume, mp3]`. To change one, put another mp3 in its place. Everything that happens calls `cue()` with a name, and `CUES` says what each name plays.
 
 ## Keys
-`←` `→` move, `Space` jump, `1` `2` `3` go straight to a sign, `S` hint, hold `E` laser, `L` word list, `P` pause, `M` sound, `Enter` main button. By car: `1` `2` `3` strike a sign, `E` strikes the one over your lane, `←` `→` change lanes, `Space` jump. On the page with the three games, `1` `2` `3` choose a game. On the staircase, the arrows go up and down.
+`←` `→` move, `Space` jump, `1` `2` `3` go straight to a sign, `S` hint, hold `E` laser, `L` word list, `P` pause, `M` sound, `Enter` main button. On the front page, the arrows change the character. By car: `1` `2` `3` strike a sign, `E` strikes the one over your lane, `←` `→` change lanes, `Space` jump. On the page with the three games, `1` `2` `3` choose a game. On the staircase, the arrows go up and down.
 
 On opening, the game checks once whether there is a newer version than the copy the phone kept, and loads it.
+
+## How the front page is built
+Also in `index.html`. The words are `pitch` and `pitch2` in `TEXT`, in both languages. `hall` keeps where everything stands, `placeHome` fits it to the screen, `drawHome` draws it and `sayName` writes the word over the character. The numbers are not typed anywhere: they come from the characters' words, with the same rules as the rest of the game (`NAMES`). `bookPic` and `facePic` are the small live pictures on the two buttons.
 
 ## How the theory page is built
 Everything is in `index.html`. The texts are in `SITE`, in both languages, and each scene is a function in `SCENE` that receives how far the reader has scrolled, from 0 to 1. With reduced motion switched on in the device, scenes change without moving.

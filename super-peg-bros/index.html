@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#113b39">
+<meta name="theme-color" content="#96d6ef">
 <meta name="description" content="Learn the Spanish phonetic number code and 100 peg words, on foot or by car. Aprende el alfabeto fonético y 100 palabras colgadero, a pie o en carro.">
 <title>Super Peg Bros</title>
 <style>
@@ -33,49 +33,51 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .pill { background: rgba(17, 59, 57, .86); border-radius: 22px; min-height: 44px; display: flex; align-items: center; }
 .pill button { min-width: 44px; height: 44px; display: grid; place-items: center; font-size: 15px; font-weight: 600; }
 .top > :last-child { margin-left: auto; }
+/* On the pages before playing, the small controls are light, so that the words and the characters lead */
+.front .pill { background: rgba(255, 255, 255, .58); color: var(--ink); } .front .langs button { color: #456269; } .front .langs button[aria-pressed=true] { color: var(--ink); } .front .pill .muted { color: #5d8894; } .front .pill button:active { background: rgba(255, 255, 255, .5); border-radius: 22px; }
 .pill svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .off-line { display: none; } .muted .off-line { display: inline; } .muted .on-line { display: none; } .muted { color: var(--soft); } #bSound .body { fill: currentColor; }
 .langs button { padding: 0 4px; color: var(--soft); }
-.langs button[aria-pressed=true] { color: #fff; text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.langs button[aria-pressed=true] { color: #fff; text-decoration: underline; text-decoration-color: #ffb800; text-decoration-thickness: 3px; text-underline-offset: 5px; }
 .stats { padding: 0 16px; gap: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .hearts { display: flex; gap: 3px; }
 .hearts svg { width: 17px; height: 17px; fill: var(--ground-3); stroke: none; }
 .hearts svg.on { fill: #ff7d7d; }
-.title { position: absolute; left: 0; right: 0; top: clamp(52px, 11vh, 110px); text-align: center; color: var(--ink); font: 700 clamp(32px, 9.6vw, 60px)/1 var(--peg); letter-spacing: -.02em; pointer-events: none; }
-/* Front page: two stacks of paper, each hung from a peg */
-.cards { position: absolute; left: 50%; transform: translateX(-50%); top: calc(clamp(52px, 11vh, 110px) + clamp(32px, 9.6vw, 60px) + clamp(30px, 5.5vh, 56px)); width: min(560px, calc(100% - 40px)); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(22px, 6vw, 64px); }
-.card { --c: #fff; --c2: #d5e6e8; --c3: #bcd3d6; position: relative; min-height: clamp(112px, 19vh, 158px); color: var(--ink); touch-action: none; transform-origin: 50% 0; }
-.card.game { --c: var(--yellow); --c2: #eeb01f; --c3: #d3940f; }
-.card::before, .card::after, .card > span { content: ""; position: absolute; inset: 0; border-radius: 16px; transform-origin: 50% 12px; }
-.card::before { background: var(--c3); transform: rotate(-5deg); }
-.card::after { background: var(--c2); transform: rotate(3.5deg); z-index: 1; }
-.card > span { background: var(--c); z-index: 2; display: grid; align-content: center; justify-items: center; gap: 5px; padding: 20px 10px 12px; }
-.card > span::before { content: ""; position: absolute; top: -9px; left: 50%; margin-left: -10px; width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle, #fff3c9 0 22%, #ff6b4a 24%); }
-.card b { font: 700 clamp(21px, 5.8vw, 29px)/1.1 var(--peg); }
-.card small { font-size: clamp(14px, 3.7vw, 16px); line-height: 1.25; color: #3c5a60; }
-.card.game small { color: #4d3a05; }
-.card:active { transform: scale(.97); }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) { .card::before, .card::after { transition: transform .2s; } .card:hover::before { transform: rotate(-8deg); } .card:hover::after { transform: rotate(6deg); } }
+.title { position: absolute; left: 0; right: 0; top: 8px; height: 44px; line-height: 45px; text-align: center; color: var(--ink); font: 400 clamp(18px, 5.6vw, 25px)/45px var(--big); text-transform: uppercase; letter-spacing: .04em; pointer-events: none; }
+/* Front page: what this is about, in one line and a half */
+.pitch { position: absolute; left: 0; right: 0; top: clamp(60px, 9.8vh, 122px); padding: 0 18px; text-align: center; color: var(--ink); font-size: clamp(15.5px, 4.25vw, 20px); line-height: 1.38; pointer-events: none; }
+.pitch b { display: block; font: 400 clamp(26px, min(10vw, 8.8vh), 92px)/1.1 var(--big); text-transform: uppercase; text-wrap: balance; margin: 0 auto .22em; max-width: 9.2em; }
+.pitch span { display: block; margin: auto; max-width: 23em; text-wrap: balance; }
+/* The two halves of the whole thing: learn it, then play it */
+.panel.home { gap: 12px; padding-bottom: 5px; }
+.pillar { --c: #fff; --e: #9cc3cd; position: relative; display: grid; grid-template-columns: 54px 1fr auto; align-items: center; gap: 14px; min-height: 76px; padding: 11px 16px 11px 11px; border-radius: 22px; background: var(--c); color: var(--ink); text-align: left; box-shadow: 0 5px 0 var(--e); }
+.pillar.main { --c: var(--yellow); --e: #d3940f; }
+.pillar:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--e); }
+.pillar b, .pillar small { display: block; } .pillar b { font: 700 clamp(20px, 5.6vw, 24px)/1.2 var(--peg); letter-spacing: -.02em; } .pillar small { font-size: 15px; line-height: 1.3; color: #3c5a60; } .pillar.main small { color: #4d3a05; }
+.pillar canvas { width: 54px; height: 54px; border-radius: 15px; display: block; }
+.to { width: 26px; height: 26px; fill: none; stroke: #5d8894; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .main .to { fill: var(--ink); stroke: none; }
+/* They come in one after the other, and on the way out everything steps aside for a moment */
+@media (prefers-reduced-motion: no-preference) { .pitch > *, .pillar { animation: come .55s cubic-bezier(.2, .9, .25, 1.08) backwards; } .pitch span { animation-delay: .08s; } .panel.home > .pillar { animation-delay: .14s; } .panel.home > .main { animation-delay: .22s; } .off .pitch, .off .panel.home, .off .title { opacity: 0; translate: 0 8px; transition: opacity .17s, translate .17s; } }
+@keyframes come { from { opacity: 0; translate: 0 26px; } }
 .ground.low { height: clamp(34px, 9vh, 96px); padding: 0; }
-.pick { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100%, 520px); height: 118px; display: grid; grid-template-columns: repeat(4, 1fr); }
-.pick button { border-radius: 16px; touch-action: none; }
+.pick { position: absolute; inset: 0; pointer-events: none; }
+.pick button { position: absolute; pointer-events: auto; border-radius: 16px; touch-action: none; }
 
-/* Three games, each pinned up with a small live picture of itself. The one still being built hangs crooked from one corner. */
+/* Three games, each with a small live picture of itself, in the same family as the buttons on the front page */
 .games { position: absolute; inset: 54px 0 0; margin: auto; width: 100%; max-width: 600px; max-height: 860px; padding: 4px 16px 20px; display: grid; gap: 20px 14px; grid-template: "h h" auto "m m" 1.55fr "c n" 1fr / .92fr 1.08fr; }
-.games h2 { grid-area: h; text-align: center; color: var(--ink); font: 700 clamp(25px, 7.4vw, 38px)/1.2 var(--peg); letter-spacing: -.015em; }
-.door { grid-area: c; position: relative; min-height: 0; border-radius: 18px; background: #fff; box-shadow: 0 5px 0 #a9ccd4; color: var(--ink); text-align: left; touch-action: none; }
+.games h2 { grid-area: h; text-align: center; color: var(--ink); font: 400 clamp(29px, 9.2vw, 50px)/1.15 var(--big); text-transform: uppercase; }
+.door { grid-area: c; position: relative; min-height: 0; border-radius: 22px; background: #fff; box-shadow: 0 5px 0 #9cc3cd; color: var(--ink); text-align: left; touch-action: none; }
 .door.main { grid-area: m; background: var(--yellow); box-shadow: 0 5px 0 #d3940f; }
-.door::before { content: ""; position: absolute; z-index: 1; top: -9px; left: 50%; margin-left: -10px; width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle, #fff3c9 0 22%, #ff6b4a 24%); }
 /* Laid out from the card's edges and not as part of the button, because browsers stretch the inside of a button differently */
 .in { --pad: 6px; position: absolute; inset: 6px 6px 9px; display: flex; flex-direction: column; }
-.in i { flex: 1 1 0; min-height: 0; position: relative; overflow: hidden; border-radius: 12px; margin-bottom: 7px; }
+.in i { flex: 1 1 0; min-height: 0; position: relative; overflow: hidden; border-radius: 16px; margin-bottom: 7px; }
 .in canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
 .in b, .in small { padding: 0 var(--pad); }
 .door b { font: 700 min(17px, 3.8vw)/1.25 var(--peg); letter-spacing: -.02em; } .door small { font-size: min(14px, 3.9vw); line-height: 1.3; color: #3c5a60; }
 .door.main .in { --pad: 8px; bottom: 10px; } .door.main i { margin-bottom: 9px; } .door.main b { font-size: clamp(20px, 6vw, 27px); } .door.main small { font-size: clamp(15px, 4vw, 17px); color: #4d3a05; }
-.door.soon { grid-area: n; border: 2px dashed #5d8894; background: rgba(255, 255, 255, .93); box-shadow: none; transform: rotate(2.4deg); transform-origin: 14px 4px; }
-.door.soon::before { left: 14px; margin: 0; } .door.soon .in { inset: 4px 4px 7px; }
-.door:active { scale: .98; }
+.door.soon { grid-area: n; border: 2px dashed #5d8894; background: rgba(255, 255, 255, .93); box-shadow: none; }
+.door.soon .in { inset: 4px 4px 7px; }
+.door:not(.soon):active { translate: 0 4px; box-shadow: 0 1px 0 #9cc3cd; } .door.main:active { box-shadow: 0 1px 0 #d3940f; }
 @media (hover: hover) { .door:not(.soon):hover { translate: 0 -4px; } }
 @media (prefers-reduced-motion: no-preference) { .door { transition: translate .18s, scale .12s; } .games > * { animation: pinned .45s cubic-bezier(.2, .9, .3, 1.2) backwards; } .games > :nth-child(3) { animation-delay: .08s; } .games > :nth-child(4) { animation-delay: .16s; } }
 @keyframes pinned { from { opacity: 0; translate: 0 28px; } }
@@ -83,7 +85,7 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 
 /* Choosing a level: the staircase is drawn, and each step has an invisible button over it */
 .climb { position: absolute; inset: 0; pointer-events: none; }
-.lead { position: absolute; left: calc(var(--cx, 0px) + 16px); top: 60px; color: var(--ink); } .lead h2 { font: 700 clamp(22px, 7vw, 40px)/1.2 var(--peg); letter-spacing: -.02em; } .lead p { font-size: clamp(15px, 3.9vw, 19px); font-weight: 500; line-height: 1.35; }
+.lead { position: absolute; left: calc(var(--cx, 0px) + 16px); top: 60px; color: var(--ink); } .lead h2 { font: 400 clamp(26px, 8.8vw, 50px)/1.15 var(--big); text-transform: uppercase; } .lead p { font-size: clamp(15px, 3.9vw, 19px); font-weight: 500; line-height: 1.35; }
 #heroPill { margin-left: auto; } #heroPill:not([hidden]) + .pill { margin-left: 0; }
 .steps button { position: absolute; bottom: 0; pointer-events: auto; border-radius: 12px 12px 0 0; touch-action: none; }
 .steps button:focus-visible { outline-offset: -4px; }
@@ -115,8 +117,19 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .btn { min-height: 54px; padding: 8px 18px; border-radius: 14px; background: var(--yellow); color: var(--ink); font: 700 19px/1.2 var(--peg); width: 100%; }
 .btn.alt { background: var(--ground-2); color: #fff; font-size: 16px; }
 .btn:active { filter: brightness(.92); }
-.links { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 6px; }
-.link { min-height: 44px; padding: 0 12px; color: var(--soft); font-size: 15px; font-weight: 600; }
+/* Anything with an edge goes down at once, and comes back up softly */
+@media (prefers-reduced-motion: no-preference) { .pillar, .tile, .btn.go, .btn.rev { transition: transform .16s cubic-bezier(.3, 1.7, .6, 1), box-shadow .16s; } .pillar:active, .tile:active, .btn.go:active, .btn.rev:active { transition-duration: .02s; } }
+/* Everything that isn't the main thing to do, side by side: restart, the theory, quit, levels */
+.tiles { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; padding-bottom: 5px; }
+.tile { display: grid; justify-items: center; align-content: center; gap: 5px; min-height: 64px; padding: 9px 6px 8px; border-radius: 16px; background: var(--ground-2); box-shadow: 0 5px 0 #0b2a29; font-size: 15px; font-weight: 600; line-height: 1.2; } .tile:active { transform: translateY(4px); box-shadow: 0 1px 0 #0b2a29; }
+.tile svg { width: 25px; height: 25px; fill: none; stroke: var(--soft); stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.tiles.flat .tile { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; } .tiles.flat svg { width: 22px; height: 22px; }
+.panel.paused, .panel.done { gap: 14px; }
+/* Paused: the scene goes quiet behind the word */
+.stage::after { content: ""; position: absolute; inset: 0; z-index: 1; background: rgba(9, 36, 40, .56); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); display: none; } .paused .stage::after { display: block; } .top { z-index: 2; }
+.hush { position: absolute; z-index: 2; inset: 52px 0 0; display: grid; align-content: center; justify-items: center; gap: 4px; padding: 0 20px 4%; text-align: center; } .hush h2 { font: 400 clamp(34px, min(17vw, 11vh), 104px)/1.05 var(--big); text-transform: uppercase; } .hush p { font-size: clamp(16px, 4.4vw, 20px); font-weight: 600; color: #cfe9e4; }
+@media (prefers-reduced-motion: no-preference) { .hush > *, .panel.paused > *, .panel.done > * { animation: come .38s cubic-bezier(.2, .9, .25, 1.05) backwards; } .panel.paused > :nth-child(2), .panel.done > :nth-child(2) { animation-delay: .05s; } .panel.done > :nth-child(3) { animation-delay: .1s; } .panel.done > :nth-child(4) { animation-delay: .15s; } .sheet { animation: page .24s ease-out; } .sheet:not(.site) .body { animation: come .34s cubic-bezier(.2, .9, .25, 1); } }
+@keyframes page { from { opacity: 0; } }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: rgba(0,0,0,.22); border-radius: 14px; padding: 3px; }
 .seg button { min-height: 44px; padding: 0 6px; border-radius: 11px; font-size: 15px; font-weight: 600; color: var(--soft); white-space: nowrap; }
 .seg button[aria-pressed=true] { background: var(--ground-3); color: #fff; }
@@ -148,19 +161,20 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 @media (prefers-reduced-motion: reduce) { .t-btn.zap.hot { animation: none; box-shadow: inset 0 0 0 4px #fff; } }
 .keys { margin: 0 calc((100% - min(860px, 100vw - 24px)) / 2); display: none; white-space: pre-wrap; text-align: center; color: var(--soft); font-size: 14px; }
 @media not all and (any-pointer: coarse) { .pads { display: none; } .keys { display: block; } }
-.panel h2 { font: 700 26px/1.15 var(--peg); }
+.panel h2 { font: 400 clamp(27px, 8.6vw, 38px)/1.12 var(--big); text-transform: uppercase; margin-bottom: 2px; }
 .panel .sub { color: var(--soft); }
 .missed { touch-action: pan-y; max-height: 26vh; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; font-size: 16px; }
 .missed div { display: flex; gap: 10px; align-items: baseline; padding: 3px 0; }
 .missed div b { color: var(--yellow); min-width: 30px; }
 .missed.wide { grid-template-columns: 1fr; }
+.missed.more { padding-bottom: 20px; -webkit-mask-image: linear-gradient(#000 calc(100% - 30px), transparent); mask-image: linear-gradient(#000 calc(100% - 30px), transparent); } /* there is more below */
 
 /* Reading screens */
 .sheet { position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100dvh); z-index: 20; background: var(--paper); color: var(--ink); display: flex; flex-direction: column; }
 .sheet header { display: flex; align-items: center; gap: 8px; padding: 8px 8px 4px 20px; max-width: 680px; width: 100%; margin: 0 auto; }
 .sheet h2 { font: 700 21px/1.2 var(--peg); flex: 1; }
-.sheet header button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 22px; }
-.sheet header.nest { padding: 8px 12px 4px 8px; gap: 4px; } .sheet header.nest svg { stroke-linejoin: round; }
+.sheet header button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 22px; } .sheet header [data-close]:not(.txt) { background: #dcebed; } .sheet header [data-close]:active { filter: brightness(.94); }
+.sheet header.nest { padding: 8px 12px 4px 8px; gap: 12px; } .sheet header.nest svg { stroke-linejoin: round; }
 .sheet header button.txt { width: auto; padding: 0 12px; font-weight: 600; font-size: 15px; color: var(--soft-ink); }
 .sheet header svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .sheet .body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 20px 24px; max-width: 680px; width: 100%; margin: 0 auto; -webkit-overflow-scrolling: touch; }
@@ -194,6 +208,7 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .note { font-size: 15px; color: var(--soft-ink); margin-bottom: 12px; }
 #xText { min-height: 52vh; line-height: 1.6; resize: vertical; margin-bottom: 12px; }
 
+#hold { position: fixed; inset: 0; z-index: 40; }
 #toast { position: fixed; z-index: 30; left: 16px; right: 16px; bottom: 20px; margin: 0 auto; max-width: 420px; background: var(--ink); color: #fff; border-radius: 14px; padding: 13px 18px; text-align: center; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s; }
 #toast.on { opacity: 1; }
 
@@ -219,7 +234,7 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .site p { font-size: max(18px, min(2.6vw, 22px)); line-height: 1.45; max-width: 30em; text-wrap: pretty; }
 .site .btn { width: auto; min-width: min(300px, 100%); padding: 10px 26px; }
 .site .btn.ink { background: var(--ink); color: #fff; }
-.site .link { display: inline-flex; align-items: center; gap: 6px; color: inherit; font-size: 16px; }
+.site .link { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px 0 17px; border-radius: 24px; background: var(--ground-2); box-shadow: 0 4px 0 #0b2a29; color: #fff; font-size: 16px; font-weight: 600; } .site .link:active { transform: translateY(3px); box-shadow: 0 1px 0 #0b2a29; }
 .site .link svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .sc { height: calc(var(--sh) * var(--n, 1)); }
 .pin { position: sticky; top: 0; height: var(--sh); overflow: hidden; overflow: clip; }
@@ -327,9 +342,9 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .why { display: grid; gap: clamp(4px, calc(var(--sh) * .012), 12px); justify-items: center; } .site .why p { font-weight: 500; font-size: clamp(16px, calc(var(--sh) * .028), 23px); line-height: 1.38; max-width: 21em; text-wrap: balance; } .why .big.mid { font-size: min(11.6vw, calc(var(--sh) * .078)); line-height: 1.1; max-width: 10em; }
 .trio { position: relative; flex: 1 1 0; width: 100%; max-width: 520px; min-height: 128px; max-height: 330px; }
 .fill { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 16px; }
-.shots { flex: 1 1 0; min-height: 0; width: 100%; display: flex; gap: 10px; } .shots i { flex: 1 1 0; position: relative; border-radius: 15px; background: #fff; box-shadow: 0 4px 0 #a9ccd4; } .shots i:first-child { background: var(--yellow); box-shadow: 0 4px 0 #d3940f; }
-.shots canvas { position: absolute; left: 5px; top: 5px; width: calc(100% - 10px); height: calc(100% - 10px); border-radius: 11px; display: block; }
-.shots i::before { content: ""; position: absolute; z-index: 1; top: -8px; left: 50%; margin-left: -9px; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle, #fff3c9 0 22%, #ff6b4a 24%); }
+.shots { flex: 1 1 0; min-height: 0; width: 100%; display: flex; gap: 10px; } .shots i { flex: 1 1 0; position: relative; border-radius: 18px; background: #fff; box-shadow: 0 4px 0 #9cc3cd; } .shots i:first-child { background: var(--yellow); box-shadow: 0 4px 0 #d3940f; }
+.shots canvas { position: absolute; left: 5px; top: 5px; width: calc(100% - 10px); height: calc(100% - 10px); border-radius: 14px; display: block; }
+
 .trio b { flex: none; min-width: min(290px, 100%); padding: 0 24px; background: var(--yellow); color: var(--ink); border-radius: 16px; box-shadow: 0 5px 0 #d3940f; font: 700 20px/54px var(--peg); } .trio:active b { transform: translateY(4px); box-shadow: 0 1px 0 #d3940f; }
 .site footer { max-width: none; margin-top: -1px; background: var(--ground); color: #fff; display: grid; justify-items: center; text-align: center; gap: 4px; padding: 14px 22px 34px; } .site footer p { font-size: 15px; color: var(--soft); }
 
@@ -367,21 +382,25 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 @media (prefers-reduced-motion: reduce) { .swaps > div, .dg, .fade, .reel > div { transition: none !important; } .swaps > div, .dg, .fade { transform: none !important; } }
 @media (min-width: 600px) and (orientation: portrait) { .site:not(.wide) .hero h3 { font-size: calc(var(--sh) * .13); } }
 
-@media (max-height: 560px) and (orientation: portrait) { .panel { gap: 7px; } .ground { padding: 10px 14px; } .btn { min-height: 48px; } .foe { min-height: 48px; } .foe canvas { width: 50px; height: 40px; } .foe { grid-template-columns: 50px 1fr auto; } .btn.go, .btn.rev { min-height: 54px; } .btn.go b { font-size: min(19px, 5.5vw); } .lead { top: 56px; } .lead p { display: none; } .title { font-size: 28px; top: 58px; } .cards { top: 112px; } .card { min-height: 104px; } .pick { height: 92px; } }
+@media (max-height: 560px) and (orientation: portrait) { .panel { gap: 7px; } .ground { padding: 10px 14px; } .btn { min-height: 48px; } .foe { min-height: 48px; } .foe canvas { width: 50px; height: 40px; } .foe { grid-template-columns: 50px 1fr auto; } .btn.go, .btn.rev { min-height: 54px; } .btn.go b { font-size: min(19px, 5.5vw); } .lead { top: 56px; } .lead p { display: none; } .missed { max-height: 18vh; } }
 @media (max-height: 480px) and (orientation: landscape) {
   .games { inset: 0; max-width: 940px; max-height: none; padding: 8px 12px 14px; gap: 14px 12px; grid-template: "h h h" 40px "m c n" 1fr / 1.5fr .92fr 1.05fr; } .games h2 { font-size: 25px; line-height: 40px; } .door b, .door.main b { font-size: min(17px, 2.3vw); } .door small, .door.main small { font-size: min(14px, 2.35vw); } .door .in, .door.main .in { bottom: 7px; } .door.soon .in { bottom: 5px; } .door i, .door.main i { margin-bottom: 5px; }
   .ground { padding: 8px 14px; } .panel { max-width: 900px; gap: 8px; }
 /* a phone on its side: the staircase on the left, the choices on the right */
   .app.side { flex-direction: row; } .app.side .ground { flex: 0 0 min(320px, 45%); padding: 10px 16px; display: grid; align-content: center; } .app.side .panel { gap: 12px; width: 100%; } .app.side .btn.go { gap: 8px; padding: 6px 10px; } .app.side .btn.go b { font-size: 18px; } .app.side .btn.go small { font-size: 13px; } .app.side .btn.go svg { width: 24px; height: 24px; } .app.side .show { gap: 10px; } .lead { top: 56px; } .lead h2 { font-size: 22px; } .lead p { display: none; }
-  .title { font-size: 30px; top: 14px; } .cards { top: 66px; width: min(460px, 100% - 40px); } .card { min-height: 78px; } .card > span { padding: 12px 8px 8px; gap: 1px; } .card b { font-size: 21px; } .card small { font-size: 14px; } .pick { height: 100px; }
   .t-btn { min-height: 48px; }
   .board { top: 6px; padding: 5px 14px 7px; width: 300px; } .board .ask { display: none; } .board .q { min-height: 44px; font-size: 26px; } .board .q.long { font-size: 21px; } .board .info { min-height: 24px; font-size: 14px; }
   .car .board { top: 5px; padding: 3px 14px 5px; width: clamp(196px, 100vw - 372px, 300px); } .car .board .q { min-height: 36px; } .car .solved .q:not(.long):not(.xl) { font-size: 23px; } .car .board .info { min-height: 28px; } .car .board .dec small { margin-top: .2em; }
-  .panel.done, .panel.paused { grid-template-columns: 1fr 1fr; align-items: center; } .panel.done .wide-col, .panel.paused .wide-col { grid-column: 1 / -1; } .missed { max-height: 60px; }
+  .panel.done, .panel.paused { grid-template-columns: 1fr 1fr; align-items: center; gap: 10px 12px; } .panel h2 { font-size: min(28px, 4.6vw); } .missed { max-height: 60px; } .panel.clean { grid-template-areas: "h n" "h t"; } .clean .how { grid-area: h; } .clean #bNext { grid-area: n; } .clean .tiles { grid-area: t; } .tile { min-height: 54px; } .panel.paused .btn.go, .panel.done .btn.go { min-height: 54px; }
 }
 @media (prefers-reduced-motion: no-preference) { .board { transition: background .2s; } }
 
-@media (max-width: 374px) { .lead p { display: none; } }
+@media (max-width: 374px) { .lead p { display: none; } .title { left: 98px; right: 54px; font-size: 18px; } }
+/* Front page. Short screens: the two buttons side by side. A phone on its side: the words on the left, the numbers on the right. */
+@media (max-height: 610px) and (orientation: portrait) { .panel.home { grid-template-columns: 1fr 1fr; gap: 10px; } .pillar { grid-template: "i t" auto "w w" auto / 1fr auto; gap: 6px 4px; padding: 9px 11px 10px 9px; min-height: 0; border-radius: 19px; } .pillar > span { grid-area: w; padding-left: 3px; } .pillar .to { grid-area: t; align-self: start; margin-top: 4px; } .pillar canvas { width: 42px; height: 42px; border-radius: 12px; } .pillar b { font-size: 19px; } .pillar small { font-size: 14px; } }
+@media (max-height: 520px) and (orientation: portrait) { .pitch span { display: none; } }
+@media (orientation: landscape) { .panel.home { grid-template-columns: 1fr 1fr; gap: 14px; max-width: 760px; } }
+@media (max-height: 480px) and (orientation: landscape) { .title { left: 112px; right: auto; font-size: 20px; } .pitch { right: 50%; top: 62px; padding: 0 0 0 22px; text-align: left; font-size: min(15.5px, 2.4vw); } .pitch b { font-size: min(5vw, 11.4vh, 46px); max-width: none; margin-left: 0; } .pitch span { margin: 0; } .panel.home { max-width: 900px; } .pillar { min-height: 58px; padding: 7px 14px 7px 8px; border-radius: 18px; } .pillar canvas { width: 44px; height: 44px; border-radius: 12px; } .pillar { grid-template-columns: 44px 1fr auto; } .pillar b { font-size: 19px; } .pillar small { font-size: 14px; } }
 @media (max-width: 700px) and (orientation: landscape) { .app.side .show { grid-template-columns: 1fr; gap: 5px; } .app.side .foe { grid-template-columns: 46px 1fr auto; gap: 6px; padding: 3px 8px 3px 3px; } .app.side .foe canvas { width: 46px; height: 37px; } .app.side .foe small { font-size: 13px; } .app.side .btn.go svg { display: none; } .app.side .btn.go { padding: 6px 8px; } .app.side .btn.go b { font-size: 16px; } .app.side .btn.go small { font-size: 12.5px; } .app.side .btn.rev { min-width: 72px; padding: 7px 6px 6px; } }
 </style>
 </head>
@@ -390,10 +409,7 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
   <main class="stage" id="stage">
     <canvas id="game"></canvas>
     <h1 class="title" id="title">Super Peg Bros</h1>
-    <nav class="cards" id="cards">
-      <button class="card" id="bTheory"><span><b data-t="theory"></b><small data-t="theorySub"></small></span></button>
-      <button class="card game" id="bGame"><span><b data-t="game"></b><small data-t="gameSub"></small></span></button>
-    </nav>
+    <p class="pitch" id="pitch"><b data-t="pitch"></b> <span data-t="pitch2"></span></p>
     <div class="pick" id="pick" role="group"></div>
     <section class="games" id="games" aria-labelledby="gamesH" hidden>
       <h2 id="gamesH" data-t="pickGame"></h2>
@@ -421,6 +437,8 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 
     <div class="cast" id="cast" role="group" data-tl="choices" hidden></div>
 
+    <div class="hush" id="hush" hidden><h2 data-t="paused"></h2><p id="hushS"></p></div>
+
     <div class="board" id="board" hidden aria-live="polite">
       <div class="ask" id="ask"></div>
       <div class="q" id="q"></div>
@@ -429,6 +447,10 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
   </main>
 
   <footer class="ground" id="ground">
+    <nav class="panel home" id="pHome">
+      <button class="pillar" id="bTheory"><canvas id="bookC" width="162" height="162" aria-hidden="true"></canvas><span><b data-t="theory"></b><small data-t="theorySub"></small></span><svg class="to" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="pillar main" id="bGame"><canvas id="gameC" width="162" height="162" aria-hidden="true"></canvas><span><b data-t="game"></b><small data-t="gameSub"></small></span><svg class="to" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5.200v13.600a.9.9 0 0 0 1.400.8l10.400-6.800a1 1 0 0 0 0-1.600L9.900 4.400a.9.9 0 0 0-1.400.8z"/></svg></button>
+    </nav>
     <div class="panel menu" id="pMenu">
       <div class="show"><span id="dirL" data-t="showMe"></span><div class="seg dirs" id="dirs" role="group" aria-labelledby="dirL"><button data-v="fwd"></button><button data-v="back"></button><button data-v="both" data-t="both"></button></div></div>
       <button class="foe" id="bFoes" role="switch"><canvas id="foeC" width="120" height="96" aria-hidden="true"></canvas><span><b id="foeT"></b><small id="foeS"></small></span><i class="sw"></i></button>
@@ -447,15 +469,21 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
       <p class="keys" data-t="keys"></p>
     </div>
     <div class="panel paused" id="pPause" hidden>
-      <h2 class="wide-col" data-t="paused"></h2>
-      <button class="btn" id="bResume" data-t="resume"></button>
-      <div class="links"><button class="link" id="bPauseTheory" data-t="theory"></button><button class="link" id="bQuit" data-t="quit"></button></div>
+      <button class="btn go" id="bResume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.200v15.600a1 1 0 0 0 1.500.9l12.300-7.800a1 1 0 0 0 0-1.800L8.500 3.300a1 1 0 0 0-1.5.9z"/></svg><span><b data-t="resume"></b><small id="resumeS"></small></span></button>
+      <div class="tiles">
+        <button class="tile" id="bRetry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.100 14.500a7.500 7.500 0 1 0 .6-6.300M5 3.800v4.700h4.700"/></svg><span data-t="retry"></span></button>
+        <button class="tile" id="bPauseTheory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.300 17.200h5.400M10.300 20.500h3.400M12 3.200a6.200 6.200 0 0 0-3.700 11.200c.6.5 1 1.100 1 1.800v1h5.400v-1c0-.7.4-1.300 1-1.800A6.200 6.200 0 0 0 12 3.200z"/></svg><span data-t="theory"></span></button>
+        <button class="tile" id="bQuit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6.500M10.500 12H20.500M16.500 7.800l4.200 4.200-4.200 4.200"/></svg><span data-t="quit"></span></button>
+      </div>
     </div>
     <div class="panel done" id="pDone" hidden>
-      <div><h2 id="doneH"></h2><p class="sub" id="doneS"></p></div>
+      <div class="how"><h2 id="doneH"></h2><p class="sub" id="doneS"></p></div>
       <div class="missed" id="doneM"></div>
-      <button class="btn" id="bNext"></button>
-      <div class="links"><button class="link" id="bAgain" data-t="again"></button><button class="link" id="bMenu" data-t="menu"></button></div>
+      <button class="btn go" id="bNext"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.200v15.600a1 1 0 0 0 1.500.9l12.300-7.800a1 1 0 0 0 0-1.800L8.500 3.300a1 1 0 0 0-1.5.9z"/></svg><span><b id="nextT"></b><small id="nextS"></small></span></button>
+      <div class="tiles flat">
+        <button class="tile" id="bAgain"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.100 14.500a7.500 7.500 0 1 0 .6-6.300M5 3.800v4.700h4.700"/></svg><span data-t="again"></span></button>
+        <button class="tile" id="bMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 20v-4.500H8V11h4.500V6.500H17V20zM17 20h3.500V6.500H17"/></svg><span data-t="levels"></span></button>
+      </div>
     </div>
   </footer>
 </div>
@@ -497,6 +525,7 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
   <div class="body"><p class="note" data-t="textNote"></p><textarea id="xText" spellcheck="false" autocapitalize="off" data-tl="whole"></textarea><button class="btn alt" id="xReset" data-t="resetAll"></button></div>
 </section>
 
+<div id="hold" hidden></div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -828,7 +857,7 @@ const TEXT = {
   en: {
     play: 'Play', how: 'How it works', words: 'Word list', both: 'Both', jump: 'Jump', left: 'Left', right: 'Right', pause: 'Pause', close: 'Close',
     keys: '← → move    Space jump    1 2 3 go straight to a sign    S hint    E laser    P pause    M sound',
-    paused: 'Paused', resume: 'Keep going', quit: 'Quit', again: 'Play again', menu: 'Menu', back: 'Back', next: 'Next', save: 'Save', choose: 'What do you want to review?',
+    paused: 'Paused', resume: 'Keep going', quit: 'Quit', again: 'Play again', retry: 'Restart', levels: 'Levels', toGo: (n, all) => `${n} of ${all} to go`, back: 'Back', next: 'Next', save: 'Save', choose: 'What do you want to review?',
     askW: 'Which word?', askN: 'Which number?', askS: 'Which sounds?', askD: 'Which digit?', hint: 'Hint',
     setSnd: 'Sounds 0–9', setMissed: n => `Words you missed (${n})`, setN: r => `Words ${r}`, setL: (n, r) => `Level ${n}: ${r}`, laser: 'Laser', bolt: 'Zap', sound: 'Sound', silent: 'Can’t hear it? Turn off silent mode.', holdIt: 'Jump on it, or hold it to burn it', holdKey: 'Jump on it, or hold E to fire', closeCall: '+100 Just in time!', laserUp: n => n === 3 ? 'Endless laser!' : 'Stronger laser!', empty0: 'No charge',
     pickLevel: 'Choose a level', harder: 'Each step up is harder.', stepS: 'Sounds', playS: 'Play the sounds', playL: n => `Play level ${n}`, startHere: 'Start here', fresh: n => `${n} new words`, learned: n => `${n}% learned`, allIn: 'You know them all!',
@@ -838,17 +867,17 @@ const TEXT = {
     showMe: 'Show me', erasers: 'Erasers', awake: 'They’re after you!', asleep: 'Asleep',
     review: 'Review', missedT: 'The ones you missed', noMissed: 'None right now', more: n => ` and ${n} more`, rZero: 'The ones that start with zero', rAll: 'The 20 you know least', rAll0: 'The same, zeros too',
     tSounds: 'Sounds', find: 'Search a number or a word', none: 'Nothing matches that.',
-    theory: 'The theory', theorySub: 'How it works', game: 'The game', gameSub: 'The best part', pickGame: 'Choose a game', mainSub: 'Jump into the right answer', carSub: 'Practise by car', soon: 'Under construction', soonSub: 'Coming soon', soonTap: 'Not ready yet', theWords: 'The words', wordsEdit: 'See or edit words', wordsSub: 'From 1 to 100, plus 00 to 09. Swap any for your own.', tapWord: 'Tap a word to change it.', word: 'Word', desc: 'Description', descNote: 'The picture you want to see in your head.', cancel: 'Cancel', reset: 'Back to the original', editN: n => `Number ${n}`,
+    theory: 'The theory', theorySub: 'How it works', pitch: 'Every number hides a picture.', pitch2: 'Learn the Spanish code that reveals it, then play until you can remember any number.', game: 'The game', gameSub: 'The best part', pickGame: 'Choose a game', mainSub: 'Jump into the right answer', carSub: 'Practise by car', soon: 'Under construction', soonSub: 'Coming soon', soonTap: 'Not ready yet', theWords: 'The words', wordsEdit: 'See or edit words', wordsSub: 'From 1 to 100, plus 00 to 09. Swap any for your own.', tapWord: 'Tap a word to change it.', word: 'Word', desc: 'Description', descNote: 'The picture you want to see in your head.', cancel: 'Cancel', reset: 'Back to the original', editN: n => `Number ${n}`,
     fits: n => `It fits: this word makes <b>${n}</b>.`, needs: (now, n, s) => `This word makes <b>${now || 'no number'}</b>, not ${n}. For ${n} it needs: ${s}. You can still save it.`, empty: 'Write a word.', taken: n => ` You already use it for ${n}.`,
     asText: 'As text', whole: 'Whole list', textNote: 'One word per line: number, word, then a colon and the description. You can also paste three columns from a spreadsheet. Lines you leave out stay as they are.', resetAll: 'Bring back the whole original list', sure: 'Tap again to erase your changes',
     changed: n => !n ? 'Nothing changed.' : n === 1 ? 'Saved. 1 word changed.' : `Saved. ${n} words changed.`, skipped: n => n === 1 ? ' 1 line didn’t start with a number from the list.' : ` ${n} lines didn’t start with a number from the list.`, restored: 'The original list is back.',
     done: 'Round finished', out: 'Rubbed out!', perfect: 'Not one mistake!', res: (a, b, s) => `${a} of ${b} right first time. ${s} points.`, best: ' That’s your best score.', outRes: (a, b) => `You ran out of hearts with ${b - a} to go.`,
-    fix: n => n === 1 ? 'Practise the one you missed' : `Practise the ${n} you missed`, nextSet: s => `Next: ${s}`, hero: (n, w, m) => `${n}, ${w}: ${m}`, choices: 'Choose your character'
+    fix: n => n === 1 ? 'Practise the one you missed' : `Practise the ${n} you missed`, nextSet: s => `Next: ${s}`, nextL: n => `Next: level ${n}`, hero: (n, w, m) => `${n}, ${w}: ${m}`, choices: 'Choose your character'
   },
   es: {
     play: 'Jugar', how: 'Cómo funciona', words: 'Lista de palabras', both: 'Ambos', jump: 'Saltar', left: 'Izquierda', right: 'Derecha', pause: 'Pausa', close: 'Cerrar',
     keys: '← → moverse    Espacio saltar    1 2 3 ir directo a un letrero    S pista    E láser    P pausa    M sonido',
-    paused: 'En pausa', resume: 'Seguir', quit: 'Salir', again: 'Otra vez', menu: 'Menú', back: 'Atrás', next: 'Siguiente', save: 'Guardar', choose: '¿Qué quieres repasar?',
+    paused: 'En pausa', resume: 'Seguir', quit: 'Salir', again: 'Otra vez', retry: 'Reiniciar', levels: 'Niveles', toGo: (n, all) => `Te falta${n === 1 ? '' : 'n'} ${n} de ${all}`, back: 'Atrás', next: 'Siguiente', save: 'Guardar', choose: '¿Qué quieres repasar?',
     askW: '¿Qué palabra?', askN: '¿Qué número?', askS: '¿Qué sonidos?', askD: '¿Qué cifra?', hint: 'Pista',
     setSnd: 'Sonidos 0–9', setMissed: n => `Las que fallaste (${n})`, setN: r => `Palabras ${r}`, setL: (n, r) => `Nivel ${n}: ${r}`, laser: 'Láser', bolt: 'Rayo', sound: 'Sonido', silent: '¿No se oye? Quita el modo silencio.', holdIt: 'Cáele encima o quémalo', holdKey: 'Cáele encima, o mantén la E', closeCall: '+100 ¡Por un pelo!', laserUp: n => n === 3 ? '¡Láser sin fin!' : '¡Láser más fuerte!', empty0: 'Sin carga',
     pickLevel: 'Elige un nivel', harder: 'Cada escalón es más difícil.', stepS: 'Sonidos', playS: 'Jugar los sonidos', playL: n => `Jugar nivel ${n}`, startHere: 'Empieza por aquí', fresh: n => `${n} palabras nuevas`, learned: n => `${n}\u00a0% aprendido`, allIn: '¡Te las sabes todas!',
@@ -858,12 +887,12 @@ const TEXT = {
     showMe: 'Muéstrame', erasers: 'Borradores', awake: '¡Te persiguen!', asleep: 'Dormidos',
     review: 'Repasar', missedT: 'Las que fallaste', noMissed: 'Ninguna por ahora', more: n => ` y ${n} más`, rZero: 'Los que empiezan por cero', rAll: 'Las 20 que menos te sabes', rAll0: 'Lo mismo, con los ceros',
     tSounds: 'Sonidos', find: 'Busca un número o una palabra', none: 'No hay nada con eso.',
-    theory: 'La teoría', theorySub: 'Cómo funciona', game: 'El juego', gameSub: 'La mejor parte', pickGame: 'Elige un juego', mainSub: 'Salta a la respuesta correcta', carSub: 'Practica en carro', soon: 'En construcción', soonSub: 'Muy pronto', soonTap: 'Aún no está listo', theWords: 'Las palabras', wordsEdit: 'Ver o editar palabras', wordsSub: 'Del 1 al 100, más del 00 al 09. Cambia las que quieras por las tuyas.', tapWord: 'Toca una palabra para cambiarla.', word: 'Palabra', desc: 'Descripción', descNote: 'La imagen que quieres ver en tu mente.', cancel: 'Cancelar', reset: 'Volver a la original', editN: n => `Número ${n}`,
+    theory: 'La teoría', theorySub: 'Cómo funciona', pitch: 'Cada número esconde una imagen.', pitch2: 'Aprende el código que la revela y juega hasta recordar cualquier número.', game: 'El juego', gameSub: 'La mejor parte', pickGame: 'Elige un juego', mainSub: 'Salta a la respuesta correcta', carSub: 'Practica en carro', soon: 'En construcción', soonSub: 'Muy pronto', soonTap: 'Aún no está listo', theWords: 'Las palabras', wordsEdit: 'Ver o editar palabras', wordsSub: 'Del 1 al 100, más del 00 al 09. Cambia las que quieras por las tuyas.', tapWord: 'Toca una palabra para cambiarla.', word: 'Palabra', desc: 'Descripción', descNote: 'La imagen que quieres ver en tu mente.', cancel: 'Cancelar', reset: 'Volver a la original', editN: n => `Número ${n}`,
     fits: n => `Coincide: esta palabra da <b>${n}</b>.`, needs: (now, n, s) => `Esta palabra ${now ? `da <b>${now}</b>` : 'no da ningún número'}, no ${n}. Para ${n} necesita: ${s}. Igual puedes guardarla.`, empty: 'Escribe una palabra.', taken: n => ` Ya la usas para el ${n}.`,
     asText: 'Como texto', whole: 'Toda la lista', textNote: 'Una palabra por línea: número, palabra, dos puntos y la descripción. También puedes pegar tres columnas de una hoja de cálculo. Las líneas que no pongas quedan como están.', resetAll: 'Recuperar toda la lista original', sure: 'Toca otra vez para borrar tus cambios',
     changed: n => !n ? 'No hubo cambios.' : n === 1 ? 'Guardado. 1 palabra cambiada.' : `Guardado. ${n} palabras cambiadas.`, skipped: n => n === 1 ? ' 1 línea no empezaba con un número de la lista.' : ` ${n} líneas no empezaban con un número de la lista.`, restored: 'Volvió la lista original.',
     done: 'Ronda terminada', out: '¡Te borraron!', perfect: '¡Ni un solo error!', res: (a, b, s) => `${a} de ${b} a la primera. ${s} puntos.`, best: ' Es tu mejor puntaje.', outRes: (a, b) => `Te quedaste sin corazones y ${b - a === 1 ? 'faltaba' : 'faltaban'} ${b - a}.`,
-    fix: n => n === 1 ? 'Practicar la que fallaste' : `Practicar las ${n} que fallaste`, nextSet: s => `Sigue: ${s}`, hero: (n, w) => `${n}, ${w}`, choices: 'Elige tu personaje'
+    fix: n => n === 1 ? 'Practicar la que fallaste' : `Practicar las ${n} que fallaste`, nextSet: s => `Sigue: ${s}`, nextL: n => `Sigue: nivel ${n}`, hero: (n, w) => `${n}, ${w}`, choices: 'Elige tu personaje'
   }
 };
 
@@ -971,18 +1000,21 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 
 /* Pages: home > games (choose one of three) > menu (choose a level) > play. Sheets open on top and remember the way back. */
 let phase = 'home', sheet = null, trail = [], resumeAfter = false;
+/* A page that has just come in doesn't listen for a moment. Otherwise the second tap of a double one, or the last of many during a round, would press whatever has just landed under the finger. */
+let deaf = 0, ended = 0; function calm(ms = 350) { clearTimeout(deaf); $('hold').hidden = !ms; if (ms) deaf = setTimeout(() => $('hold').hidden = true, ms); }
+$('hold').addEventListener('pointerdown', () => { if (phase === 'done' && performance.now() - ended < 1000) calm(); }); // still hammering the pads after the round has ended: the results wait a little more
 function show(p) {
-  const was = phase, app = document.querySelector('.app').classList, car = !!G && G.car; phase = p; app.toggle('side', p === 'menu'); app.toggle('car', car && (p === 'play' || p === 'pause')); if (car && was === 'pause') race.v = 0; // back on the road, picking up speed again
-  $('pMenu').hidden = p !== 'menu'; $('pPlay').hidden = p !== 'play'; $('pPause').hidden = p !== 'pause'; $('pDone').hidden = p !== 'done';
+  const was = phase, app = document.querySelector('.app').classList, car = !!G && G.car; phase = p; if (p === 'play') calm(0); else if (p !== was) calm(p === 'done' ? 800 : 350); if (p === 'done') ended = performance.now(); app.toggle('side', p === 'menu'); app.toggle('paused', p === 'pause'); app.toggle('front', p === 'home' || p === 'games' || p === 'menu'); app.toggle('car', car && (p === 'play' || p === 'pause')); if (car && was === 'pause') race.v = 0; // back on the road, picking up speed again
+  $('pMenu').hidden = p !== 'menu'; $('pPlay').hidden = p !== 'play'; $('pPause').hidden = $('hush').hidden = p !== 'pause'; $('pDone').hidden = p !== 'done';
   const front = p === 'home' || p === 'menu' || p === 'games'; if (p === 'games') opened = clock;
-  $('langs').hidden = !front; $('title').hidden = $('pick').hidden = $('cards').hidden = p !== 'home'; $('climb').hidden = $('heroPill').hidden = p !== 'menu'; if (p === 'menu') enterClimb(was); castOpen(false); $('games').hidden = p !== 'games'; $('upPill').hidden = p !== 'menu' && p !== 'games';
-  $('ground').classList.toggle('low', p === 'home' || p === 'games');
+  $('langs').hidden = !front; $('title').hidden = $('pitch').hidden = $('pick').hidden = $('pHome').hidden = p !== 'home'; if (p === 'home') enterHome(!clock); $('climb').hidden = $('heroPill').hidden = p !== 'menu'; if (p === 'menu') enterClimb(was); castOpen(false); $('games').hidden = p !== 'games'; $('upPill').hidden = p !== 'menu' && p !== 'games';
+  $('ground').classList.toggle('low', p === 'games');
   $('stats').hidden = front || p === 'done'; $('board').hidden = p !== 'play' && p !== 'pause';
   $('bWords').hidden = $('bPause').hidden = p !== 'play'; $('bSound').hidden = p === 'play'; const z = !!G && (car || G.mode === 'foes'); $('tZ').hidden = !z; $('tJ').hidden = car && G.mode !== 'foes'; $('tZ').parentElement.classList.toggle('four', z && !$('tJ').hidden); $('zT').dataset.t = car ? 'bolt' : 'laser'; $('tZ').classList.remove('hot'); if (car) $('tZ').style.setProperty('--ray', '#5fe3ff'); document.querySelector('.keys').dataset.t = car ? 'keysCar' : 'keys'; shown = '';
   cv.style.cursor = ''; letGo(); resize(); paint(); guard();
 }
 function paint() {
-  document.documentElement.lang = save.lang;
+  document.documentElement.lang = save.lang; tintBar();
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
   document.querySelectorAll('[data-tl]').forEach(e => { e.setAttribute('aria-label', t(e.dataset.tl)); if (e.tagName === 'BUTTON' && !e.classList.contains('t-btn')) e.title = t(e.dataset.tl); });
   document.querySelectorAll('[data-tp]').forEach(e => { e.placeholder = t(e.dataset.tp); e.setAttribute('aria-label', t(e.dataset.tp)); });
@@ -995,20 +1027,21 @@ function paint() {
   $('pick').setAttribute('aria-label', t('choices'));
   [...$('pick').children].forEach((b, i) => { const p = BY_ID[HEROES[i].id]; b.setAttribute('aria-label', t('hero')(p.id, p.w, p.en)); b.setAttribute('aria-pressed', i === save.hero); });
   document.querySelectorAll('.lang').forEach(b => { b.textContent = save.lang === 'en' ? 'ES' : 'EN'; b.setAttribute('aria-label', save.lang === 'en' ? 'Español' : 'English'); });
-  if (phase === 'play' || phase === 'pause') paintBoard(); if (phase === 'done') paintDone();
+  if (phase === 'play' || phase === 'pause') paintBoard(); if (phase === 'done') paintDone(); if (phase === 'pause') { $('hushS').textContent = setName(G.set); $('resumeS').textContent = t('toGo')(G.total - G.done, G.total); }
 }
 function openSheet(id) {
   if (phase === 'play') { resumeAfter = true; phase = 'pause'; }
   if (sheet) $(sheet).hidden = true;
-  trail = [id]; sheet = id; $(id).hidden = false; $(id).querySelector('.body').scrollTop = 0; letGo(); guard();
+  trail = [id]; sheet = id; $(id).hidden = false; $(id).querySelector('.body').scrollTop = 0; letGo(); guard(); tintBar(); calm();
 }
 /* One step deeper inside the sheets, or one step back */
 function swap(id) {
   places[sheet] = $(sheet).querySelector('.body').scrollTop; $(sheet).hidden = true; const back = trail.indexOf(id);
   if (back > -1) trail.length = back + 1; else { trail.push(id); $(id).querySelector('.body').scrollTop = 0; }
-  sheet = id; $(id).hidden = false; if (id === 'sTheory') { scenes = []; paintSite(); } $(id).querySelector('.body').scrollTop = back > -1 ? places[id] || 0 : 0;
+  sheet = id; $(id).hidden = false; if (id === 'sTheory') { scenes = []; paintSite(); } $(id).querySelector('.body').scrollTop = back > -1 ? places[id] || 0 : 0; calm();
 }
 const places = {};
+function tintBar() { const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = sheet ? sheet === 'sTheory' ? '#9bd9f0' : '#f1f9fa' : daylight(phase === 'home' || phase === 'games' || phase === 'menu' || !G ? 0.06 : G.sky)[0]; }
 function upSheet() { if (sheet === 'sTheory' && !$('sIndex').hidden) { indexOpen(false); $('sMenu').focus({ preventScroll: true }); } else if (trail.length > 1) swap(trail[trail.length - 2]); else closeSheet(); }
 /* The phone's own back gesture goes up one page instead of leaving the game */
 let guarded = false;
@@ -1023,7 +1056,7 @@ function closeSheet() {
   if (document.activeElement) document.activeElement.blur(); $(sheet).hidden = true; sheet = null; trail = [];
   if (/^#gu/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   if (resumeAfter) { resumeAfter = false; phase = 'play'; if (G && G.car) race.v = 0; }
-  paint();
+  paint(); calm(phase === 'play' ? 0 : 350);
 }
 
 /* ---------- Rounds ---------- */
@@ -1139,10 +1172,11 @@ function paintDone() {
   $('doneH').textContent = G.car ? t('won')[race.place - 1] : t(!ok ? 'out' : n || G.firstTry < G.total ? 'done' : 'perfect');
   $('doneS').textContent = (ok ? t('res')(G.firstTry, G.total, G.score.toLocaleString(save.lang)) : t('outRes')(G.done, G.total)) + (G.best ? t('best') : '');
   $('doneM').innerHTML = G.missed.map(p => `<div><b>${p.d ?? p.id}</b><span>${esc(p.s || p.w)}</span></div>`).join('');
-  $('doneM').hidden = !n; $('doneM').classList.toggle('wide', G.missed.some(p => p.kind === 'snd'));
+  $('doneM').hidden = !n; $('pDone').classList.toggle('clean', !n); $('doneM').classList.toggle('wide', G.missed.some(p => p.kind === 'snd')); $('doneM').classList.remove('more'); $('doneM').classList.toggle('more', $('doneM').scrollHeight > $('doneM').clientHeight + 3); $('doneM').scrollTop = 0;
   const i = PATH.indexOf(G.set), nx = ok && !G.only && i > -1 && PATH[i + 1] && G.firstTry >= G.total * 0.8 ? PATH[i + 1] : null;
   const over = !n && !G.only && !SETS[G.set]().length; // everything you had missed is right now, so there is nothing left to repeat
-  $('bNext').textContent = n ? t('fix')(n) : nx ? t('nextSet')(setName(nx)) : over ? t('pickLevel') : t('again');
+  const lv = LEVELS.indexOf(nx) + 1; $('nextT').textContent = n ? t('fix')(n) : lv ? t('nextL')(lv) : nx ? t('nextSet')(nx) : over ? t('pickLevel') : t('again');
+  $('nextS').textContent = n ? '' : lv ? t('setN')(nx) : nx ? t('rZero') : ''; $('nextS').hidden = !$('nextS').textContent;
   $('bNext').onclick = () => { if (n) return startRound(G.missed, G.set); if (over) return $('bMenu').click(); if (STEPS.includes(nx)) { save.set = nx; keep(); } startRound(null, nx || G.set); };
   $('bAgain').hidden = !n && !nx;
 }
@@ -1159,7 +1193,7 @@ function resize() {
   W = r.width; H = r.height; S = Math.max(0.6, Math.min(1.7, H / 470)); floor = H - 16 * S;
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  me.x *= W / wasW; layout(); placeClimb();
+  me.x *= W / wasW; layout(); placeClimb(); placeHome();
 }
 function layout() {
   if (G && G.car) return layoutRace();
@@ -1177,7 +1211,7 @@ function jump(k = 1, aimed = false) { if (me.air) return; me.dodge = !aimed && f
 function goTo(i) { const s = signs[i]; if (phase === 'play' && s && !s.state && !G.card.solved) me.target = s; }
 
 function step(dt) {
-  clock += dt; if (phase === 'menu') stepClimb(dt);
+  clock += dt; if (phase === 'menu') stepClimb(dt); else if (phase === 'home') stepHome(dt);
   me.sq *= Math.pow(0.0008, dt); if (me.moodT > 0 && (me.moodT -= dt) <= 0) me.mood = '';
   if (G) { const goal = G.total ? G.done / G.total : 0; G.sky += (goal - G.sky) * Math.min(1, dt * 1.5); }
   beams = beams.filter(b => (b.t += dt) < 0.34); pops = pops.filter(p => (p.life -= dt) > 0);
@@ -1308,11 +1342,11 @@ function scenery(c, w, h, fl, s, p, tm, title, pan) { // title: keep the sky beh
   const [top, low, far, near, grass] = daylight(p), g = c.createLinearGradient(0, 0, 0, fl); g.addColorStop(0, top); g.addColorStop(1, low); c.fillStyle = g; c.fillRect(0, 0, w, h);
   const night = Math.max(0, (p - 0.8) / 0.2);
   if (night > 0) { c.fillStyle = '#fff'; for (const [x, y, r] of STARS) { c.globalAlpha = night * (0.55 + 0.45 * Math.sin(tm * 1.6 + x * 40)); blob(c, x * w, y * fl, r, r); } c.globalAlpha = 1; }
-  const deep = title === 'climb', road = title === 'race'; if (deep || road) title = ''; const sunY = fl * (0.3 + Math.pow(Math.max(0, p - 0.3) / 0.6, 2) * 0.55); c.fillStyle = p > 0.6 ? '#ffe3a1' : '#fff6d2'; if (p < 0.97) blob(c, title ? w * (title === 'home' ? 0.13 : 0.86) : w * (0.16 + p * 0.68), title ? fl * (title === 'home' ? 0.6 : 0.5) : sunY, 27 * s, 27 * s);
+  const own = title && title.sun, deep = title === 'climb', road = title === 'race'; if (deep || road || own) title = ''; const sunY = fl * (0.3 + Math.pow(Math.max(0, p - 0.3) / 0.6, 2) * 0.55); c.fillStyle = p > 0.6 ? '#ffe3a1' : '#fff6d2'; if (own) { const [X, Y, r] = own, R1 = r * (1.62 + Math.sin(tm * 1.3) * 0.03), R2 = r * (1.3 + Math.sin(tm * 1.3 - 1.6) * 0.03); for (const [out, inn, a] of [[R1, R2, 0.16], [R2, r, 0.36]]) { c.globalAlpha = a; c.beginPath(); c.arc(X, Y, out, 0, TAU); c.arc(X, Y, inn, 0, TAU, true); c.fill(); } c.globalAlpha = 1; blob(c, X, Y, r, r); } else if (p < 0.97) blob(c, title ? w * (title === 'home' ? 0.13 : 0.86) : w * (0.16 + p * 0.68), title ? fl * (title === 'home' ? 0.6 : 0.5) : sunY, 27 * s, 27 * s);
   if (night > 0) { const mx = w * 0.17, my = fl * (0.36 - night * 0.12); c.globalAlpha = night; c.fillStyle = '#fdf3cf'; const R = 23 * s; c.beginPath(); c.arc(mx, my, R, -1.15, 1.05, true); c.quadraticCurveTo(mx - R * 0.45, my + R * 0.35, mx + R * Math.cos(-1.15), my + R * Math.sin(-1.15)); c.fill(); c.globalAlpha = 1; }
-  c.fillStyle = '#fff'; c.globalAlpha = 0.85 - night * 0.7;
-  (title ? [[0.1, 0.6, 0.8, 3], [0.6, 0.5, 0.65, 2]] : deep ? [[0.1, 0.44, 1, 5], [0.55, 0.35, 0.75, 3.5], [0.84, 0.55, 1.15, 6]] : [[0.1, 0.36, 1, 5], [0.55, 0.22, 0.75, 3.5], [0.84, 0.47, 1.15, 6]]).forEach(([x, y, k, v]) => { const X = ((x * w + tm * v) % (w + 160)) - 80, Y = y * fl; c.beginPath(); c.roundRect(X - 38 * k * s, Y - 9 * k * s, 76 * k * s, 18 * k * s, 9 * k * s); c.roundRect(X - 18 * k * s, Y - 21 * k * s, 40 * k * s, 26 * k * s, 13 * k * s); c.fill(); }); c.globalAlpha = 1;
-  hills(c, w, fl, 128 * s, 0.0062 / s, 300 + (road ? pan * 0.5 : 0), far); hills(c, w, fl, 74 * s, 0.0095 / s, 40 + (road ? pan : 0), near); if (road) return;
+  c.fillStyle = '#fff'; c.globalAlpha = own ? 0.6 : 0.85 - night * 0.7;
+  (own ? [[0.08, own[3][0] / fl, 0.75, 3.5], [0.62, (own[3][0] + own[3][1]) / 2 / fl, 0.6, 2.4]] : title ? [[0.1, 0.6, 0.8, 3], [0.6, 0.5, 0.65, 2]] : deep ? [[0.1, 0.44, 1, 5], [0.55, 0.35, 0.75, 3.5], [0.84, 0.55, 1.15, 6]] : [[0.1, 0.36, 1, 5], [0.55, 0.22, 0.75, 3.5], [0.84, 0.47, 1.15, 6]]).forEach(([x, y, k, v]) => { const X = ((x * w + tm * v) % (w + 160)) - 80, Y = y * fl; c.beginPath(); c.roundRect(X - 38 * k * s, Y - 9 * k * s, 76 * k * s, 18 * k * s, 9 * k * s); c.roundRect(X - 18 * k * s, Y - 21 * k * s, 40 * k * s, 26 * k * s, 13 * k * s); c.fill(); }); c.globalAlpha = 1;
+  hills(c, w, fl, 128 * s, 0.0062 / s, 300 + (road ? pan * 0.5 : 0), far); hills(c, w, fl, 74 * s, 0.0095 / s, 40 + (road ? pan : 0), near); if (road) return; if (!own)
   for (let i = 0, x = 26 * s; x < w; i++, x += (92 + (i * 53) % 90) * s) { const k = (0.8 + (i * 37 % 10) / 18) * s; c.fillStyle = grass; if (i % 3 === 1) { c.beginPath(); c.moveTo(x, fl - 52 * k); c.lineTo(x + 15 * k, fl); c.lineTo(x - 15 * k, fl); c.fill(); } else { blob(c, x, fl - 32 * k, 14 * k, 17 * k); c.fillRect(x - 2 * k, fl - 24 * k, 4 * k, 26 * k); } }
   c.fillStyle = grass; c.fillRect(0, fl - 1, w, h - fl + 2); c.fillStyle = '#113b39'; c.fillRect(0, fl + 9 * s, w, h);
 }
@@ -1343,16 +1377,10 @@ const keysOnly = !matchMedia('(any-pointer: coarse)').matches;
 function draw() {
   if (phase === 'menu') return drawClimb();
   if (G && G.car && (phase === 'play' || phase === 'pause')) return drawRace(); if (G && G.car && phase === 'done') return drawPodium();
-  const front = phase === 'home' || phase === 'games'; scenery(cx, W, H, floor, S, G && !front ? G.sky : 0.06, clock, front && 'home');
+  if (phase === 'home') return drawHome();
+  scenery(cx, W, H, floor, S, G && phase !== 'games' ? G.sky : 0.06, clock, phase === 'games' && 'home');
   if (phase === 'games') return drawDoors();
   const blink = clock % 3.4 < 0.13;
-  if (phase === 'home') {
-    const pw = Math.min(W, 520), x0 = (W - pw) / 2, tall = Math.min(128, H * 0.21), py = floor - tall * 1.25;
-    HEROES.forEach((h, i) => { const on = i === save.hero, x = x0 + pw * (i + 0.5) / 4, k = on ? tall : tall * 0.74, up = on ? Math.abs(Math.sin(clock * 3)) * 5 : 0; cx.fillStyle = 'rgba(12,45,40,.22)'; blob(cx, x, floor + 1, k * 0.33, 3.5); drawHero(cx, i, x - 2, floor - up, k, { t: clock + i, blink: (clock + i * 0.9) % 3.4 < 0.13, mood: '' }); });
-    const h = HEROES[save.hero], x = x0 + pw * (save.hero + 0.5) / 4, txt = BY_ID[h.id].w === h.word ? `${h.id} ${h.word}` : h.word; cx.font = `700 17px ${PEGFONT}`; const w = cx.measureText(txt).width + 24, y = py - 26, X = Math.max(x0 + 8, Math.min(x0 + pw - w - 8, x - w / 2));
-    cx.fillStyle = '#fff'; cx.beginPath(); cx.roundRect(X, y, w, 32, 10); cx.fill(); cx.beginPath(); cx.moveTo(x - 6, y + 31); cx.lineTo(x + 6, y + 31); cx.lineTo(x, y + 38); cx.fill(); cx.fillStyle = '#132b33'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(txt, X + w / 2, y + 17);
-    return;
-  }
   if (signs.length) {
     rack(cx, fx + 2, fx + fw - 2, beamY, floor, S);
     for (const s of signs) sign(cx, { ...s, y: s.y - (s.drop > 0 ? Math.pow(Math.min(1, s.drop), 2) * 60 * S : 0), pegY: beamY, s: S, alpha: (1 - Math.min(1, s.drop)) * (G.card && G.card.solved && !s.ok ? 0.35 : 1), tag: keysOnly ? String(s.i + 1) : '' });
@@ -1463,7 +1491,7 @@ function paintSite() {
   <div class="bye fade"><div class="why"><p>${L.end[1]}</p><h3 class="big mid">${L.end[2]}</h3><p>${L.end[3]}</p></div>
     <button class="trio" id="bGames" aria-label="${t('pickGame')}: Super Peg Bros, Pole Position, ${t('soon')}"><span class="fill"><span class="shots">${'<i><canvas></canvas></i>'.repeat(3)}</span><b>${t('pickGame')}</b></span></button></div>
 </div></section>
-<footer data-tone="dark"><button class="link" data-jump="hero">${L.top}</button><p>${L.credit}</p></footer>`;
+<footer data-tone="dark"><button class="link" data-jump="hero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5M5.5 11.200L12 4.700l6.5 6.5"/></svg>${L.top}</button><p>${L.credit}</p></footer>`;
   $('sIndex').innerHTML = `<div>${L.nav.map((x, i) => `<button class="big" data-to="${i}">${x}</button>`).join('')}<button class="edit" data-words>${t('wordsEdit')}<small>${t('wordsSub')}</small></button></div>`;
   $('sMenu').lastElementChild.textContent = L.index; $('sMenu').setAttribute('aria-label', L.index);
   tryWord(typed); tryNumber(slideWord); sizeSite(keepAt);
@@ -1710,9 +1738,96 @@ new ResizeObserver(() => { for (const d of doors) { const w = d.cv.clientWidth, 
 /* Tapping the unfinished one: a blow of the hammer right now, the card rattles on its pin, and it says so */
 function knock() {
   const q = ((clock - opened + hurry) / BLOW) % 1; hurry += (q < 0.7 ? 0.7 - q : 1.7 - q) * BLOW; thanked = clock; cue('hammer');
-  if (!STILL.matches && $('gNew').animate) $('gNew').animate([2.4, 6, 0.2, 4, 1.6, 2.4].map(a => ({ transform: `rotate(${a}deg)` })), { duration: 850, easing: 'ease-out' });
+  if (!STILL.matches && $('gNew').animate) $('gNew').animate([0, 3, -2.2, 1.5, -0.8, 0].map(a => ({ transform: `rotate(${a}deg)` })), { duration: 850, easing: 'ease-out' });
   const s = $('soonSub'); s.textContent = t('soonTap'); clearTimeout(knock.t); knock.t = setTimeout(() => s.textContent = t('soonSub'), 2400);
 }
+
+/* ---------- The front page: every number hides a picture ----------
+   The four characters stand behind the number their name makes, and look over the top of it. The chosen one is up on its own, with the sun behind and its word overhead: the digits turn into sounds, and the sounds into a word.
+   Tapping a number brings out its picture. */
+const hall = { n: 90, k: 110, K: 110, z: 26, d: 7, keys: {}, x: [0, 0, 0, 0], w: [0, 0, 0, 0], sun: null, sky: [0, 0], born: 0, pace: 1, out: 0, press: -1, over: -1, asked: false, told: 0, pose: HEROES.map(() => ({ q: 0, land: -9, hit: -9 })) };
+const NAMES = HEROES.map(h => { const u = decode(h.word); return { u, n: u.map(x => x.d ?? '').join('') }; });
+const SIDE = matchMedia('(max-height: 480px) and (orientation: landscape)'); // a phone on its side: the words on the left, the numbers on the right
+/* Sizes: from under the words down to the grass there has to be room for a number, someone standing on it and what it says */
+function placeHome() {
+  if (phase !== 'home') return; const o = hall, box = $('stage').getBoundingClientRect(), left = SIDE.matches ? W * 0.5 : 0, top = SIDE.matches ? 56 : $('pitch').getBoundingClientRect().bottom - box.top + Math.max(8, H * 0.022), room = Math.max(90, floor - top), span = W - left;
+  const wide = NAMES.map(w => w.n.length * 0.575), sum = wide.reduce((a, b) => a + b), n = o.n = Math.min(room / 3.12, span / (sum + 0.85), 200); o.k = n * 1.22; o.K = Math.min(Math.max(o.k, (room - n * 1.08) / 1.66), n * 1.72); o.z = Math.max(16, Math.min(o.K * 0.27, 46)); o.sky = [top + room * 0.16, floor - n * 1.5]; o.d = Math.max(4, Math.round(n * 0.075)); o.keys = {};
+  const gap = Math.min(n * 0.62, (span - n * sum - n * 0.24) / 3.3); let x = left + (span - sum * n - gap * 3) / 2; NAMES.forEach((w, i) => { o.w[i] = wide[i] * n; o.x[i] = x + o.w[i] / 2; x += o.w[i] + gap; });
+  [...$('pick').children].forEach((b, i) => Object.assign(b.style, { left: o.x[i] - (o.w[i] + gap) / 2 + 'px', width: o.w[i] + gap + 'px', top: floor - Math.max(n * 1.6, 60) + 'px', height: Math.max(n * 1.6, 60) + H - floor + 'px' }));
+}
+/* The whole entrance happens once. Coming back to this page, it is a quick one. */
+function enterHome(first) { const o = hall; o.pace = first ? 1 : 2.4; o.born = STILL.matches ? clock - 9 : clock; o.out = 0; o.asked = false; o.sun = null; o.press = o.over = -1; o.pose.forEach((p, i) => { p.q = STILL.matches && i === save.hero ? 1 : 0; p.land = p.hit = -9; }); o.told = clock + 0.3; }
+/* On the way to another page the numbers sink back into the grass. Whatever comes next waits for that, and nothing else can be pressed meanwhile. */
+function leaveHome(go) { const o = hall; if (o.out) return; if (STILL.matches || phase !== 'home') return go(); o.out = clock; calm(500); document.querySelector('.app').classList.add('off'); setTimeout(() => { document.querySelector('.app').classList.remove('off'); o.out = 0; if (phase === 'home') go(); }, 200); }
+function bringOut(i) { const o = hall, p = o.pose[i]; if (o.out) return; o.asked = true; p.hit = clock; if (i === save.hero && p.q === 1) { p.land = clock; o.told = clock + 0.1; spell = 0; } save.hero = i; keep(); cue('jump'); paint(); }
+let spell = 0; // how many letters of the word have been heard
+function stepHome(dt) {
+  const o = hall, u = (clock - o.born) * o.pace; o.pose.forEach((p, i) => {
+    const up = i === save.hero && u > 1.05, was = p.q; p.q = STILL.matches ? +up : Math.max(0, Math.min(1, p.q + dt * (up ? 2.2 : -2.5))); if (up && was < 1 && p.q === 1) { p.land = clock; o.told = clock + 0.12; spell = 0; if (o.asked && !o.out) cue('land'); }
+  });
+  const X = o.x[save.hero], Y = floor - o.n - o.K * 0.52; if (!o.sun) o.sun = [X, Y]; else { const k = Math.min(1, dt * 7); o.sun[0] += (X - o.sun[0]) * k; o.sun[1] += (Y - o.sun[1]) * k; }
+  if (o.asked && !o.out && o.pose[save.hero].q === 1) { const n = NAMES[save.hero].n.length, v = clock - o.told; if (spell < n ? v > 0.72 + spell * 0.17 : spell === n && v > 1.35) { cue(spell < n ? 'flip' : 'hint'); spell++; } } // each digit that turns is heard, but only if someone asked for it
+}
+/* A number that stands on the grass like a big key: a face, and an edge below it. Each one is drawn once and then stamped. */
+const KEYS = { on: ['#ffc93c', '#d3940f'], over: ['#fff3cf', '#9cc3cd'], off: ['#ffffff', '#9cc3cd'] };
+function key(i, look) {
+  const o = hall, id = i + look; if (o.keys[id]) return o.keys[id]; const v = document.createElement('canvas'), k = Math.min(devicePixelRatio || 1, 2), d = o.d, rim = Math.max(1.6, o.n * 0.028), w = Math.ceil(o.w[i] + 8 + rim * 2), h = Math.ceil(o.n + d + 8 + rim), c = v.getContext('2d'); v.width = w * k; v.height = h * k; c.scale(k, k);
+  c.font = bigFont(o.n / 0.86); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; const [face, side] = KEYS[look]; c.strokeStyle = 'rgba(19,43,51,.13)'; c.lineWidth = rim * 2; c.lineJoin = 'round'; if (look !== 'on') c.strokeText(NAMES[i].n, w / 2, h - 4 - d); /* a faint rim, so that a white number stands out from a white goose */ c.fillStyle = side; for (let q = 0; q < d; q++) c.fillText(NAMES[i].n, w / 2, h - 4 - q); c.fillStyle = face; c.fillText(NAMES[i].n, w / 2, h - 4 - d); return o.keys[id] = { v, w, h };
+}
+const spring = v => { v = Math.max(0, Math.min(1, v)) - 1; return 1 + 2.6 * v * v * v + 1.6 * v * v; };
+function drawHome() {
+  const o = hall, u = (clock - o.born) * o.pace, d = o.d, sel = save.hero, gone = o.out ? ease((clock - o.out) / 0.2) : 0;
+  scenery(cx, W, H, floor, S, 0.06, clock, { sun: [...(o.sun || [W / 2, floor]), Math.max(0, o.K * 0.86 * spring((u - 0.75) / 0.6) * (1 - gone * 0.3)), o.sky] });
+  const rise = i => spring((u - 0.1 - i * 0.09) / 0.5) * (1 - gone), duck = i => { if (STILL.matches || i === sel) return 0; const v = (clock * 0.21 + i * 0.37) % 1; return v < 0.13 ? Math.sin(v / 0.13 * Math.PI) : 0; };
+  const hero = i => {
+    const p = o.pose[i], q = p.q, k = o.k + (o.K - o.k) * q, come = spring((u - 0.55 - i * 0.07) / 0.4) * (1 - gone), low = floor - o.n + o.k * 0.67 + duck(i) * o.k * 0.36, since = clock - p.land, up = i === sel;
+    const y = low + (floor - o.n - d - low) * q - 4 * q * (1 - q) * o.n * 0.62 + (1 - come) * (o.k * 1.2 + q * o.n * 1.6), air = q > 0 && q < 1 ? (up ? q < 0.62 ? -1 : 1 : q > 0.38 ? -1 : 1) : 0;
+    drawHero(cx, i, o.x[i] - k * 0.03, y, k, { t: clock + i, air, blink: (clock + i * 0.9) % 3.4 < 0.13, mood: q === 1 && since < 1.1 ? 'happy' : '', sq: STILL.matches ? 0 : since < 0.4 ? Math.exp(-9 * since) * 1.1 : Math.sin(clock * 2.6 + i) * 0.1 }, i <= sel ? 1 : -1); // everyone looks at the one on top
+  };
+  cx.save(); cx.beginPath(); cx.rect(0, 0, W, floor + 2); cx.clip(); // whatever is below the grass is out of sight
+  HEROES.forEach((_, i) => { if (o.pose[i].q < 0.55) hero(i); });
+  HEROES.forEach((_, i) => {
+    const p = o.pose[i], on = i === sel && p.q > 0.3, since = clock - p.land, sq = since < 0.5 ? Math.exp(-8 * since) * Math.cos(since * 22) * 0.09 : 0, r = rise(i), down = o.press === i || clock - p.hit < 0.12 ? d * 0.6 : 0; if (r <= 0) return;
+    cx.fillStyle = 'rgba(8,35,32,.2)'; blob(cx, o.x[i], floor + 1.5, o.w[i] * 0.56 * Math.min(1, r), 3.2 * S); const g = key(i, on ? 'on' : o.over === i ? 'over' : 'off'); cx.save(); cx.translate(o.x[i], floor + 1 + down + (1 - r) * o.n * 1.2); cx.scale(1 + sq * 0.6, 1 - sq); cx.drawImage(g.v, -g.w / 2, 4 - g.h, g.w, g.h); cx.restore();
+  });
+  HEROES.forEach((_, i) => { if (o.pose[i].q >= 0.55) hero(i); }); cx.restore();
+  drawPics(); if (!gone && o.pose[sel].q === 1 && clock > o.told) sayName(o.x[sel], floor - o.n - d - o.K * 1.03, clock - o.told);
+}
+/* 93, then P and M, then Puma. It comes round again, for whoever arrives late. */
+function sayName(x, y, t) {
+  const c = cx, { u } = NAMES[save.hero], T = 7.4, n = Math.floor(t / T), v = STILL.matches ? 3 : t - n * T, z = hall.z, undo = ease((v - T + 0.5) / 0.3), at = (a, b) => ease((v - a) / (b - a)) * (1 - undo), here = n ? 1 : Math.min(1, t * 6), pop = n ? 1 : 0.7 + 0.3 * spring(t * 6);
+  c.save(); c.font = `700 ${z}px ${PEGFONT}`; const full = u.map(q => c.measureText(q.t).width), few = u.filter(q => q.d !== null).map(q => Math.max(c.measureText(q.d).width, c.measureText(q.t).width) + z * 0.06), sum = a => a.reduce((p, q) => p + q, 0), open = at(1.15, 1.6), w = sum(few) + (sum(full) - sum(few)) * open + z * 1.3, h = z * 1.95;
+  const X = Math.max(8, Math.min(W - w - 8, x - w / 2)), Y = y - h - z * 0.34, R = z * 0.62; c.globalAlpha = here; c.translate(x, y); c.scale(pop, pop); c.translate(-x, -y);
+  c.fillStyle = 'rgba(19,43,51,.13)'; c.beginPath(); c.roundRect(X, Y + z * 0.15, w, h, R); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x - z * 0.36, Y + h - 1); c.lineTo(x + z * 0.36, Y + h - 1); c.lineTo(x, Y + h + z * 0.34); c.fill(); c.beginPath(); c.roundRect(X, Y, w, h, R); c.fill(); c.clip(); // the letters come into view as it grows
+  c.textAlign = 'center'; c.textBaseline = 'middle'; const mid = Y + h * 0.53, sub = z * 0.46; let a = X + z * 0.65, b = a, j = 0;
+  const end = u.map((q, i) => { const m = b + full[i] / 2; b += full[i]; return m; }), now = u.map((q, i) => { if (q.d === null) return 0; const from = a + few[j] / 2; a += few[j++]; return from + (end[i] - from) * open; });
+  u.forEach((q, i) => { // the vowels come out from behind the consonant next to them
+    if (q.d !== null) return; const n = u[i + 1] && u[i + 1].d !== null ? i + 1 : u[i - 1] && u[i - 1].d !== null ? i - 1 : i; c.globalAlpha = here * open * 0.55; c.fillStyle = '#132b33'; c.fillText(q.t, n === i ? end[i] : now[n] + (end[i] - end[n]) * open, mid - sub * 0.36);
+  });
+  j = 0; u.forEach((q, i) => {
+    if (q.d === null) return; const f = at(0.55 + j * 0.17, 0.95 + j++ * 0.17), px = now[i]; // the digit turns over, and on the other side is its sound
+    c.globalAlpha = here; c.fillStyle = f < 0.5 ? '#132b33' : '#c2361b'; c.save(); c.translate(px, mid - sub * 0.36 * f); c.scale(Math.max(0.02, Math.abs(1 - f * 2)), 1); c.fillText(f < 0.5 ? q.d : q.t, 0, 0); c.restore();
+    if (f > 0.5) { c.globalAlpha = here * (f - 0.5) * 2; c.font = `700 ${sub}px ${PEGFONT}`; c.fillText(q.d, px, mid + z * 0.52); c.font = `700 ${z}px ${PEGFONT}`; }
+  }); c.restore();
+}
+/* The two small live pictures on the buttons: a book where every digit has its sound across the page, and the character ready to play */
+const BOOK = [['9', 'P'], ['1', 'T'], ['3', 'M'], ['6', 'S'], ['5', 'L'], ['2', 'N'], ['4', 'C'], ['7', 'F'], ['0', 'R'], ['8', 'CH']];
+function bookPic(c, t) {
+  const T = 2.9, n = Math.floor(t / T), v = t - n * T, now = BOOK[n % 10], next = BOOK[(n + 1) % 10], f = STILL.matches ? 0 : ease((v - T + 0.62) / 0.62), L = 7, R = 47, m = 27, top = 13.5, bot = 40, sag = 3.2;
+  const page = (x1, x2, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(m, top + sag); c.quadraticCurveTo((m + x2) / 2, top - 1.5, x2, top); c.lineTo(x2, bot); c.quadraticCurveTo((m + x2) / 2, bot - 1.5, m, bot + sag); c.closePath(); c.fill(); };
+  const put = (s, x, col, sx = 1) => { c.save(); c.translate(x, 34.2); c.scale(sx, 1); c.fillStyle = col; c.font = bigFont(s.length > 1 ? 14 : 19); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(s, 0, 0); c.restore(); };
+  c.fillStyle = '#ff6b4a'; c.fillRect(0, 0, 54, 54); c.fillStyle = '#ff8466'; blob(c, 27, 27, 23, 23);
+  c.fillStyle = '#132b33'; c.beginPath(); c.roundRect(L - 2.5, top + 1.5, R - L + 5, bot - top + 3.6, 3.5); c.fill();
+  page(m, L, '#ffffff'); page(m, R, '#ffffff'); put(now[0], 17, '#132b33'); put(f > 0 ? next[1] : now[1], 37, '#c2361b');
+  if (f > 0 && f < 1) { const x = m + (R - m) * Math.cos(f * Math.PI), s = Math.abs(Math.cos(f * Math.PI)); page(m, x, f < 0.5 ? '#eef5f6' : '#f7fbfb'); if (s > 0.15) put(f < 0.5 ? now[1] : next[0], (m + x) / 2, f < 0.5 ? '#c2361b' : '#132b33', s); }
+  c.strokeStyle = 'rgba(19,43,51,.22)'; c.lineWidth = 1; c.beginPath(); c.moveTo(m, top + sag); c.lineTo(m, bot + sag); c.stroke();
+}
+function facePic(c, t) {
+  const i = save.hero, k = 74, up = STILL.matches ? 0 : Math.abs(Math.sin(t * 2.2)) * 2.4; c.fillStyle = '#8fd0ea'; c.fillRect(0, 0, 54, 54); c.fillStyle = '#fff6d2'; blob(c, 27, 26, 20, 20);
+  drawHero(c, i, 27 - HEAD[i][0] * k / 100, 30 - HEAD[i][1] * k / 100 - up, k, { t, blink: t % 3.1 < 0.13 });
+}
+const pics2 = [['bookC', bookPic], ['gameC', facePic]].map(([id, f]) => [$(id).getContext('2d'), f]);
+function drawPics() { for (const [c, f] of pics2) { const k = c.canvas.width / 54; c.setTransform(k, 0, 0, k, 0, 0); f(c, clock); } }
 
 /* ---------- Choosing a level, on foot or by car. The ground rises as a staircase, one step per level, and the character stands on the one you will play ---------- */
 const DAY = [0.02, 0.12, 0.22, 0.33, 0.45, 0.74]; // each step has its own time of day: the last one is at sunset
@@ -2212,14 +2327,18 @@ if (window.visualViewport) { const fit = () => { const v = visualViewport, r = d
 function letGo() { cease(); swipe = null; held.l = held.r = held.j = false; document.querySelectorAll('.t-btn.on').forEach(b => b.classList.remove('on')); }
 function pause() { if (phase === 'play') show('pause'); }
 const on = (id, f) => $(id).addEventListener('click', f);
-HEROES.forEach((h, i) => { const b = document.createElement('button'); b.onclick = () => { save.hero = i; keep(); cue('jump'); paint(); }; $('pick').append(b); });
+HEROES.forEach((h, i) => { // a number goes down with the finger and springs back up when it lets go, even if the finger slid a little, which is when a phone would drop the click. Clicks are for keyboards and screen readers
+  const b = document.createElement('button'); let by = -1e9; b.onclick = () => { if (performance.now() - by > 700) bringOut(i); }; b.addEventListener('mousedown', e => e.preventDefault()); /* the focus stays where it was, so that Enter still starts the game */ b.addEventListener('pointerdown', e => { if (!e.button) hall.press = i; });
+  b.addEventListener('pointerup', e => { const r = b.getBoundingClientRect(); if (hall.press === i && e.clientX > r.left - 12 && e.clientX < r.right + 12 && e.clientY > r.top - 30) { by = performance.now(); bringOut(i); } });
+  b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hall.over = i; }); b.addEventListener('pointerleave', () => { hall.over = hall.press = -1; }); $('pick').append(b); });
+for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => hall.press = -1);
 document.querySelectorAll('.lang').forEach(b => b.addEventListener('click', () => { save.lang = save.lang === 'en' ? 'es' : 'en'; keep(); paint(); if (sheet === 'sTheory') paintSite(); }));
 /* Choices react when the finger lands. A phone drops the click if the finger slides a little, and the choice looks stuck. */
 function choice(id, set) { const go = e => { const b = e.target.closest('button'); if (b) { const was = b.getAttribute('aria-pressed'); set(b.dataset); keep(); paint(); if (was !== 'true') cue('tap'); } }; $(id).addEventListener('pointerdown', go); $(id).addEventListener('click', go); }
 choice('dirs', d => save.dir = d.v); choice('langs', d => save.lang = d.lang);
-on('bPlay', () => startRound()); on('bAgain', () => startRound(G.only, G.set)); on('bMenu', () => { G = null; show('menu'); }); on('bQuit', () => { G = null; signs = []; foes = []; show('menu'); });
+on('bPlay', () => startRound()); on('bAgain', () => startRound(G.only, G.set)); on('bMenu', () => { G = null; show('menu'); }); on('bRetry', () => startRound(G.only, G.set)); on('bQuit', () => { G = null; signs = []; foes = []; show('menu'); });
 on('bResume', () => show('play')); on('bPause', pause); on('bSound', flipSound); on('bReview', () => { openSheet('sSets'); paintSets(); });
-on('bTheory', openTheory); on('bPauseTheory', openTheory); on('bGame', () => show('games')); on('bHome', () => show(phase === 'menu' ? 'games' : 'home'));
+on('bTheory', () => leaveHome(openTheory)); on('bPauseTheory', openTheory); on('bGame', () => leaveHome(() => show('games'))); on('bHome', () => show(phase === 'menu' ? 'games' : 'home'));
 on('gMain', () => { ride = false; show('menu'); }); on('gCar', () => { ride = true; show('menu'); }); on('gNew', knock);
 on('bWords', openWords);
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { upSheet(); }));
@@ -2262,7 +2381,7 @@ addEventListener('keydown', e => {
     else if ((phase === 'menu' || phase === 'games') && k === 'escape') goUp();
     else if (phase === 'games' && '123'.includes(k)) $(['gMain', 'gCar', 'gNew'][k - 1]).click();
     else if (phase === 'menu' && arrow) { e.preventDefault(); pickStep(here() + arrow); }
-    else if (phase === 'home' && !btn && arrow) $('pick').children[(save.hero + arrow + 4) % 4].click();
+    else if (phase === 'home' && arrow && (!btn || btn.parentElement === $('pick'))) { const next = $('pick').children[(save.hero + arrow + 4) % 4]; if (btn) next.focus(); next.click(); }
     return;
   }
   if (G.car) { const d = { arrowleft: 'l', a: 'l', arrowright: 'r', d: 'r', ' ': 'j', arrowup: 'j', w: 'j' }[k]; if (d) { e.preventDefault(); if (!e.repeat) { held[d] = true; press(d); } return; } if (k === 'e') { if (!e.repeat) zap(); return; } if (k && '123'.includes(k)) { if (!e.repeat) zap(k - 1); return; } }
@@ -2285,7 +2404,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 if (/lang=es/.test(location.search) || location.hash === '#guia') save.lang = 'es'; else if (/lang=en/.test(location.search) || location.hash === '#guide') save.lang = 'en';
 show('home');
 if (location.hash === '#guide' || location.hash === '#guia') openTheory();
-document.fonts?.load?.('700 20px Peg').catch(() => {}); document.fonts?.load?.('400 20px Big').then(() => { stale = true; if (sheet === 'sTheory') sizeSite(); }).catch(() => {});
+document.fonts?.load?.('700 20px Peg').catch(() => {}); document.fonts?.load?.('400 20px Big').then(() => { stale = true; hall.keys = {}; if (sheet === 'sTheory') sizeSite(); }).catch(() => {});
 requestAnimationFrame(loop);
 /* Phones may keep an old copy for a while. If there is a newer one, load it, once, and only from the front page. */
 if (/^http/.test(location.protocol)) fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(r => {
