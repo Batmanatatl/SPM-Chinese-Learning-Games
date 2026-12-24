@@ -81,6 +81,18 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 @keyframes pinned { from { opacity: 0; translate: 0 28px; } }
 @media (orientation: landscape) { .games { max-width: 1080px; max-height: 660px; padding: 8px 28px 28px; gap: 24px 26px; grid-template: "h h" auto "m c" 1fr "m n" 1fr / 1.62fr 1fr; } .door b { font-size: 19px; } .door small { font-size: 15px; } }
 
+/* Choosing a level: the staircase is drawn, and each step has an invisible button over it */
+.climb { position: absolute; inset: 0; pointer-events: none; }
+.lead { position: absolute; left: calc(var(--cx, 0px) + 16px); top: 60px; color: var(--ink); } .lead h2 { font: 700 clamp(22px, 7vw, 40px)/1.2 var(--peg); letter-spacing: -.02em; } .lead p { font-size: clamp(15px, 3.9vw, 19px); font-weight: 500; line-height: 1.35; }
+#heroPill { margin-left: auto; } #heroPill:not([hidden]) + .pill { margin-left: 0; }
+.steps button { position: absolute; bottom: 0; pointer-events: auto; border-radius: 12px 12px 0 0; touch-action: none; }
+.steps button:focus-visible { outline-offset: -4px; }
+#bHero { position: relative; } #bHero canvas { width: 36px; height: 36px; border-radius: 50%; display: block; }
+.cast { position: absolute; z-index: 3; top: 62px; right: 8px; width: min(330px, calc(100% - 16px)); display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 7px; background: #fff; border-radius: 20px; box-shadow: 0 5px 0 rgba(19, 43, 51, .22); color: var(--ink); }
+.cast::before { content: ""; position: absolute; top: -9px; right: 65px; border: 10px solid transparent; border-top: 0; border-bottom-color: #fff; }
+.cast button { border-radius: 14px; padding: 6px 2px 8px; font: 700 14px/1.2 var(--peg); white-space: nowrap; } .cast canvas { width: 62px; height: 68px; display: block; margin: 0 auto 3px; }
+.cast button[aria-pressed=true] { background: var(--yellow); }
+
 /* The question board */
 .board { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); width: min(350px, calc(100% - 24px)); background: var(--ground); border-radius: 18px; padding: 10px 16px 12px; text-align: center; }
 .board .ask { font-size: 14px; color: var(--soft); }
@@ -105,14 +117,22 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .btn:active { filter: brightness(.92); }
 .links { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 6px; }
 .link { min-height: 44px; padding: 0 12px; color: var(--soft); font-size: 15px; font-weight: 600; }
-.set-btn { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; min-height: 56px; padding: 9px 16px; border-radius: 14px; background: var(--ground-2); text-align: left; width: 100%; }
-.set-btn b { font: 700 17px/1.2 var(--peg); }
-.set-btn svg { width: 20px; height: 20px; grid-row: 1 / 3; grid-column: 2; fill: none; stroke: var(--soft); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.16); overflow: hidden; }
-.bar i { display: block; height: 100%; background: var(--yellow); border-radius: 3px; }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: rgba(0,0,0,.22); border-radius: 14px; padding: 3px; }
 .seg button { min-height: 44px; padding: 0 6px; border-radius: 11px; font-size: 15px; font-weight: 600; color: var(--soft); white-space: nowrap; }
 .seg button[aria-pressed=true] { background: var(--ground-3); color: #fff; }
+/* Under the staircase: what you will be shown, whether the erasers are awake, and one big button that says what it starts */
+.show { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 14px; } .show > span { font-weight: 600; font-size: 15px; color: var(--soft); padding-left: 6px; }
+.foe { display: grid; grid-template-columns: 60px 1fr auto; align-items: center; gap: 8px; width: 100%; min-height: 54px; padding: 3px 12px 3px 6px; border-radius: 14px; background: rgba(0, 0, 0, .22); text-align: left; }
+.foe canvas { width: 60px; height: 48px; display: block; } .foe b, .foe small { display: block; } .foe b { font-weight: 600; font-size: 16px; line-height: 1.25; } .foe small { font-size: 14px; line-height: 1.3; color: var(--soft); }
+.sw { width: 52px; height: 32px; border-radius: 16px; background: var(--ground-3); position: relative; transition: background .18s; } .sw::after { content: ""; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .18s; }
+[aria-checked=true] .sw { background: var(--yellow); } [aria-checked=true] .sw::after { transform: translateX(20px); background: var(--ink); }
+.go-row { display: grid; grid-template-columns: auto 1fr; gap: 10px; margin-top: 2px; }
+.btn.go, .btn.rev { min-height: 64px; margin-bottom: 5px; } .btn.go:active, .btn.rev:active { filter: none; transform: translateY(4px); }
+.btn.go { display: flex; align-items: center; justify-content: center; gap: min(12px, 2.6vw); padding: 6px min(14px, 3vw); text-align: left; box-shadow: 0 5px 0 #d3940f; } .btn.go:active { box-shadow: 0 1px 0 #d3940f; }
+.btn.go svg { width: 28px; height: 28px; fill: currentColor; flex: none; } .btn.go b, .btn.go small { display: block; } .btn.go b { font-size: min(21px, 5.5vw); line-height: 1.2; } .btn.go small { font: 500 min(14px, 4vw)/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #4d3a05; }
+.btn.rev { position: relative; width: auto; min-width: min(86px, 23vw); padding: 7px min(10px, 2.4vw) 6px; background: var(--ground-2); color: #fff; font: 600 14px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; box-shadow: 0 5px 0 #0b2a29; } .btn.rev:active { box-shadow: 0 1px 0 #0b2a29; }
+.btn.rev svg { display: block; width: 26px; height: 26px; margin: 0 auto 3px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.btn.rev i { position: absolute; right: -5px; top: -7px; min-width: 25px; height: 25px; padding: 0 7px; border-radius: 13px; background: #e4472c; color: #fff; font: 700 14px/25px var(--peg); text-align: center; }
 .pads { display: grid; grid-template-columns: 1fr 1fr 1.7fr; gap: 10px; }
 .t-btn { min-height: 62px; border-radius: 16px; background: var(--ground-2); font: 700 18px/1 var(--peg); touch-action: none; display: grid; place-items: center; }
 .t-btn svg { width: 28px; height: 28px; fill: currentColor; }
@@ -147,13 +167,7 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .sheet .btn.alt { background: #dcebed; color: var(--ink); }
 .dec.lite small { color: var(--code); } .dec.lite i.on { color: var(--code); } .dec.lite i { opacity: .8; }
 
-.sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; margin-bottom: 22px; }
-.sets + p, .sheet .label { font-size: 15px; font-weight: 600; color: var(--soft-ink); margin-bottom: 8px; }
-.sets button { text-align: left; background: #fff; border-radius: 14px; padding: 12px 14px; min-height: 64px; display: grid; gap: 8px; align-content: center; box-shadow: inset 0 0 0 2px var(--line); }
-.sets button[aria-pressed=true] { box-shadow: inset 0 0 0 3px var(--ink); }
-.sets button:disabled { opacity: .55; cursor: default; }
-.sets b { font: 700 17px/1.2 var(--peg); }
-.sets .bar { background: var(--line); } .sets .bar i { background: var(--green); }
+.sheet .label { font-size: 15px; font-weight: 600; color: var(--soft-ink); margin-bottom: 8px; }
 
 .sheet .seg { background: #dcebed; margin-bottom: 10px; } .sheet .seg button { color: var(--soft-ink); } .sheet .seg button[aria-pressed=true] { background: #fff; color: var(--ink); }
 .rows button { grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1.1fr) 20px !important; }
@@ -181,18 +195,14 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 #toast { position: fixed; z-index: 30; left: 16px; right: 16px; bottom: 20px; margin: 0 auto; max-width: 420px; background: var(--ink); color: #fff; border-radius: 14px; padding: 13px 18px; text-align: center; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s; }
 #toast.on { opacity: 1; }
 
+/* Review: every card starts its round straight away */
+.again { display: grid; gap: 12px; padding-top: 6px; } .again button { position: relative; text-align: left; background: #fff; border-radius: 16px; padding: 14px 68px 14px 18px; min-height: 76px; box-shadow: inset 0 0 0 2px var(--line), 0 4px 0 #c5dcdf; } .again button:active { transform: translateY(3px); box-shadow: inset 0 0 0 2px var(--line), 0 1px 0 #c5dcdf; }
+.again b, .again small { display: block; } .again b { font: 700 20px/1.25 var(--peg); } .again small { font-size: 15px; line-height: 1.35; color: var(--soft-ink); }
+.again svg { position: absolute; right: 16px; top: 50%; margin-top: -20px; width: 40px; height: 40px; padding: 9px 8px 9px 11px; border-radius: 50%; background: var(--yellow); fill: var(--ink); } .again button:disabled { opacity: .6; cursor: default; box-shadow: inset 0 0 0 2px var(--line); } .again button:disabled svg { display: none; }
+
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips button { min-height: 44px; padding: 0 16px; border-radius: 22px; background: #dcebed; font-weight: 600; }
 
-.car { width: 26px; height: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.go-row { display: flex; gap: 10px; } .go-row .btn { flex: 1.5; } .go-row .btn { min-width: 0; } .go-row .btn.alt { width: auto; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; white-space: nowrap; }
-.tip { font-size: 15px; line-height: 1.3; text-align: center; color: var(--soft); }
-.sets small { font-size: 14px; color: var(--soft-ink); } .sets .car { width: 22px; height: 22px; vertical-align: -5px; margin-right: 6px; }
-/* Levels as a staircase: each step up is harder, and fills with green as you learn it */
-.stairs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; align-items: end; max-width: 520px; margin-bottom: 10px; }
-.stairs button { height: calc(76px + var(--h) * 17px); border-radius: 14px; background: linear-gradient(0deg, #a9dcb9 calc(var(--k) * 100%), #fff 0); box-shadow: inset 0 0 0 2px var(--line); display: grid; align-content: space-between; justify-items: center; padding: 8px 2px 9px; }
-.stairs button[aria-pressed=true] { box-shadow: inset 0 0 0 3px var(--ink); }
-.stairs b.big { font-size: 34px; line-height: 1.1; } .stairs span { font-size: min(14px, 4vw); font-weight: 600; white-space: nowrap; } .stairs + .note { margin-bottom: 22px; }
 /* The car game, in a page of its own */
 .race { display: flex; flex-direction: column; background: var(--ink); } .race header { background: var(--ink); color: #fff; flex: none; } .race .body { flex: 1; min-height: 0; max-width: none; width: 100%; padding: 0; overflow: hidden; } .race iframe { width: 100%; height: 100%; border: 0; display: block; }
 
@@ -211,12 +221,12 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .site .link svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .sc { height: calc(var(--sh) * var(--n, 1)); }
 .pin { position: sticky; top: 0; height: var(--sh); overflow: hidden; overflow: clip; }
-.pin canvas, .art canvas, .night canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pin > canvas, .art canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hill { position: absolute !important; left: 0; bottom: 100%; width: 100%; height: clamp(24px, 5vw, 60px); margin-bottom: -1px; fill: currentColor; display: block; z-index: 1; pointer-events: none; }
 .swaps { position: absolute; left: 22px; right: 22px; top: max(74px, calc(var(--sh) * .12)); display: grid; }
 .swaps > div { grid-area: 1 / 1; display: grid; gap: 10px; justify-items: center; align-content: start; text-align: center; }
-.swaps > div, .dg { opacity: 0; visibility: hidden; transform: translateY(38px); transition: opacity .15s, transform .25s, visibility 0s .15s; } .swaps > .gone, .dg.gone { transform: translateY(-38px); }
-.swaps > .now, .dg.now { opacity: 1; visibility: visible; transform: none; transition: opacity .28s .1s, transform .45s .1s cubic-bezier(.2, .8, .2, 1), visibility 0s .1s; }
+.swaps > div, .dg, .fade { opacity: 0; visibility: hidden; transform: translateY(38px); transition: opacity .15s, transform .25s, visibility 0s .15s; } .swaps > .gone, .dg.gone, .fade.gone { transform: translateY(-38px); }
+.swaps > .now, .dg.now, .fade.now { opacity: 1; visibility: visible; transform: none; transition: opacity .28s .1s, transform .45s .1s cubic-bezier(.2, .8, .2, 1), visibility 0s .1s; }
 .swaps em { font-style: normal; font-weight: 700; font-size: 16px; color: var(--code); min-height: 1.45em; }
 
 /* Bar on top */
@@ -226,8 +236,6 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .site nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .site nav .menu { padding: 0 16px 0 12px; } .site nav .x, .site nav.open .a { display: none; } .site nav.open .x { display: inline; }
 .site nav .lang { margin-left: auto; }
-.site nav .go { background: var(--yellow); color: var(--ink); font: 700 16px/1 var(--peg); padding: 0 20px; }
-.site nav[data-tone=sun]:not(.open) .go { background: #fff; }
 .line { position: absolute; z-index: 6; left: 0; right: 0; top: 0; height: 4px; background: var(--code); transform-origin: 0 0; transform: scaleX(0); pointer-events: none; }
 .index { position: absolute; inset: 0; z-index: 4; background: var(--ink); color: #fff; overflow-y: auto; }
 .index > div { min-height: 100%; padding: 72px 22px 24px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: clamp(2px, 1vh, 10px); }
@@ -309,9 +317,18 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .long .pin, .last { background: var(--night); color: #fff; } .long .hill { color: var(--night); } .long p { color: #d5daf5; }
 .pair { position: absolute; left: 0; right: 0; top: max(calc(var(--sh) * .345), calc(var(--tb, 0px) + 8px)); display: flex; justify-content: center; font-size: min(40vw, calc(var(--sh) * .27)); line-height: 1.12; color: var(--yellow); transform-origin: 50% 0; will-change: transform; }
 .pair span { display: grid; justify-items: center; } .pair small { font: 400 min(12vw, calc(var(--sh) * .075))/1.1 var(--big); color: #fff; }
-.last { padding: 84px 22px 20px; display: grid; gap: 26px; justify-items: center; text-align: center; margin-top: -1px; }
+.last { padding: 84px 22px 40px; display: grid; gap: 26px; justify-items: center; text-align: center; margin-top: -1px; }
 .last ol { list-style: none; counter-reset: n; width: 100%; max-width: 640px; text-align: left; } .last li { counter-increment: n; display: grid; grid-template-columns: 52px 1fr; align-items: center; padding: 16px 0; font-size: 19px; line-height: 1.4; border-top: 1px solid #3c4687; } .last li:first-child { border-top: 0; } .last li::before { content: counter(n); font: 400 46px/1 var(--big); color: var(--yellow); }
-.night { height: calc(var(--sh) * .62); margin-top: -1px; background: var(--night); overflow: hidden; }
+/* 8 That's all. Then the sun comes up on the games */
+.end { margin-top: -1px; background: var(--night); } .end .pin > .big { position: absolute; left: 14px; right: 14px; top: calc(var(--sh) * .27); text-align: center; color: #fff; font-size: min(21vw, calc(var(--sh) * .16)); }
+.bye { position: absolute; left: 18px; right: 18px; top: 66px; bottom: calc(var(--sh) * .1 + 18px); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: clamp(10px, calc(var(--sh) * .03), 34px); text-align: center; color: var(--ink); }
+.why { display: grid; gap: clamp(4px, calc(var(--sh) * .012), 12px); justify-items: center; } .site .why p { font-weight: 500; font-size: clamp(16px, calc(var(--sh) * .028), 23px); line-height: 1.38; max-width: 21em; text-wrap: balance; } .why .big.mid { font-size: min(11.6vw, calc(var(--sh) * .078)); line-height: 1.1; max-width: 10em; }
+.trio { position: relative; flex: 1 1 0; width: 100%; max-width: 520px; min-height: 128px; max-height: 330px; }
+.fill { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.shots { flex: 1 1 0; min-height: 0; width: 100%; display: flex; gap: 10px; } .shots i { flex: 1 1 0; position: relative; border-radius: 15px; background: #fff; box-shadow: 0 4px 0 #a9ccd4; } .shots i:first-child { background: var(--yellow); box-shadow: 0 4px 0 #d3940f; }
+.shots canvas { position: absolute; left: 5px; top: 5px; width: calc(100% - 10px); height: calc(100% - 10px); border-radius: 11px; display: block; }
+.shots i::before { content: ""; position: absolute; z-index: 1; top: -8px; left: 50%; margin-left: -9px; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle, #fff3c9 0 22%, #ff6b4a 24%); }
+.trio b { flex: none; min-width: min(290px, 100%); padding: 0 24px; background: var(--yellow); color: var(--ink); border-radius: 16px; box-shadow: 0 5px 0 #d3940f; font: 700 20px/54px var(--peg); } .trio:active b { transform: translateY(4px); box-shadow: 0 1px 0 #d3940f; }
 .site footer { max-width: none; margin-top: -1px; background: var(--ground); color: #fff; display: grid; justify-items: center; text-align: center; gap: 4px; padding: 14px 22px 34px; } .site footer p { font-size: 15px; color: var(--soft); }
 
 /* Wide windows: computers, and phones on their side */
@@ -342,16 +359,18 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 @keyframes stroke { from { stroke-dashoffset: 120; } }
 @keyframes drive { to { transform: translateY(-2px); } }
 @media (prefers-reduced-motion: reduce) { .flip { stroke: var(--yellow) !important; } }
+.wide .end .pin > .big { font-size: min(15vw, calc(var(--sh) * .25)); top: max(60px, calc(var(--sh) * .16)); } .wide .bye { flex-direction: row; top: 74px; left: 6vw; right: 5vw; gap: 4vw; bottom: calc(var(--sh) * .13 + 14px); } .wide .why { flex: 1 1 0; justify-items: start; text-align: left; } .wide .why .big.mid { font-size: min(5.2vw, calc(var(--sh) * .125)); } .wide .trio { flex: 1.1 1 0; height: 100%; max-height: min(420px, 100%); max-width: 640px; }
 .wide .grid b { font-size: min(64px, 5.4vw); } .wide .grid button > span { font-size: min(29px, 2.8vw); flex-wrap: nowrap; gap: 0 min(11px, 1vw); } .wide .grid small { font-size: clamp(12px, 1.5vw, 16px); } .wide .grid { column-gap: 12px; } .wide .grid button { gap: min(14px, 1.2vw); min-height: min(104px, 11vw); }
-@media (max-height: 560px) { .hero .sub { display: none; } .site:not(.wide) .dg .tx p { font-size: 16px; line-height: 1.4; } .dg .tx { gap: 4px; } }
-@media (prefers-reduced-motion: reduce) { .swaps > div, .dg, .reel > div { transition: none !important; } .swaps > div, .dg { transform: none !important; } }
+@media (max-height: 560px) { .body:not(.wide) .bye { top: 56px; gap: 10px; bottom: calc(var(--sh) * .1 + 10px); } .body:not(.wide) .why .big.mid { font-size: min(11vw, calc(var(--sh) * .069)); } .site .body:not(.wide) .why p { font-size: 15px; } .body:not(.wide) .fill { gap: 11px; } .body:not(.wide) .trio b { font-size: 18px; line-height: 46px; } .hero .sub { display: none; } .site:not(.wide) .dg .tx p { font-size: 16px; line-height: 1.4; } .dg .tx { gap: 4px; } }
+@media (prefers-reduced-motion: reduce) { .swaps > div, .dg, .fade, .reel > div { transition: none !important; } .swaps > div, .dg, .fade { transform: none !important; } }
 @media (min-width: 600px) and (orientation: portrait) { .site:not(.wide) .hero h3 { font-size: calc(var(--sh) * .13); } }
 
-@media (max-height: 560px) and (orientation: portrait) { .panel { gap: 7px; } .ground { padding: 10px 14px; } .set-btn { min-height: 50px; padding: 6px 14px; } .btn { min-height: 48px; } .title { font-size: 28px; top: 58px; } .cards { top: 112px; } .card { min-height: 104px; } .pick { height: 92px; } }
+@media (max-height: 560px) and (orientation: portrait) { .panel { gap: 7px; } .ground { padding: 10px 14px; } .btn { min-height: 48px; } .foe { min-height: 48px; } .foe canvas { width: 50px; height: 40px; } .foe { grid-template-columns: 50px 1fr auto; } .btn.go, .btn.rev { min-height: 54px; } .btn.go b { font-size: min(19px, 5.5vw); } .lead { top: 56px; } .lead p { display: none; } .title { font-size: 28px; top: 58px; } .cards { top: 112px; } .card { min-height: 104px; } .pick { height: 92px; } }
 @media (max-height: 480px) and (orientation: landscape) {
   .games { inset: 0; max-width: 940px; max-height: none; padding: 8px 12px 14px; gap: 14px 12px; grid-template: "h h h" 40px "m c n" 1fr / 1.5fr .92fr 1.05fr; } .games h2 { font-size: 25px; line-height: 40px; } .door b, .door.main b { font-size: min(17px, 2.3vw); } .door small, .door.main small { font-size: min(14px, 2.35vw); } .door .in, .door.main .in { bottom: 7px; } .door.soon .in { bottom: 5px; } .door i, .door.main i { margin-bottom: 5px; }
   .ground { padding: 8px 14px; } .panel { max-width: 900px; gap: 8px; }
-  .panel.menu { grid-template-columns: 1fr 1.15fr .9fr; align-items: center; } .panel.menu .set-btn { grid-row: 1 / 3; height: 100%; } .panel.menu .go-row { grid-column: 3; grid-row: 1 / 3; height: 100%; flex-direction: column; } .panel.menu .go-row .btn { flex: 1; min-height: 40px; } .tip { display: none; } .panel.menu .dirs { grid-column: 2; grid-row: 1; } .panel.menu .modes { grid-column: 2; grid-row: 2; }
+/* a phone on its side: the staircase on the left, the choices on the right */
+  .app.side { flex-direction: row; } .app.side .ground { flex: 0 0 min(320px, 45%); padding: 10px 16px; display: grid; align-content: center; } .app.side .panel { gap: 12px; width: 100%; } .app.side .btn.go { gap: 8px; padding: 6px 10px; } .app.side .btn.go b { font-size: 18px; } .app.side .btn.go small { font-size: 13px; } .app.side .btn.go svg { width: 24px; height: 24px; } .app.side .show { gap: 10px; } .lead { top: 56px; } .lead h2 { font-size: 22px; } .lead p { display: none; }
   .title { font-size: 30px; top: 14px; } .cards { top: 66px; width: min(460px, 100% - 40px); } .card { min-height: 78px; } .card > span { padding: 12px 8px 8px; gap: 1px; } .card b { font-size: 21px; } .card small { font-size: 14px; } .pick { height: 100px; }
   .t-btn { min-height: 48px; }
   .board { top: 6px; padding: 5px 14px 7px; width: 300px; } .board .ask { display: none; } .board .q { min-height: 44px; font-size: 26px; } .board .q.long { font-size: 21px; } .board .info { min-height: 24px; font-size: 14px; }
@@ -359,7 +378,8 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 }
 @media (prefers-reduced-motion: no-preference) { .board { transition: background .2s; } }
 
-@media (max-width: 620px) and (orientation: landscape) { .panel.menu .seg button { font-size: 13px; padding: 0 3px; } .panel.menu { grid-template-columns: .8fr 1.4fr .8fr; } }
+@media (max-width: 374px) { .lead p { display: none; } }
+@media (max-width: 700px) and (orientation: landscape) { .app.side .show { grid-template-columns: 1fr; gap: 5px; } .app.side .foe { grid-template-columns: 46px 1fr auto; gap: 6px; padding: 3px 8px 3px 3px; } .app.side .foe canvas { width: 46px; height: 37px; } .app.side .btn.go svg { display: none; } .app.side .btn.go { padding: 6px 8px; } .app.side .btn.go b { font-size: 16px; } .app.side .btn.go small { font-size: 12.5px; } .app.side .btn.rev { min-width: 72px; padding: 7px 6px 6px; } }
 </style>
 </head>
 <body>
@@ -379,16 +399,24 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
       <button class="door soon" id="gNew"><span class="in"><i><canvas aria-hidden="true"></canvas></i><b data-t="soon"></b><small id="soonSub" data-t="soonSub" aria-live="polite"></small></span></button>
     </section>
 
+    <section class="climb" id="climb" aria-labelledby="climbH" hidden>
+      <div class="lead"><h2 id="climbH" data-t="pickLevel"></h2><p data-t="harder"></p></div>
+      <div class="steps" id="steps" role="group" aria-labelledby="climbH"></div>
+    </section>
+
     <div class="top">
       <div class="pill" id="upPill" hidden><button id="bHome" data-tl="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
       <div class="pill langs" id="langs" role="group" aria-label="Language / Idioma"><button data-lang="en" aria-label="English">EN</button><button data-lang="es" aria-label="Español">ES</button></div>
       <div class="pill stats" id="stats" hidden><span id="count"></span><span class="hearts" id="hearts"></span><span id="score"></span></div>
+      <div class="pill" id="heroPill" hidden><button id="bHero" data-tl="choices" aria-expanded="false" aria-controls="cast"><canvas id="heroC" width="88" height="88" aria-hidden="true"></canvas></button></div>
       <div class="pill">
         <button id="bWords" hidden data-tl="words"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></svg></button>
         <button id="bSound" data-tl="sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on-line" d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/><path class="off-line" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
         <button id="bPause" hidden data-tl="pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
       </div>
     </div>
+
+    <div class="cast" id="cast" role="group" data-tl="choices" hidden></div>
 
     <div class="board" id="board" hidden aria-live="polite">
       <div class="ask" id="ask"></div>
@@ -399,11 +427,12 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 
   <footer class="ground" id="ground">
     <div class="panel menu" id="pMenu">
-      <button class="set-btn" id="bSet"><b id="setName"></b><span class="bar"><i id="setBar"></i></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-      <div class="seg dirs" id="dirs" role="group"><button data-v="fwd"></button><button data-v="back"></button><button data-v="both" data-t="both"></button></div>
-      <div class="seg modes" id="modes" role="group"><button data-v="calm" data-t="calm"></button><button data-v="foes" data-t="foes"></button></div>
-      <p class="tip" id="foeTip" data-t="laserTip" hidden></p>
-      <div class="go-row"><button class="btn" id="bPlay" data-t="play"></button><button class="btn alt" id="bRace" data-tl="carLong" hidden><svg class="car" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16v-3.5l2-1 2.200-4.300A2 2 0 0 1 9 6h6a2 2 0 0 1 1.800 1.200L19 11.500l2 1V16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM5.500 11.500h13M7 17v2M17 17v2"/></svg><span data-t="car"></span></button></div>
+      <div class="show"><span id="dirL" data-t="showMe"></span><div class="seg dirs" id="dirs" role="group" aria-labelledby="dirL"><button data-v="fwd"></button><button data-v="back"></button><button data-v="both" data-t="both"></button></div></div>
+      <button class="foe" id="bFoes" role="switch"><canvas id="foeC" width="120" height="96" aria-hidden="true"></canvas><span><b data-t="erasers"></b><small id="foeS"></small></span><i class="sw"></i></button>
+      <div class="go-row">
+        <button class="btn rev" id="bReview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.300L20.500 9M20 12a8 8 0 0 1-14 5.300L3.500 15M20.500 4v5h-5M3.500 20v-5h5"/></svg><span data-t="review"></span><i id="rCount" hidden></i></button>
+        <button class="btn go" id="bPlay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.200v15.600a1 1 0 0 0 1.500.9l12.300-7.800a1 1 0 0 0 0-1.800L8.500 3.300a1 1 0 0 0-1.5.9z"/></svg><span><b id="playT"></b><small id="playS"></small></span></button>
+      </div>
     </div>
     <div class="panel" id="pPlay" hidden>
       <div class="pads">
@@ -436,7 +465,7 @@ canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: 
   <div class="body" id="site" tabindex="-1"></div>
   <div class="index" id="sIndex" hidden></div>
   <i class="line" id="sBar"></i>
-  <nav id="sNav"><button class="ico" data-close data-tl="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="menu" id="sMenu" aria-expanded="false" aria-controls="sIndex"><svg viewBox="0 0 24 24"><path class="a" d="M4 8h16M4 16h16"/><path class="x" d="M6 6l12 12M18 6L6 18"/></svg><span></span></button><button class="lang"></button><button class="go" id="sPlay" data-t="play"></button></nav>
+  <nav id="sNav"><button class="ico" data-close data-tl="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="menu" id="sMenu" aria-expanded="false" aria-controls="sIndex"><svg viewBox="0 0 24 24"><path class="a" d="M4 8h16M4 16h16"/><path class="x" d="M6 6l12 12M18 6L6 18"/></svg><span></span></button><button class="lang"></button></nav>
 </section>
 
 <section class="sheet" id="sWords" hidden>
@@ -689,16 +718,18 @@ function drawHero(c, i, x, y, size, p, facing = 1) {
   HEROES[i].draw(c, q); c.restore();
 }
 /* The enemy is forgetting itself: an eraser that wants to rub your words out */
-function drawEraser(c, x, y, size, t, flat, dir) {
+function drawEraser(c, x, y, size, t, flat, dir, nap) {
   c.save(); c.translate(x, y); c.scale(size / 100 * dir, size / 100);
   if (flat) c.scale(1.25, 0.3);
-  const s = Math.sin(t * 9);
+  const s = nap ? 0 : Math.sin(t * 9);
+  if (nap) { const b = Math.sin(t * 2.2) * 0.03; c.scale(1 - b, 1 + b); }
   limb(c, -16, -12, -16 + s * 6, -4, 9, '#2b3a55'); limb(c, 16, -12, 16 - s * 6, -4, 9, '#2b3a55');
   c.save(); c.translate(0, -44); c.rotate(-0.1 + s * 0.04); c.transform(1, 0, -0.16, 1, 0, 0);
   c.fillStyle = '#f2788f'; c.beginPath(); c.roundRect(-42, -30, 84, 62, 12); c.fill();
   c.fillStyle = '#4d6fb3'; c.beginPath(); c.roundRect(-42, -30, 32, 62, [12, 0, 0, 12]); c.fill();
   c.fillStyle = '#ffffff'; c.fillRect(-12, -30, 5, 62);
   c.fillStyle = '#d65f77'; c.beginPath(); c.roundRect(-7, 20, 49, 12, [0, 0, 12, 0]); c.fill();
+  if (nap) { c.strokeStyle = '#132b33'; c.lineWidth = 3.5; c.lineCap = 'round'; for (const x of [5, 28]) { c.beginPath(); c.arc(x, -9, 7, 0.35, 2.8); c.stroke(); } blob(c, 17, 10, 4, 3); c.restore(); c.restore(); return; }
   c.fillStyle = '#fff'; blob(c, 6, -6, 8, 9); blob(c, 27, -6, 8, 9);
   c.fillStyle = '#132b33'; blob(c, 8.5, -4, 4, 4.5); blob(c, 29.5, -4, 4, 4.5);
   limb(c, -3, -18, 12, -12, 4.5, '#132b33'); limb(c, 36, -18, 22, -12, 4.5, '#132b33');
@@ -787,40 +818,45 @@ const ZERO = PEGS.filter(p => p.id.length === 2 && p.id[0] === '0');
 const SETS = { snd: () => [...SOUNDS, ...ATOMS], '00–09': () => ZERO, missed: () => save.missed.map(i => BY_ID[i]).filter(Boolean), '00–100': () => PEGS };
 const LEVELS = [1, 21, 41, 61, 81].map(a => a + '–' + (a + 19)); // twenty words each, and harder every time
 ['1–100', ...LEVELS].forEach(k => { const [a, b] = k.split('–').map(Number); SETS[k] = () => between(a, b); });
-const PATH = ['snd', ...LEVELS, '00–09'];
+const STEPS = ['snd', ...LEVELS]; // the staircase on the page before playing
+const PATH = [...STEPS, '00–09'];
 const levelOf = p => p.id[0] === '0' ? 2 : Math.ceil(p.n / 20);
 
 /* ---------- Words on screen, in English and Spanish ---------- */
 const TEXT = {
   en: {
-    play: 'Play', how: 'How it works', words: 'Word list', both: 'Both', calm: 'Calm', foes: 'With erasers', jump: 'Jump', left: 'Left', right: 'Right', pause: 'Pause', sound: 'Sound', close: 'Close',
+    play: 'Play', how: 'How it works', words: 'Word list', both: 'Both', jump: 'Jump', left: 'Left', right: 'Right', pause: 'Pause', sound: 'Sound', close: 'Close',
     keys: '← → move    Space jump    1 2 3 go straight to a sign    S hint    E laser    P pause',
-    paused: 'Paused', resume: 'Keep going', quit: 'Quit', again: 'Play again', menu: 'Menu', back: 'Back', next: 'Next', save: 'Save', choose: 'What to practise',
+    paused: 'Paused', resume: 'Keep going', quit: 'Quit', again: 'Play again', menu: 'Menu', back: 'Back', next: 'Next', save: 'Save', choose: 'What do you want to review?',
     askW: 'Which word?', askN: 'Which number?', askS: 'Which sounds?', askD: 'Which digit?', hint: 'Hint',
-    setSnd: 'Sounds 0–9', setMissed: n => `Words you missed (${n})`, setN: r => `Words ${r}`, setL: (n, r) => `Level ${n}: ${r}`, lvNote: 'The higher you go, the more alike the wrong answers get and the faster the erasers.', laser: 'Laser', laserTip: 'Jump on the erasers, or hold your finger on one to burn it. Right answers charge the laser.', holdIt: 'Jump on it, or hold it to burn it', holdKey: 'Jump on it, or hold E to fire', closeCall: '+100 Just in time!', laserUp: n => n === 3 ? 'Endless laser!' : 'Stronger laser!', empty0: 'No charge', car: 'By car', carTile: 'Sounds by car', carLong: 'Practise the sounds by car, in Pole Position', carLink: 'Or practise them by car',
-    gStart: 'Start here', gCore: 'Levels of 20 words', gMore: 'To review',
+    setSnd: 'Sounds 0–9', setMissed: n => `Words you missed (${n})`, setN: r => `Words ${r}`, setL: (n, r) => `Level ${n}: ${r}`, laser: 'Laser', holdIt: 'Jump on it, or hold it to burn it', holdKey: 'Jump on it, or hold E to fire', closeCall: '+100 Just in time!', laserUp: n => n === 3 ? 'Endless laser!' : 'Stronger laser!', empty0: 'No charge',
+    pickLevel: 'Choose a level', harder: 'Each step up is harder.', stepS: 'Sounds', playS: 'Play the sounds', playL: n => `Play level ${n}`, startHere: 'Start here', fresh: n => `${n} new words`, learned: n => `${n}% learned`, allIn: 'You know them all!',
+    showMe: 'Show me', erasers: 'Erasers', awake: 'They’re after you!', asleep: 'Asleep',
+    review: 'Review', missedT: 'The ones you missed', noMissed: 'None right now', more: n => ` and ${n} more`, rZero: 'The ones that start with zero', rAll: 'The 20 you know least', rAll0: 'The same, zeros too',
     tSounds: 'Sounds', find: 'Search a number or a word', none: 'Nothing matches that.',
     theory: 'The theory', theorySub: 'How it works', game: 'The game', gameSub: 'The best part', pickGame: 'Choose a game', mainSub: 'Jump into the right answer', carSub: 'Practise by car', soon: 'Under construction', soonSub: 'Coming soon', soonTap: 'Not ready yet', theWords: 'The words', wordsEdit: 'See or edit words', wordsSub: 'From 1 to 100, plus 00 to 09. Swap any for your own.', tapWord: 'Tap a word to change it.', word: 'Word', desc: 'Description', descNote: 'The picture you want to see in your head.', cancel: 'Cancel', listen: 'Listen', reset: 'Back to the original', editN: n => `Number ${n}`,
     fits: n => `It fits: this word makes <b>${n}</b>.`, needs: (now, n, s) => `This word makes <b>${now || 'no number'}</b>, not ${n}. For ${n} it needs: ${s}. You can still save it.`, empty: 'Write a word.', taken: n => ` You already use it for ${n}.`,
     asText: 'As text', whole: 'Whole list', textNote: 'One word per line: number, word, then a colon and the description. You can also paste three columns from a spreadsheet. Lines you leave out stay as they are.', resetAll: 'Bring back the whole original list', sure: 'Tap again to erase your changes',
     changed: n => !n ? 'Nothing changed.' : n === 1 ? 'Saved. 1 word changed.' : `Saved. ${n} words changed.`, skipped: n => n === 1 ? ' 1 line didn’t start with a number from the list.' : ` ${n} lines didn’t start with a number from the list.`, restored: 'The original list is back.',
     done: 'Round finished', out: 'Rubbed out!', perfect: 'Not one mistake!', res: (a, b, s) => `${a} of ${b} right first time. ${s} points.`, best: ' That’s your best score.', outRes: (a, b) => `You ran out of hearts with ${b - a} to go.`,
-    fix: n => n === 1 ? 'Practise the one you missed' : `Practise the ${n} you missed`, nextSet: s => `Next: ${s}`, hero: (n, w, m) => `${n}, ${w}: ${m}`, choices: 'Choose your character', start: 'Practise the sounds'
+    fix: n => n === 1 ? 'Practise the one you missed' : `Practise the ${n} you missed`, nextSet: s => `Next: ${s}`, hero: (n, w, m) => `${n}, ${w}: ${m}`, choices: 'Choose your character'
   },
   es: {
-    play: 'Jugar', how: 'Cómo funciona', words: 'Lista de palabras', both: 'Ambos', calm: 'Tranquilo', foes: 'Con borradores', jump: 'Saltar', left: 'Izquierda', right: 'Derecha', pause: 'Pausa', sound: 'Sonido', close: 'Cerrar',
+    play: 'Jugar', how: 'Cómo funciona', words: 'Lista de palabras', both: 'Ambos', jump: 'Saltar', left: 'Izquierda', right: 'Derecha', pause: 'Pausa', sound: 'Sonido', close: 'Cerrar',
     keys: '← → moverse    Espacio saltar    1 2 3 ir directo a un letrero    S pista    E láser    P pausa',
-    paused: 'En pausa', resume: 'Seguir', quit: 'Salir', again: 'Otra vez', menu: 'Menú', back: 'Atrás', next: 'Siguiente', save: 'Guardar', choose: '¿Qué quieres practicar?',
+    paused: 'En pausa', resume: 'Seguir', quit: 'Salir', again: 'Otra vez', menu: 'Menú', back: 'Atrás', next: 'Siguiente', save: 'Guardar', choose: '¿Qué quieres repasar?',
     askW: '¿Qué palabra?', askN: '¿Qué número?', askS: '¿Qué sonidos?', askD: '¿Qué cifra?', hint: 'Pista',
-    setSnd: 'Sonidos 0–9', setMissed: n => `Las que fallaste (${n})`, setN: r => `Palabras ${r}`, setL: (n, r) => `Nivel ${n}: ${r}`, lvNote: 'Mientras más subes, más se parecen las respuestas y más rápido van los borradores.', laser: 'Láser', laserTip: 'Cáeles encima a los borradores, o mantén el dedo en uno para quemarlo. Cada acierto carga el láser.', holdIt: 'Cáele encima o quémalo', holdKey: 'Cáele encima, o mantén la E', closeCall: '+100 ¡Por un pelo!', laserUp: n => n === 3 ? '¡Láser sin fin!' : '¡Láser más fuerte!', empty0: 'Sin carga', car: 'En carro', carTile: 'Sonidos en carro', carLong: 'Practicar los sonidos en carro, con Pole Position', carLink: 'O practícalos en carro',
-    gStart: 'Empieza por aquí', gCore: 'Niveles de 20 palabras', gMore: 'Para repasar',
+    setSnd: 'Sonidos 0–9', setMissed: n => `Las que fallaste (${n})`, setN: r => `Palabras ${r}`, setL: (n, r) => `Nivel ${n}: ${r}`, laser: 'Láser', holdIt: 'Cáele encima o quémalo', holdKey: 'Cáele encima, o mantén la E', closeCall: '+100 ¡Por un pelo!', laserUp: n => n === 3 ? '¡Láser sin fin!' : '¡Láser más fuerte!', empty0: 'Sin carga',
+    pickLevel: 'Elige un nivel', harder: 'Cada escalón es más difícil.', stepS: 'Sonidos', playS: 'Jugar los sonidos', playL: n => `Jugar nivel ${n}`, startHere: 'Empieza por aquí', fresh: n => `${n} palabras nuevas`, learned: n => `${n}\u00a0% aprendido`, allIn: '¡Te las sabes todas!',
+    showMe: 'Muéstrame', erasers: 'Borradores', awake: '¡Te persiguen!', asleep: 'Dormidos',
+    review: 'Repasar', missedT: 'Las que fallaste', noMissed: 'Ninguna por ahora', more: n => ` y ${n} más`, rZero: 'Los que empiezan por cero', rAll: 'Las 20 que menos te sabes', rAll0: 'Lo mismo, con los ceros',
     tSounds: 'Sonidos', find: 'Busca un número o una palabra', none: 'No hay nada con eso.',
     theory: 'La teoría', theorySub: 'Cómo funciona', game: 'El juego', gameSub: 'La mejor parte', pickGame: 'Elige un juego', mainSub: 'Salta a la respuesta correcta', carSub: 'Practica en carro', soon: 'En construcción', soonSub: 'Muy pronto', soonTap: 'Aún no está listo', theWords: 'Las palabras', wordsEdit: 'Ver o editar palabras', wordsSub: 'Del 1 al 100, más del 00 al 09. Cambia las que quieras por las tuyas.', tapWord: 'Toca una palabra para cambiarla.', word: 'Palabra', desc: 'Descripción', descNote: 'La imagen que quieres ver en tu mente.', cancel: 'Cancelar', listen: 'Escuchar', reset: 'Volver a la original', editN: n => `Número ${n}`,
     fits: n => `Coincide: esta palabra da <b>${n}</b>.`, needs: (now, n, s) => `Esta palabra ${now ? `da <b>${now}</b>` : 'no da ningún número'}, no ${n}. Para ${n} necesita: ${s}. Igual puedes guardarla.`, empty: 'Escribe una palabra.', taken: n => ` Ya la usas para el ${n}.`,
     asText: 'Como texto', whole: 'Toda la lista', textNote: 'Una palabra por línea: número, palabra, dos puntos y la descripción. También puedes pegar tres columnas de una hoja de cálculo. Las líneas que no pongas quedan como están.', resetAll: 'Recuperar toda la lista original', sure: 'Toca otra vez para borrar tus cambios',
     changed: n => !n ? 'No hubo cambios.' : n === 1 ? 'Guardado. 1 palabra cambiada.' : `Guardado. ${n} palabras cambiadas.`, skipped: n => n === 1 ? ' 1 línea no empezaba con un número de la lista.' : ` ${n} líneas no empezaban con un número de la lista.`, restored: 'Volvió la lista original.',
     done: 'Ronda terminada', out: '¡Te borraron!', perfect: '¡Ni un solo error!', res: (a, b, s) => `${a} de ${b} a la primera. ${s} puntos.`, best: ' Es tu mejor puntaje.', outRes: (a, b) => `Te quedaste sin corazones y ${b - a === 1 ? 'faltaba' : 'faltaban'} ${b - a}.`,
-    fix: n => n === 1 ? 'Practicar la que fallaste' : `Practicar las ${n} que fallaste`, nextSet: s => `Sigue: ${s}`, hero: (n, w) => `${n}, ${w}`, choices: 'Elige tu personaje', start: 'Practicar los sonidos'
+    fix: n => n === 1 ? 'Practicar la que fallaste' : `Practicar las ${n} que fallaste`, nextSet: s => `Sigue: ${s}`, hero: (n, w) => `${n}, ${w}`, choices: 'Elige tu personaje'
   }
 };
 
@@ -831,10 +867,16 @@ const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 const old = read('super_peg_bros_v2');
 let save = Object.assign({ best: 0, missed: [], level: {}, hero: 2, set: 'snd', dir: 'fwd', mode: 'calm', sound: true, lang: /^es/i.test(navigator.language || '') ? 'es' : 'en' },
   old ? { best: old.bestScore || 0, missed: (old.missedIds || []).filter(i => BY_ID[i]), set: '1–20' } : {}, read(KEY) || {});
-if (!SETS[save.set]) save.set = { '1–25': '1–20', '26–50': '21–40', '51–75': '41–60', '76–100': '61–80' }[save.set] || (/^00/.test(save.set) ? '00–100' : /^1\d\d/.test(save.set) ? '1–100' : 'snd');
 /* Words outside this batch that someone missed before are set aside, not lost */
 { const all = [...new Set([...save.missed, ...(save.aside || [])])]; save.missed = all.filter(i => BY_ID[i]); save.aside = all.filter(i => !BY_ID[i]); }
 if (!HEROES[save.hero]) save.hero = 2;
+/* How well a set is known, from 0 to 1. A word counts in full after two clean answers in a row; a digit, in whichever direction it is known better. */
+function mastery(k) {
+  const lv = p => Math.min(save.level[p.id] || 0, 2) / 2, avg = l => l.length ? l.reduce((a, p) => a + lv(p), 0) / l.length : 0;
+  return k === 'snd' ? DIGITS.reduce((a, d) => a + Math.max(lv(BY_ID['d' + d]), avg(ATOMS.filter(x => x.d === d))), 0) / 10 : avg(SETS[k]());
+}
+/* Old ranges, and review rounds from before, lead to a step of the staircase: the first one still to be learned */
+if (!STEPS.includes(save.set)) save.set = { '1–25': '1–20', '26–50': '21–40', '51–75': '41–60', '76–100': '61–80' }[save.set] || STEPS.find(k => mastery(k) < 1) || STEPS[5];
 /* The player's own list, on this device only: { id: { w: word, d: description } }, holding just what differs from the original */
 PEGS.forEach(p => p.w0 = p.w);
 let mine = read(LIST_KEY) || Object.fromEntries(Object.entries(read('super_peg_bros_images') || {}).map(([id, d]) => [id, { d }]));
@@ -866,6 +908,7 @@ function tone(f, d, type = 'triangle', v = 0.12, to = 0, at = 0) {
 }
 const SFX = {
   jump: () => tone(300, 0.13, 'triangle', 0.09, 620), good: n => { const b = 523 * Math.pow(1.0595, Math.min(n, 12)); tone(b, 0.12); tone(b * 1.26, 0.12, 'triangle', 0.12, 0, 0.08); tone(b * 1.5, 0.24, 'triangle', 0.12, 0, 0.16); },
+  step: i => tone(NOTE[i], 0.17, 'triangle', 0.1), wake: on => tone(on ? 170 : 340, 0.18, 'triangle', 0.1, on ? 340 : 170),
   bad: () => tone(230, 0.24, 'sine', 0.16, 110), knock: () => { tone(240, 0.06, 'square', 0.05, 110); tone(105, 0.13, 'triangle', 0.18, 60); }, stomp: () => { tone(420, 0.12, 'square', 0.05, 120); tone(170, 0.12, 'triangle', 0.12, 70); }, zap: () => { tone(900, 0.2, 'sawtooth', 0.05, 90); tone(150, 0.22, 'triangle', 0.14, 45); }, dry: () => { tone(190, 0.07, 'square', 0.03, 120); tone(150, 0.09, 'square', 0.03, 90, 0.1); }, power: () => [392, 587, 880].forEach((f, i) => tone(f, 0.16, 'square', 0.035, f * 1.5, 0.25 + i * 0.09)), end: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.12, 0, i * 0.12))
 };
 /* The laser's own sound, for as long as it is held */
@@ -901,15 +944,14 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const decHTML = (w, digits = true, cls = '') => `<span class="dec ${cls}">${decode(w).map(u => `<i class="${u.d !== null ? 'on' : ''}">${u.t === ' ' ? '&nbsp;' : esc(u.t)}${digits ? `<small>${u.d ?? ''}</small>` : ''}</i>`).join('')}</span>`;
 const markHTML = w => decode(w).map(u => u.d !== null ? `<em>${esc(u.t)}</em>` : esc(u.t)).join('');
 const setName = k => k === 'snd' ? t('setSnd') : k === 'missed' ? t('setMissed')(save.missed.length) : LEVELS.includes(k) ? t('setL')(LEVELS.indexOf(k) + 1, k) : t('setN')(k);
-const known = list => list.length ? list.reduce((a, p) => a + Math.min(save.level[p.id] || 0, 2), 0) / (list.length * 2) : 0;
 
-/* Pages: home > games (choose one of three) > menu (choose how to play) > play. Sheets open on top and remember the way back. */
+/* Pages: home > games (choose one of three) > menu (choose a level) > play. Sheets open on top and remember the way back. */
 let phase = 'home', sheet = null, trail = [], resumeAfter = false;
 function show(p) {
-  phase = p;
+  const was = phase; phase = p; document.querySelector('.app').classList.toggle('side', p === 'menu');
   $('pMenu').hidden = p !== 'menu'; $('pPlay').hidden = p !== 'play'; $('pPause').hidden = p !== 'pause'; $('pDone').hidden = p !== 'done';
   const front = p === 'home' || p === 'menu' || p === 'games'; if (p === 'games') opened = clock;
-  $('langs').hidden = !front; $('title').hidden = $('pick').hidden = !front || p === 'games'; $('cards').hidden = p !== 'home'; $('games').hidden = p !== 'games'; $('upPill').hidden = p !== 'menu' && p !== 'games';
+  $('langs').hidden = !front; $('title').hidden = $('pick').hidden = $('cards').hidden = p !== 'home'; $('climb').hidden = $('heroPill').hidden = p !== 'menu'; if (p === 'menu') enterClimb(was); castOpen(false); $('games').hidden = p !== 'games'; $('upPill').hidden = p !== 'menu' && p !== 'games';
   $('ground').classList.toggle('low', p === 'home' || p === 'games');
   $('stats').hidden = front || p === 'done'; $('board').hidden = p !== 'play' && p !== 'pause';
   $('bPause').hidden = $('bWords').hidden = p !== 'play'; const z = !!G && G.mode === 'foes'; $('tZ').hidden = !z; $('tZ').parentElement.classList.toggle('four', z);
@@ -921,14 +963,11 @@ function paint() {
   document.querySelectorAll('[data-tl]').forEach(e => { e.setAttribute('aria-label', t(e.dataset.tl)); if (e.tagName === 'BUTTON' && !e.classList.contains('t-btn')) e.title = t(e.dataset.tl); });
   document.querySelectorAll('[data-tp]').forEach(e => { e.placeholder = t(e.dataset.tp); e.setAttribute('aria-label', t(e.dataset.tp)); });
   document.querySelectorAll('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === save.lang));
-  if (save.set === 'missed' && !save.missed.length && (phase === 'menu' || phase === 'home')) save.set = '1–20';
-  $('setName').textContent = setName(save.set); $('setBar').style.width = known(SETS[save.set]()) * 100 + '%';
   const d = $('dirs').children, list = SETS[save.set](), ex = list.find(p => p.id === '14') || list.find(p => p.kind === 'peg' && p.w.length < 6) || BY_ID['14'];
   const [num, word] = save.set === 'snd' ? ['3', 'M'] : [ex.id, ex.w];
-  d[0].textContent = `${num} → ${word}`; d[1].textContent = `${word} → ${num}`;
+  d[0].textContent = num; d[1].textContent = word;
   for (const b of d) b.setAttribute('aria-pressed', b.dataset.v === save.dir);
-  for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.v === save.mode);
-  $('bRace').hidden = save.set !== 'snd'; $('foeTip').hidden = save.mode !== 'foes';
+  paintClimb();
   $('bSound').classList.toggle('muted', !save.sound); $('bSound').setAttribute('aria-pressed', save.sound);
   $('pick').setAttribute('aria-label', t('choices'));
   [...$('pick').children].forEach((b, i) => { const p = BY_ID[HEROES[i].id]; b.setAttribute('aria-label', t('hero')(p.id, p.w, p.en)); b.setAttribute('aria-pressed', i === save.hero); });
@@ -945,7 +984,7 @@ function swap(id) {
   endRace();
   places[sheet] = $(sheet).querySelector('.body').scrollTop; $(sheet).hidden = true; const back = trail.indexOf(id);
   if (back > -1) trail.length = back + 1; else { trail.push(id); $(id).querySelector('.body').scrollTop = 0; }
-  sheet = id; $(id).hidden = false; if (id === 'sTheory') { scenes = []; paintSite(); } if (id === 'sRace') startRace(); $(id).querySelector('.body').scrollTop = back > -1 ? places[id] || 0 : 0;
+  sheet = id; $(id).hidden = false; if (id === 'sTheory') { scenes = []; paintSite(); } $(id).querySelector('.body').scrollTop = back > -1 ? places[id] || 0 : 0;
 }
 const places = {};
 function upSheet() { if (sheet === 'sTheory' && !$('sIndex').hidden) { indexOpen(false); $('sMenu').focus({ preventScroll: true }); } else if (trail.length > 1) swap(trail[trail.length - 2]); else closeSheet(); }
@@ -954,7 +993,7 @@ let guarded = false;
 const atHome = () => phase === 'home' && !sheet;
 function guard() { if (!atHome() && !guarded) { guarded = true; try { history.pushState({ peg: 1 }, ''); } catch (e) { guarded = false; } } }
 function goUp() {
-  if (sheet) upSheet(); else if (phase === 'play') pause(); else if (phase === 'menu') show('games'); else if (phase === 'games') show('home'); else if (phase !== 'home') { G = null; signs = []; foes = []; show('menu'); }
+  if (sheet) upSheet(); else if (!$('cast').hidden) castOpen(false); else if (phase === 'play') pause(); else if (phase === 'menu') show('games'); else if (phase === 'games') show('home'); else if (phase !== 'home') { G = null; signs = []; foes = []; show('menu'); }
 }
 addEventListener('popstate', () => { guarded = false; goUp(); guard(); });
 function closeSheet() {
@@ -970,15 +1009,15 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 let G = null; // the round being played
 let signs = [], bits = [], foes = [], beams = [], pops = [];
 
-function startRound(only) {
+function startRound(only, set = save.set) {
   wakeAudio(); prime();
-  let pool = only || SETS[save.set]();
-  if (save.set === 'snd' && !only) pool = save.dir === 'fwd' ? SOUNDS : save.dir === 'back' ? ATOMS : [...SOUNDS, ...shuffle(ATOMS).slice(0, 10)];
+  let pool = only || SETS[set]();
+  if (set === 'snd' && !only) pool = save.dir === 'fwd' ? SOUNDS : save.dir === 'back' ? ATOMS : [...SOUNDS, ...shuffle(ATOMS).slice(0, 10)];
   // Twenty words at most: missed ones first, then the ones you know least
   const rank = p => save.missed.includes(p.id) ? -1 : (save.level[p.id] || 0);
-  const deck = shuffle(shuffle(pool).sort((a, b) => rank(a) - rank(b)).slice(0, save.set === 'snd' ? 25 : 20));
-  if (save.set === 'snd' && !only && save.dir === 'both') { const x = deck.filter(p => p.back), y = deck.filter(p => !p.back); deck.length = 0; while (x.length || y.length) deck.push(...shuffle([x.pop(), y.pop()].filter(Boolean))); }
-  G = { only: only || null, set: save.set, mode: save.mode, queue: deck.map(item => ({ item, again: false })), total: deck.length, done: 0, firstTry: 0, missed: [], score: 0, streak: 0, hearts: 3, wait: 0, card: null, turns: [], foeIn: 5, shots: 2, sky: 0, seen: 0 };
+  const deck = shuffle(shuffle(pool).sort((a, b) => rank(a) - rank(b)).slice(0, set === 'snd' ? 25 : 20));
+  if (set === 'snd' && !only && save.dir === 'both') { const x = deck.filter(p => p.back), y = deck.filter(p => !p.back); deck.length = 0; while (x.length || y.length) deck.push(...shuffle([x.pop(), y.pop()].filter(Boolean))); }
+  G = { only: only || null, set, mode: save.mode, queue: deck.map(item => ({ item, again: false })), total: deck.length, done: 0, firstTry: 0, missed: [], score: 0, streak: 0, hearts: 3, wait: 0, card: null, turns: [], foeIn: 5, shots: 2, sky: 0, seen: 0 };
   signs = []; bits = []; foes = []; beams = []; pops = []; cease(); shown = '';
   Object.assign(me, { x: W / 2, y: 0, vx: 0, vy: 0, air: false, face: 1, safe: 0, mood: '', moodT: 0, target: null, calm: 0, feet: 0 });
   nextCard(); show('play');
@@ -1076,8 +1115,9 @@ function paintDone() {
   $('doneM').innerHTML = G.missed.map(p => `<div><b>${p.d ?? p.id}</b><span>${esc(p.s || p.w)}</span></div>`).join('');
   $('doneM').hidden = !n; $('doneM').classList.toggle('wide', G.missed.some(p => p.kind === 'snd'));
   const i = PATH.indexOf(G.set), nx = ok && !G.only && i > -1 && PATH[i + 1] && G.firstTry >= G.total * 0.8 ? PATH[i + 1] : null;
-  $('bNext').textContent = n ? t('fix')(n) : nx ? t('nextSet')(setName(nx)) : t('again');
-  $('bNext').onclick = () => { if (n) startRound(G.missed); else { if (nx) { save.set = nx; keep(); } startRound(); } };
+  const over = !n && !G.only && !SETS[G.set]().length; // everything you had missed is right now, so there is nothing left to repeat
+  $('bNext').textContent = n ? t('fix')(n) : nx ? t('nextSet')(setName(nx)) : over ? t('pickLevel') : t('again');
+  $('bNext').onclick = () => { if (n) return startRound(G.missed, G.set); if (over) return $('bMenu').click(); if (STEPS.includes(nx)) { save.set = nx; keep(); } startRound(null, nx || G.set); };
   $('bAgain').hidden = !n && !nx;
 }
 
@@ -1093,7 +1133,7 @@ function resize() {
   W = r.width; H = r.height; S = Math.max(0.6, Math.min(1.7, H / 470)); floor = H - 16 * S;
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  me.x *= W / wasW; layout();
+  me.x *= W / wasW; layout(); placeClimb();
 }
 function layout() {
   fw = Math.min(W, 780 * Math.max(1, S * 0.8)); fx = (W - fw) / 2;
@@ -1110,7 +1150,7 @@ function jump(k = 1, aimed = false) { if (me.air) return; me.dodge = !aimed && f
 function goTo(i) { const s = signs[i]; if (phase === 'play' && s && !s.state && !G.card.solved) me.target = s; }
 
 function step(dt) {
-  clock += dt;
+  clock += dt; if (phase === 'menu') stepClimb(dt);
   me.sq *= Math.pow(0.0008, dt); if (me.moodT > 0 && (me.moodT -= dt) <= 0) me.mood = '';
   if (G) { const goal = G.total ? G.done / G.total : 0; G.sky += (goal - G.sky) * Math.min(1, dt * 1.5); }
   beams = beams.filter(b => (b.t += dt) < 0.34); pops = pops.filter(p => (p.life -= dt) > 0);
@@ -1236,14 +1276,14 @@ const mix = (a, b, k) => { a = hex(a); b = hex(b); return `rgb(${a.map((v, i) =>
 function daylight(p) { let i = 0; while (i < SKY.length - 2 && p > SKY[i + 1][0]) i++; const A = SKY[i], B = SKY[i + 1], k = Math.max(0, Math.min(1, (p - A[0]) / (B[0] - A[0]))); return [1, 2, 3, 4, 5].map(j => mix(A[j], B[j], k)); }
 const STARS = Array.from({ length: 40 }, (_, i) => [(i * 0.618034) % 1, ((i * 0.754877) % 1) * 0.62, 0.7 + (i % 3) * 0.5]);
 function hills(c, w, base, amp, f, off, col) { c.fillStyle = col; c.beginPath(); c.moveTo(0, base + 200); for (let x = 0; x <= w + 12; x += 12) c.lineTo(x, base - amp * (0.5 + 0.32 * Math.sin((x + off) * f) + 0.18 * Math.sin((x + off) * f * 2.3 + 1.7))); c.lineTo(w + 12, base + 200); c.fill(); }
-function scenery(c, w, h, fl, s, p, tm, title) { // title: keep the sky behind the name clear
+function scenery(c, w, h, fl, s, p, tm, title) { // title: keep the sky behind the name clear. 'climb': only the clouds stay lower
   const [top, low, far, near, grass] = daylight(p), g = c.createLinearGradient(0, 0, 0, fl); g.addColorStop(0, top); g.addColorStop(1, low); c.fillStyle = g; c.fillRect(0, 0, w, h);
   const night = Math.max(0, (p - 0.8) / 0.2);
   if (night > 0) { c.fillStyle = '#fff'; for (const [x, y, r] of STARS) { c.globalAlpha = night * (0.55 + 0.45 * Math.sin(tm * 1.6 + x * 40)); blob(c, x * w, y * fl, r, r); } c.globalAlpha = 1; }
-  const sunY = fl * (0.3 + Math.pow(Math.max(0, p - 0.3) / 0.6, 2) * 0.55); c.fillStyle = p > 0.6 ? '#ffe3a1' : '#fff6d2'; if (p < 0.97) blob(c, title ? w * (title === 'home' ? 0.13 : 0.86) : w * (0.16 + p * 0.68), title ? fl * (title === 'home' ? 0.6 : 0.5) : sunY, 27 * s, 27 * s);
+  const deep = title === 'climb'; if (deep) title = ''; const sunY = fl * (0.3 + Math.pow(Math.max(0, p - 0.3) / 0.6, 2) * 0.55); c.fillStyle = p > 0.6 ? '#ffe3a1' : '#fff6d2'; if (p < 0.97) blob(c, title ? w * (title === 'home' ? 0.13 : 0.86) : w * (0.16 + p * 0.68), title ? fl * (title === 'home' ? 0.6 : 0.5) : sunY, 27 * s, 27 * s);
   if (night > 0) { const mx = w * 0.17, my = fl * (0.36 - night * 0.12); c.globalAlpha = night; c.fillStyle = '#fdf3cf'; const R = 23 * s; c.beginPath(); c.arc(mx, my, R, -1.15, 1.05, true); c.quadraticCurveTo(mx - R * 0.45, my + R * 0.35, mx + R * Math.cos(-1.15), my + R * Math.sin(-1.15)); c.fill(); c.globalAlpha = 1; }
   c.fillStyle = '#fff'; c.globalAlpha = 0.85 - night * 0.7;
-  (title ? [[0.1, 0.6, 0.8, 3], [0.6, 0.5, 0.65, 2]] : [[0.1, 0.36, 1, 5], [0.55, 0.22, 0.75, 3.5], [0.84, 0.47, 1.15, 6]]).forEach(([x, y, k, v]) => { const X = ((x * w + tm * v) % (w + 160)) - 80, Y = y * fl; c.beginPath(); c.roundRect(X - 38 * k * s, Y - 9 * k * s, 76 * k * s, 18 * k * s, 9 * k * s); c.roundRect(X - 18 * k * s, Y - 21 * k * s, 40 * k * s, 26 * k * s, 13 * k * s); c.fill(); }); c.globalAlpha = 1;
+  (title ? [[0.1, 0.6, 0.8, 3], [0.6, 0.5, 0.65, 2]] : deep ? [[0.1, 0.44, 1, 5], [0.55, 0.35, 0.75, 3.5], [0.84, 0.55, 1.15, 6]] : [[0.1, 0.36, 1, 5], [0.55, 0.22, 0.75, 3.5], [0.84, 0.47, 1.15, 6]]).forEach(([x, y, k, v]) => { const X = ((x * w + tm * v) % (w + 160)) - 80, Y = y * fl; c.beginPath(); c.roundRect(X - 38 * k * s, Y - 9 * k * s, 76 * k * s, 18 * k * s, 9 * k * s); c.roundRect(X - 18 * k * s, Y - 21 * k * s, 40 * k * s, 26 * k * s, 13 * k * s); c.fill(); }); c.globalAlpha = 1;
   hills(c, w, fl, 128 * s, 0.0062 / s, 300, far); hills(c, w, fl, 74 * s, 0.0095 / s, 40, near);
   for (let i = 0, x = 26 * s; x < w; i++, x += (92 + (i * 53) % 90) * s) { const k = (0.8 + (i * 37 % 10) / 18) * s; c.fillStyle = grass; if (i % 3 === 1) { c.beginPath(); c.moveTo(x, fl - 52 * k); c.lineTo(x + 15 * k, fl); c.lineTo(x - 15 * k, fl); c.fill(); } else { blob(c, x, fl - 32 * k, 14 * k, 17 * k); c.fillRect(x - 2 * k, fl - 24 * k, 4 * k, 26 * k); } }
   c.fillStyle = grass; c.fillRect(0, fl - 1, w, h - fl + 2); c.fillStyle = '#113b39'; c.fillRect(0, fl + 9 * s, w, h);
@@ -1272,11 +1312,12 @@ function sign(c, o) { // o: x,y,w,h,text,a,lift,fall,state,pegY,s,alpha,tag
 }
 const keysOnly = !matchMedia('(any-pointer: coarse)').matches;
 function draw() {
-  scenery(cx, W, H, floor, S, G && phase !== 'menu' && phase !== 'home' && phase !== 'games' ? G.sky : 0.06, clock, phase === 'games' ? 'home' : (phase === 'menu' || phase === 'home') && phase);
+  if (phase === 'menu') return drawClimb();
+  const front = phase === 'home' || phase === 'games'; scenery(cx, W, H, floor, S, G && !front ? G.sky : 0.06, clock, front && 'home');
   if (phase === 'games') return drawDoors();
   const blink = clock % 3.4 < 0.13;
-  if (phase === 'menu' || phase === 'home') {
-    const pw = Math.min(W, 520), x0 = (W - pw) / 2, tall = phase === 'home' ? Math.min(128, H * 0.21) : Math.min(92, H * 0.3), py = floor - tall * 1.25;
+  if (phase === 'home') {
+    const pw = Math.min(W, 520), x0 = (W - pw) / 2, tall = Math.min(128, H * 0.21), py = floor - tall * 1.25;
     HEROES.forEach((h, i) => { const on = i === save.hero, x = x0 + pw * (i + 0.5) / 4, k = on ? tall : tall * 0.74, up = on ? Math.abs(Math.sin(clock * 3)) * 5 : 0; cx.fillStyle = 'rgba(12,45,40,.22)'; blob(cx, x, floor + 1, k * 0.33, 3.5); drawHero(cx, i, x - 2, floor - up, k, { t: clock + i, blink: (clock + i * 0.9) % 3.4 < 0.13, mood: '' }); });
     const h = HEROES[save.hero], x = x0 + pw * (save.hero + 0.5) / 4, txt = BY_ID[h.id].w === h.word ? `${h.id} ${h.word}` : h.word; cx.font = `700 17px ${PEGFONT}`; const w = cx.measureText(txt).width + 24, y = py - 26, X = Math.max(x0 + 8, Math.min(x0 + pw - w - 8, x - w / 2));
     cx.fillStyle = '#fff'; cx.beginPath(); cx.roundRect(X, y, w, 32, 10); cx.fill(); cx.beginPath(); cx.moveTo(x - 6, y + 31); cx.lineTo(x + 6, y + 31); cx.lineTo(x, y + 38); cx.fill(); cx.fillStyle = '#132b33'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(txt, X + w / 2, y + 17);
@@ -1298,10 +1339,10 @@ function draw() {
 let last = 0;
 function loop(now) { const dt = Math.min(0.04, (now - last) / 1000 || 0); last = now; if (sheet === 'sTheory' && !document.hidden) siteFrame(now, dt); if (!sheet && !document.hidden) { if (phase !== 'pause') step(dt); draw(); } requestAnimationFrame(loop); }
 
-/* ---------- The theory: one long page, from morning to night ---------- */
+/* ---------- The theory: one long page, from morning to night, and on to the next morning, where the games are ---------- */
 const SITE = {
   en: {
-    index: 'Contents', nav: ['Numbers and pictures', 'Ten digits, ten sounds', 'From word to number', 'From number to word', 'Hang something on it', 'Long numbers', 'What to practise'],
+    index: 'Contents', nav: ['Numbers and pictures', 'Ten digits, ten sounds', 'From word to number', 'From number to word', 'Hang something on it', 'Long numbers', 'What to practise', 'The games'],
     l1: ['Numbers', 'slip away.'], l2: ['Pictures', 'stay.'], sub: 'A way to remember any number.',
     six: [['Try to picture a 6.', 'There’s nothing to see.'], ['Now picture a bear.', 'There it is.'], ['6 is always <span lang="es">oso</span>.', 'Every number gets one word you can see. That word is its peg: whatever you hang on it will still be there when you come back.']],
     ten: ['Ten digits.<br>Ten sounds.', 'Each digit has its own consonant sounds, in Spanish. Learn these first and everything else follows.'], all: 'All ten, together',
@@ -1313,10 +1354,11 @@ const SITE = {
     hang: 'Now hang something on it', goose: [['Number 4 on your shopping list is bread.', ''], ['4 is <span lang="es">oca</span>, a goose.', ''], ['So the goose wears a loaf as a hat.', 'When you get to 4 you’ll see the goose, and the goose has the bread.'], ['Make it enormous.', 'The sillier it is, the better it sticks.'], ['Make it move.', ''], ['Make a thousand.', ''], ['Or swap one thing for the other.', '']],
     long: [['And a long number?', 'Cut it into pairs.'], ['32 is <span lang="es">mono</span>. 06 is <span lang="es">rosa</span>.', 'A monkey and a rose.'], ['The monkey eats a giant rose.', 'And that’s 3206.']],
     last: 'What to practise, and when', ol: ['The ten sounds, until you don’t have to think.', 'Words 1 to 20. Number to word first, then word to number.', 'The next 20, and so on, one level at a time. The words you miss come back until you know them.', 'Away from the game, turn licence plates and prices into sounds.'],
+    end: ['That’s all!', 'If there are no more rules or instructions to go over,', 'let any of these games help you', 'keep them from slipping out of your brain.'],
     top: 'Back to the top', credit: 'Based on the phonetic code in Harry Lorayne’s <span lang="es">Cómo adquirir una supermemoria</span>.'
   },
   es: {
-    index: 'Índice', nav: ['Números e imágenes', 'Diez cifras, diez sonidos', 'De palabra a número', 'De número a palabra', 'Cuelga algo ahí', 'Números largos', 'Qué practicar'],
+    index: 'Índice', nav: ['Números e imágenes', 'Diez cifras, diez sonidos', 'De palabra a número', 'De número a palabra', 'Cuelga algo ahí', 'Números largos', 'Qué practicar', 'Los juegos'],
     l1: ['Los números', 'se van.'], l2: ['Las imágenes', 'se quedan.'], sub: 'Una forma de recordar cualquier número.',
     six: [['Trata de imaginar un 6.', 'No hay nada que ver.'], ['Ahora imagina un oso.', 'Ahí está.'], ['El 6 siempre es oso.', 'Cada número tiene una palabra que se puede ver. Esa palabra es su colgadero: lo que cuelgues ahí seguirá ahí cuando vuelvas.']],
     ten: ['Diez cifras.<br>Diez sonidos.', 'Cada cifra tiene sus propios sonidos consonantes. Aprende esto primero y lo demás sale solo.'], all: 'Las diez, juntas',
@@ -1328,6 +1370,7 @@ const SITE = {
     hang: 'Ahora cuelga algo ahí', goose: [['El número 4 de tu lista de compras es pan.', ''], ['El 4 es oca.', ''], ['Entonces la oca lleva un pan de sombrero.', 'Cuando llegues al 4 verás la oca, y la oca tiene el pan.'], ['Hazla enorme.', 'Mientras más absurda, mejor se pega.'], ['Ponla en movimiento.', ''], ['Imagina mil.', ''], ['O cambia una cosa por la otra.', '']],
     long: [['¿Y un número largo?', 'Pártelo en parejas.'], ['32 es mono. 06 es rosa.', 'Dos imágenes que ya conoces.'], ['El mono se come una rosa gigante.', 'Y eso es 3206.']],
     last: 'Qué practicar, y cuándo', ol: ['Los diez sonidos, hasta que no tengas que pensar.', 'Las palabras del 1 al 20. Primero de número a palabra, luego de palabra a número.', 'Las 20 siguientes, y así, un nivel a la vez. Las que falles vuelven hasta que te las sepas.', 'Fuera del juego, convierte placas de carros y precios en sonidos.'],
+    end: ['¡Es todo!', 'Si no hay más reglas e instrucciones que analizar,', 'ayúdate con cualquiera de estos juegos', 'para que no se te escapen de tu cerebro.'],
     top: 'Volver arriba', credit: 'Basado en el código fonético de «Cómo adquirir una supermemoria», de Harry Lorayne.'
   }
 };
@@ -1384,8 +1427,12 @@ function paintSite() {
 <section class="hang" data-go="4">${hill}<h3 class="big">${L.hang}</h3></section>
 <section class="goose" data-sc="goose"><div class="art"><canvas></canvas></div><div class="says">${L.goose.map(x => `<div><h4 class="big mid">${x[0]}</h4>${x[1] ? `<p>${x[1]}</p>` : ''}</div>`).join('')}</div></section>
 <section class="sc long" data-sc="long" data-tone="night" data-go="5" style="--n:3">${hill}<div class="pin"><canvas></canvas>${swaps(L.long, x => `<div><h3 class="big mid">${x[0]}</h3><p>${x[1]}</p></div>`)}<div class="pair big" aria-hidden="true"><span>32<small>Mono</small></span><span>06<small>Rosa</small></span></div></div></section>
-<section class="last" data-tone="night" data-go="6"><h3 class="big mid">${L.last}</h3><ol>${L.ol.map(x => `<li>${x}</li>`).join('')}</ol><button class="btn" id="bStart">${t('start')}</button><button class="link" data-race>${CAR}${t('carLink')}</button></section>
-<section class="night" data-sc="night" data-tone="night"><canvas></canvas></section>
+<section class="last" data-tone="night" data-go="6"><h3 class="big mid">${L.last}</h3><ol>${L.ol.map(x => `<li>${x}</li>`).join('')}</ol></section>
+<section class="sc end" data-sc="end" data-tone="night" style="--n:3.1"><div class="pin"><canvas></canvas>
+  <h3 class="big fade">${L.end[0]}</h3>
+  <div class="bye fade"><div class="why"><p>${L.end[1]}</p><h3 class="big mid">${L.end[2]}</h3><p>${L.end[3]}</p></div>
+    <button class="trio" id="bGames" aria-label="${t('pickGame')}: Super Peg Bros, Pole Position, ${t('soon')}"><span class="fill"><span class="shots">${'<i><canvas></canvas></i>'.repeat(3)}</span><b>${t('pickGame')}</b></span></button></div>
+</div></section>
 <footer data-tone="dark"><button class="link" data-jump="hero">${L.top}</button><p>${L.credit}</p></footer>`;
   $('sIndex').innerHTML = `<div>${L.nav.map((x, i) => `<button class="big" data-to="${i}">${x}</button>`).join('')}<button class="edit" data-words>${t('wordsEdit')}<small>${t('wordsSub')}</small></button></div>`;
   $('sMenu').lastElementChild.textContent = L.index; $('sMenu').setAttribute('aria-label', L.index);
@@ -1396,7 +1443,7 @@ function place() { if (!scenes.length) return null; const y = site.scrollTop, al
 function sizeSite(at = place()) {
   if (sheet !== 'sTheory') return;
   SW = site.clientWidth; SH = site.clientHeight; site.style.setProperty('--sh', SH + 'px'); site.style.setProperty('--sw', SW + 'px'); site.classList.toggle('wide', SW > SH * 1.05 && SW > 600);
-  scenes = [...site.children].map(el => { const cv = el.querySelector('canvas'), s = { el, top: el.offsetTop, h: el.offsetHeight, tone: el.dataset.tone || '', run: SCENE[el.dataset.sc], cv }; if (cv) { const d = Math.min(devicePixelRatio || 1, 2); s.w = cv.clientWidth; s.ch = cv.clientHeight; cv.width = s.w * d; cv.height = s.ch * d; s.c = cv.getContext('2d'); s.d = d; } const sw = el.querySelector('.swaps'); if (sw) { s.txt = [...sw.children]; s.text = Math.max(...[...sw.children].map(e => sw.offsetTop + e.lastElementChild.offsetTop + e.lastElementChild.offsetHeight)); el.style.setProperty('--tb', s.text + 'px'); } if (el.dataset.sc === 'hero') sizeHero(s); if (el.dataset.sc === 'goose') s.says = [...el.querySelectorAll('.says > div')].map(e => e.offsetTop + e.offsetHeight / 2); return s; });
+  scenes = [...site.children].map(el => { const cv = el.querySelector('canvas'), s = { el, top: el.offsetTop, h: el.offsetHeight, tone: el.dataset.tone || '', run: SCENE[el.dataset.sc], cv }; if (cv) { const d = Math.min(devicePixelRatio || 1, 2); s.w = cv.clientWidth; s.ch = cv.clientHeight; cv.width = s.w * d; cv.height = s.ch * d; s.c = cv.getContext('2d'); s.d = d; } const sw = el.querySelector('.swaps'); if (sw) { s.txt = [...sw.children]; s.text = Math.max(...[...sw.children].map(e => sw.offsetTop + e.lastElementChild.offsetTop + e.lastElementChild.offsetHeight)); el.style.setProperty('--tb', s.text + 'px'); } if (el.dataset.sc === 'hero') sizeHero(s); if (el.dataset.sc === 'end') sizeEnd(s); if (el.dataset.sc === 'goose') s.says = [...el.querySelectorAll('.says > div')].map(e => e.offsetTop + e.offsetHeight / 2); return s; });
   if (at && site.children[at[0]]) site.scrollTop = scenes[at[0]].top + at[1] * scenes[at[0]].h;
   seen = site.scrollTop; stale = true;
 }
@@ -1406,6 +1453,11 @@ function sizeHero(s) {
   s.fl = h - Math.max(h * 0.165, 84); s.peek = Math.max(h * 0.1, 60); s.next = q('.next'); s.next.style.height = h - s.fl + 34 + 'px'; q('.sub').style.top = l1.offsetTop + Math.max(l1.offsetHeight, l2.offsetHeight) + 4 + 'px';
   s.c.font = bigFont(px); s.c.textAlign = 'center'; s.c.textBaseline = 'alphabetic'; const m = s.c.measureText('.'), base = l1.offsetTop + e.offsetTop + e.offsetHeight / 2 + ((m.fontBoundingBoxAscent || px) - (m.fontBoundingBoxDescent || 0)) / 2;
   s.dot = { e, x: l1.offsetLeft + e.offsetLeft + e.offsetWidth / 2, y: base - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2, w: m.actualBoundingBoxLeft + m.actualBoundingBoxRight, h: m.actualBoundingBoxAscent + m.actualBoundingBoxDescent };
+}
+/* The last screen: the grass, and where each of the three pictures is */
+function sizeEnd(s) {
+  const pin = s.el.firstElementChild, spot = e => { let x = e.offsetWidth / 2, y = e.offsetHeight / 2; for (; e && e !== pin; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return [x, y]; }; s.fl = s.ch * (SW > SH ? 0.87 : 0.9); s.two = [...s.el.querySelectorAll('.fade')]; s.label = s.el.querySelector('.trio b');
+  s.shots = [...s.el.querySelectorAll('.shots i')].map(box => { const v = box.firstElementChild, d = s.d, w = v.clientWidth, h = v.clientHeight; v.width = Math.round(w * d); v.height = Math.round(h * d); return { box, c: v.getContext('2d'), w, h, d, at: spot(box) }; });
 }
 /* The invitation to scroll: "Numbers slip away." loses its own full stop. It comes loose, bounces on the grass and drops behind the next page, which gives a little. Returns how hard the grass and the next page were hit, and how to draw it on top. */
 function slip(s, p, t) {
@@ -1503,9 +1555,21 @@ const SCENE = {
     move(pair, 0, y, 1, `scale(${1 - pic * (1 - small)})`); move(a, -cut * g, 0); move(b, cut * g, 0); for (const e of [a, b]) move(e.firstElementChild, 0, (name - 1) * 24, name);
     if (pic) { const z = Math.min((h * 0.985 - to - pair.offsetHeight * small) / 0.93, w * (wide ? 0.4 : 0.86)); drawMonkey(c, w * (wide ? 0.71 : 0.45), h * 0.985 + (1 - pic) * h * 0.6, z); }
   },
-  night(s, p, t) {
-    const { c, w, ch: h } = s, fl = h * 0.86, k = Math.min(h / 420, 1.2); scenery(c, w, h, fl, k, 1, t); const m = Math.min(w, 620), x0 = (w - m) / 2, z = Math.min(m * 0.25, h * 0.36);
-    HEROES.forEach((_, i) => { const j = STILL.matches ? 0 : Math.max(0, Math.sin(t * 3.2 + i * 1.55)) * z * 0.24, x = x0 + m * (i + 0.5) / 4; c.fillStyle = 'rgba(0,0,0,.25)'; blob(c, x, fl + 2, z * 0.28, z * 0.035); drawHero(c, i, x, fl - j, z, { t: t + i, mood: 'happy', air: j > 4 ? -1 : 0 }); });
+/* The day is over, and another one breaks. The numbers try to get away again, as on the first screen, and this time the games catch them. */
+  end(s, p, t) {
+    const { c, w, ch: h } = s, fl = s.fl, sky = 1 - 0.96 * seg(p, 0.24, 0.56), day = sky < 0.77, k = Math.min(h / 640, 1.3), T = STILL.matches ? 0 : t; turns(s.two, day ? 1 : 0); s.tone = day ? '' : 'night';
+    scenery(c, w, h, fl, k, sky, t);
+    const caught = [0, 0, 0]; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; const z = Math.min(w * 0.17, h * 0.15);
+    FALL.forEach(([x, y, n], i) => {
+      const a = 0.46 + (i * 5 % 12) * 0.012, b = 0.66 + (i * 7 % 12) * 0.017, up = seg(p, a, a + 0.2), got = seg(p, b, b + 0.12), j = i % 3, [tx, ty] = s.shots[j].at; caught[j] += Math.sin(Math.PI * clamp((p - b - 0.1) / 0.06)); if (!up || got >= 1) return;
+      const X = x * w, Y = (fl + z) + (y * h - fl - z) * up + Math.sin(T * 0.9 + i * 1.7) * 6; c.save(); c.globalAlpha = 0.62 * (1 - seg(got, 0.8, 1)); c.translate(X + (tx - X) * got, Y + (ty - Y) * got * got); c.rotate((i % 2 ? 1 : -1) * (0.08 + got * 0.9)); c.font = bigFont(z * (0.7 + (i % 3) * 0.2) * (1 - got * 0.75)); c.fillText(n, 0, 0); c.restore();
+    });
+    c.fillStyle = daylight(sky)[4]; c.fillRect(0, fl - 1, w, 10 * k); c.fillStyle = '#113b39'; c.fillRect(0, fl + 9 * k, w, h - fl); // they come from behind the grass
+    const go = seg(p, 0.25, 0.46), m = Math.min(w, 620), x0 = (w - m) / 2, q = Math.min(m * 0.245, h * 0.2); // everyone runs off to play
+    if (go < 1) HEROES.forEach((_, i) => { const j = STILL.matches ? 0 : Math.max(0, Math.sin(t * 3.2 + i * 1.55)) * q * 0.24 * clamp(1 - go * 12), x = x0 + m * (i + 0.5) / 4 + go * (w + q * 0.6 - x0 - m * i / 8); c.fillStyle = 'rgba(0,0,0,.25)'; blob(c, x, fl + 2, q * 0.28, q * 0.035); drawHero(c, i, x, fl - j, q, { t: t + i, mood: 'happy', air: j > 4 ? -1 : 0, walk: go * 46 + i, run: go > 0 ? 1 : 0 }); });
+    // the games come in from the side everyone left by, a little lower than where they end up, so they never cross the text
+    s.shots.forEach((o, j) => { const f = seg(p, 0.36 + j * 0.045, 0.5 + j * 0.045); move(o.box, (1 - f) * (w - o.at[0] + o.w), (1 - f) * (1.3 + Math.cos(f * Math.PI * 5)) * Math.min(h * 0.05, 34) + (1 - f) * o.w * 0.16, 1, `rotate(${[-4, 1.5, 4.5][j] + (1 - f) * 16}deg) scale(${1 + Math.min(1, caught[j]) * 0.06})`); if (!f || !o.w) return; o.c.setTransform(o.d, 0, 0, o.d, 0, 0); o.c.globalAlpha = 1; [doorSmall, doorCar, doorNew][j](o.c, o.w, o.h, STILL.matches ? [0.9, 1.75, 0.5][j] : T); });
+    const l = seg(p, 0.42, 0.52); s.label.style.opacity = l; s.label.style.translate = `0 ${(1 - l) * 20}px`;
   }
 };
 function house(c, x, y, z) { c.fillStyle = '#fff3e4'; c.fillRect(x - z * 0.4, y - z * 0.6, z * 0.8, z * 0.6); c.fillStyle = '#7d2f27'; c.beginPath(); c.moveTo(x, y - z * 1.1); c.lineTo(x + z * 0.56, y - z * 0.56); c.lineTo(x - z * 0.56, y - z * 0.56); c.fill(); c.fillRect(x - z * 0.1, y - z * 0.34, z * 0.2, z * 0.34); }
@@ -1534,13 +1598,11 @@ function indexOpen(o) { $('sIndex').hidden = !o; $('sMenu').setAttribute('aria-e
 function toDigit(i) { const s = scenes.find(s => s.el.dataset.sc === 'digits'), far = Math.abs(s.top + (i + 0.3) / 10 * (s.h - SH) - site.scrollTop) > SH * 1.6; site.scrollTo({ top: s.top + (i + 0.3) / 10 * (s.h - SH), behavior: far || STILL.matches ? 'auto' : 'smooth' }); }
 $('sTheory').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.glide) glide('.' + d.glide); else if (d.jump) jumpTo('.' + d.jump, true); else if (d.to) { indexOpen(false); jumpTo(`[data-go="${d.to}"]`); site.focus({ preventScroll: true }); } else if (d.digit) toDigit(+d.digit);
+  if (d.glide) glide('.' + d.glide); else if (d.jump) jumpTo('.' + d.jump, true); else if (d.to) { indexOpen(false); const x = site.querySelector(`[data-go="${d.to}"]`); if (x) jumpTo(x); else { const e = scenes.find(s => s.el.dataset.sc === 'end'); site.scrollTop = e.top + (e.h - SH) * 0.98; } site.focus({ preventScroll: true }); } else if (d.digit) toDigit(+d.digit);
   else if ('words' in d || b.id === 'bList') { indexOpen(false); openWords(); } else if (d.word) { $('gIn').value = d.word; tryWord(d.word); }
-  else if ('race' in d) openRace(true);
   else if (b.id === 'nOut') { prime(); const p = BY_ID[slideWord]; say(p.w, p); }
   else if (b.id === 'sMenu') indexOpen($('sIndex').hidden);
-  else if (b.id === 'sPlay') { const back = G && !['home', 'games', 'menu'].includes(phase); closeSheet(); if (!back) { wakeAudio(); prime(); show('games'); } }
-  else if (b.id === 'bStart') { G = null; resumeAfter = false; phase = 'menu'; closeSheet(); save.set = 'snd'; save.dir = 'fwd'; keep(); wakeAudio(); prime(); startRound(); }
+  else if (b.id === 'bGames') { G = null; resumeAfter = false; signs = []; foes = []; phase = 'home'; closeSheet(); wakeAudio(); prime(); show('games'); }
 });
 function openTheory() { openSheet('sTheory'); indexOpen(false); scenes = []; paintSite(); site.scrollTop = 0; seen = 0; site.focus({ preventScroll: true }); }
 addEventListener('resize', () => { if (sheet === 'sTheory' && !(document.activeElement && document.activeElement.tagName === 'INPUT')) requestAnimationFrame(() => sizeSite()); });
@@ -1577,6 +1639,13 @@ function doorMain(c, w, h, t) {
     c.globalAlpha = 0.5; c.fillStyle = '#ff5a45'; const R = wd * (5 + Math.sin(t * 40)); blob(c, X, Y, R, R); c.globalAlpha = 1; c.fillStyle = '#fff'; blob(c, X, Y, R * 0.42, R * 0.42);
   }
   const q = u - dead; if (q > 0 && q < 0.7) for (let i = 0; i < 12; i++) { const a = i * 2.4, sp = (55 + i * 37 % 60) * s; c.globalAlpha = Math.min(1, (0.7 - q) * 2.4); c.fillStyle = ['#f2788f', '#fff', '#4d6fb3'][i % 3]; blob(c, far + Math.cos(a) * sp * q, fl - 20 * s + (Math.sin(a) * sp - 70 * s) * q + 230 * s * q * q, (2 + i % 3) * s, (2 + i % 3) * s); } c.globalAlpha = 1;
+}
+/* The same game in a picture too narrow for three signs: one number, one jump, one word */
+function doorSmall(c, w, h, t) {
+  const T = 2.4, n = Math.floor(t / T), u = t / T % 1 * T, s = Math.min(h / 175, w / 112), fl = h - 12 * s, [num] = DEMO[n % 3], sw = 94 * s, sh = 36 * s, z = 66 * s, peg = Math.max(13, 32 * s), y = peg + 15 * s, G = 1500 * s, vy = Math.sqrt(2 * G * Math.max(4, fl - z * 0.99 - y - sh)), rise = vy / G, a = u - 0.75, hit = 0.75 + rise, v = u - hit; scenery(c, w, h, fl, s, 0.06, t + 4);
+  let fy = 0, air = 0; if (a > 0 && a < rise) { fy = -(vy * a - G * a * a / 2); air = -1; } else if (v >= 0 && v < rise) { fy = -(vy * rise - G * rise * rise / 2) + G * v * v / 2; air = 1; }
+  const ok = v > 0, out = u > T - 0.18 ? (T - u) / 0.18 : Math.min(1, u / 0.18); sign(c, { x: w / 2 - sw / 2, y, w: sw, h: sh, s, text: ok ? BY_ID[num].w : num, pegY: peg, state: ok ? 'ok' : '', a: ok ? 0.16 * Math.exp(-3 * v) * Math.sin(11 * v) : 0, lift: ok ? -11 * s * Math.exp(-8 * v) : 0, alpha: out });
+  c.fillStyle = 'rgba(8,35,32,.25)'; blob(c, w / 2, fl + 1, 23 * s * (1 + fy / (150 * s)), 3.5 * s); drawHero(c, save.hero, w / 2, fl + fy, z, { t, air, mood: ok ? 'happy' : '', blink: t % 3.1 < 0.12 });
 }
 /* 2. The car game: the road comes at you, and the car picks the lane of the right digit */
 const LAPS = [['L', '5', ['1', '5', '2']], ['M', '3', ['8', '6', '3']], ['T', '1', ['1', '4', '9']], ['S', '6', ['7', '6', '2']]];
@@ -1616,13 +1685,13 @@ function doorCar(c, w, h, t) {
 let hurry = 0, thanked = -9;
 const BLOW = 1.05;
 function doorNew(c, w, h, t) {
-  const s = Math.min(h / 116, w / 150), fl = h - 14 * s, who = save.hero === 2 ? 3 : 2, z = 76 * s, k = z / 100, n = Math.floor(t / BLOW), q = t / BLOW - n, i = n % 5, x = w / 2 - 36 * s, px = w / 2 + 26 * s;
+  const tall = h > w * 1.15, s = tall ? Math.min(h / 128, w / 110) : Math.min(h / 116, w / 150), fl = h - 14 * s, who = save.hero === 2 ? 3 : 2, z = 76 * s, k = z / 100, n = Math.floor(t / BLOW), q = t / BLOW - n, i = n % 5, x = w / 2 - (tall ? 27 : 36) * s, px = w / 2 + (tall ? 29 : 26) * s; // a tall picture gets closer and leaves the cone out
   c.fillStyle = '#ffc93c'; c.fillRect(0, 0, w, h); c.fillStyle = '#f6bb2a'; hills(c, w, fl, 74 * s, 0.017 / s, 60, '#f6bb2a');
   c.fillStyle = '#132b33'; c.fillRect(0, fl, w, h - fl); c.fillStyle = '#ffc93c'; for (let a = -20 * s; a < w + 20 * s; a += 22 * s) { c.beginPath(); c.moveTo(a, h); c.lineTo(a + 11 * s, h); c.lineTo(a + 11 * s + (h - fl), fl); c.lineTo(a + h - fl, fl); c.fill(); } c.fillStyle = '#132b33'; c.fillRect(0, fl, w, 2.2 * s);
   // each blow drives the post in a little; after five it jumps back out
   const hitAt = 0.8, blows = i + (q > hitAt ? 1 : 0), since = (q > hitAt ? q - hitAt : q + 1 - hitAt) * BLOW, back = i === 0 && n > 0 && q <= hitAt ? Math.min(1, q / 0.34) : 1, spring = 1 + 2.7 * Math.pow(back - 1, 3) + 1.7 * Math.pow(back - 1, 2), sink = (i === 0 && n > 0 && q <= hitAt ? 5 * (1 - spring) : blows) * 2.4 * s, H = 55 * s, top = fl - H + sink, shake = 0.11 * Math.exp(-7 * since) * Math.sin(38 * since);
   // cone
-  const kx = w / 2 + 61 * s; c.fillStyle = '#e4532f'; c.beginPath(); c.roundRect(kx - 11 * s, fl - 4 * s, 22 * s, 4.5 * s, 2 * s); c.fill(); c.fillStyle = '#ff6b4a'; c.beginPath(); c.moveTo(kx - 2.5 * s, fl - 27 * s); c.lineTo(kx + 2.5 * s, fl - 27 * s); c.lineTo(kx + 8.5 * s, fl - 4 * s); c.lineTo(kx - 8.5 * s, fl - 4 * s); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(kx - 4.4 * s, fl - 19.5 * s); c.lineTo(kx + 4.4 * s, fl - 19.5 * s); c.lineTo(kx + 6.1 * s, fl - 13 * s); c.lineTo(kx - 6.1 * s, fl - 13 * s); c.fill();
+  const kx = w / 2 + (tall ? 99 : 61) * s; c.fillStyle = '#e4532f'; c.beginPath(); c.roundRect(kx - 11 * s, fl - 4 * s, 22 * s, 4.5 * s, 2 * s); c.fill(); c.fillStyle = '#ff6b4a'; c.beginPath(); c.moveTo(kx - 2.5 * s, fl - 27 * s); c.lineTo(kx + 2.5 * s, fl - 27 * s); c.lineTo(kx + 8.5 * s, fl - 4 * s); c.lineTo(kx - 8.5 * s, fl - 4 * s); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(kx - 4.4 * s, fl - 19.5 * s); c.lineTo(kx + 4.4 * s, fl - 19.5 * s); c.lineTo(kx + 6.1 * s, fl - 13 * s); c.lineTo(kx - 6.1 * s, fl - 13 * s); c.fill();
   // post and board
   c.save(); c.beginPath(); c.rect(0, 0, w, fl); c.clip(); c.translate(px, fl); c.rotate(shake); c.fillStyle = '#7a4d30'; c.beginPath(); c.roundRect(-4 * s, -H + sink, 8 * s, H + 10 * s, 2.5 * s); c.fill();
   c.fillStyle = '#b9d0d2'; c.beginPath(); c.roundRect(-21 * s, -H + sink + 11 * s, 42 * s, 34 * s, 7 * s); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.roundRect(-21 * s, -H + sink + 8 * s, 42 * s, 34 * s, 7 * s); c.fill(); c.fillStyle = '#132b33'; c.font = `700 ${25 * s}px ${PEGFONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 0, -H + sink + 26.5 * s); c.restore();
@@ -1649,24 +1718,141 @@ function knock() {
   const s = $('soonSub'); s.textContent = t('soonTap'); clearTimeout(knock.t); knock.t = setTimeout(() => s.textContent = t('soonSub'), 2400);
 }
 
-/* ---------- Sets, word list, own pictures ---------- */
+/* ---------- Choosing a level. The ground rises as a staircase, one step per level, and the character stands on the one you will play ---------- */
+const NOTE = [262, 294, 330, 392, 440, 523]; // each step has its own note, so going up sounds like going up
+const DAY = [0.02, 0.12, 0.22, 0.33, 0.45, 0.74]; // and its own time of day: the last one is at sunset
+const climb = { x: 0, w: 65, k: 80, u: 1, y: STEPS.map(() => 0), num: 30, rng: 12, star: 12, rise: 30, lead: [0, 0], grow: 0, sky: 0.06, lit: STEPS.map(() => 0), know: STEPS.map(() => 0), seen: null, down: -1, over: -1, me: { on: 0, hop: 0, dir: 1, sq: 0, since: 0 }, foe: { on: 1, hop: 0, dir: 1, sq: 0, here: 0 } };
+const here = () => Math.max(0, STEPS.indexOf(save.set)), beside = i => i ? i - 1 : 1;
+
+/* Sizes: the tallest step leaves room above for the character and what it says */
+function placeClimb() {
+  if (phase !== 'menu') return;
+  const c = climb, n = STEPS.length, span = Math.min(W, 820 * Math.max(1, S * 0.75)); c.w = span / n; c.x = (W - span) / 2;
+  const u = c.u = Math.max(0.7, Math.min(c.w / 64, S * 1.12, 1.6)); c.num = 33 * u; c.rng = Math.max(11, Math.min(18, 12.5 * u)); c.star = Math.max(9, 12 * u); c.k = Math.min(c.w * 1.32, 94 * S);
+  // where the heading ends: what the character says stays clear of it, beside it or below it
+  const box = $('stage').getBoundingClientRect(), g = document.createRange(); c.lead = [0, 0]; for (const e of $('climb').querySelectorAll('.lead > *')) if (e.offsetHeight) { g.selectNodeContents(e); const r = g.getBoundingClientRect(); c.lead = [Math.max(c.lead[0], r.right - box.left), Math.max(c.lead[1], r.bottom - box.top)]; }
+  const low = 23 * u + c.num + c.rng * 1.2 + c.star, above = 42 * Math.min(1.25, Math.max(0.85, u)) + c.k * 1.02, beside = i => c.x + (i + 0.5) * c.w > c.lead[0] + 24 * u; c.rise = 62 * S;
+  for (let i = 1; i < n; i++) c.rise = Math.min(c.rise, (floor - low - above - (beside(i) ? 57 : c.lead[1] + 5)) / i);
+  c.rise = Math.max(9, c.rise); c.y = c.y.map((_, i) => floor - low - c.rise * i);
+  $('climb').style.setProperty('--cx', c.x + 'px'); [...$('steps').children].forEach((b, i) => Object.assign(b.style, { left: c.x + i * c.w + 'px', width: c.w + 'px', top: c.y[i] - Math.min(56, c.k * 0.6) + 'px' }));
+}
+function enterClimb(was) {
+  const c = climb, fresh = was === 'home' || was === 'games'; c.me.hop = c.foe.hop = 0; c.me.on = here(); c.foe.on = beside(here()); c.me.since = clock + (fresh ? 0.45 : 0); c.foe.here = save.mode === 'foes' ? 1 : 0;
+  c.grow = fresh && !STILL.matches ? 0 : 9; if (fresh) c.sky = 0.06;
+}
+/* Everything on the page that is not drawn */
+function paintClimb() {
+  const i = here(), k = STEPS[i], m = climb.know = STEPS.map(mastery), pc = v => v >= 1 ? 100 : Math.min(99, Math.round(v * 100)); if (!climb.seen) climb.seen = m.slice();
+  [...$('steps').children].forEach((b, j) => { b.setAttribute('aria-label', `${setName(STEPS[j])}. ${t('learned')(pc(m[j]))}`); b.setAttribute('aria-pressed', j === i); });
+  $('playT').textContent = i ? t('playL')(i) : t('playS'); $('playS').textContent = pc(m[i]) === 100 ? t('allIn') : m[i] ? t('learned')(pc(m[i])) : i ? t('fresh')(SETS[k]().length) : t('startHere');
+  const foes = save.mode === 'foes', n = save.missed.length; $('bFoes').setAttribute('aria-checked', foes); $('foeS').textContent = t(foes ? 'awake' : 'asleep');
+  $('rCount').hidden = !n; $('rCount').textContent = n; $('bReview').setAttribute('aria-label', n ? `${t('review')}. ${t('setMissed')(n)}` : t('review'));
+  drawFace($('heroC'), save.hero); [...$('cast').children].forEach((b, j) => { const p = BY_ID[HEROES[j].id]; b.lastElementChild.textContent = p.w === HEROES[j].word ? `${p.id} ${p.w}` : HEROES[j].word; b.setAttribute('aria-pressed', j === save.hero); });
+  placeClimb();
+}
+function pickStep(i) { if (!STEPS[i]) return; wakeAudio(); prime(); if (save.set === STEPS[i]) return; save.set = STEPS[i]; keep(); paint(); }
+
+/* Getting around: one hop per step */
+function travel(o, to, dt, loud) {
+  if (STILL.matches && (o.hop || o.on !== to)) { o.on = to; o.hop = 0; o.since = clock; return; }
+  if (!o.hop && o.on !== to) { o.dir = Math.sign(to - o.on); o.hop = 0.001; if (loud) SFX.step(o.on + o.dir); }
+  if (!o.hop) return;
+  o.hop += dt / (Math.abs(to - o.on) > 2 ? 0.15 : 0.21); if (o.hop >= 1) { o.on += o.dir; o.hop = 0; o.sq = 1; o.since = clock; }
+}
+function stepClimb(dt) {
+  const c = climb, to = here(), near = (a, b, v) => a + (b - a) * Math.min(1, dt * v); c.grow += dt; c.sky = near(c.sky, DAY[to], 2);
+  STEPS.forEach((_, i) => { c.lit[i] = near(c.lit[i], i === to ? 1 : 0, 13); c.seen[i] = near(c.seen[i], c.know[i], 2.2); });
+  if (!c.me.hop && c.me.on === STEPS.length - 1 && clock - c.me.since > 0.12) c.me.dir = -1;
+  c.me.sq *= Math.pow(0.002, dt); c.foe.sq *= Math.pow(0.002, dt); c.foe.here = near(c.foe.here, save.mode === 'foes' ? 1 : 0, 8);
+  travel(c.me, to, dt, true); if (c.foe.hop || !c.me.hop && clock - c.me.since > 0.3) travel(c.foe, beside(c.me.on), dt); // it goes after you, a little late
+}
+const ledge = i => { const v = Math.min(1, Math.max(0, (climb.grow - i * 0.055) / 0.42)) - 1; return floor - (floor - climb.y[i]) * (1 + 2.4 * v * v * v + 1.4 * v * v); };
+const spot = o => { const h = o.hop, a = o.on, b = a + (h ? o.dir : 0); return [climb.x + (a + 0.5 + (b - a) * h) * climb.w, ledge(a) + (ledge(b) - ledge(a)) * h - 4 * h * (1 - h) * (climb.rise * 0.5 + 15 * climb.u)]; };
+function star(c, x, y, r) { c.moveTo(x, y - r); for (let i = 1; i < 10; i++) { const a = i * Math.PI / 5, q = i % 2 ? r * 0.48 : r; c.lineTo(x + Math.sin(a) * q, y - Math.cos(a) * q); } c.closePath(); }
+/* Three stars, half by half: any progress shows, and the third one is only full when every word is known */
+function stars(c, x, y, z, v, full, empty) {
+  const gap = z * 1.12, row = () => { c.beginPath(); for (let i = 0; i < 3; i++) star(c, x + (i - 1) * gap, y, z / 2); }, L = x - gap - z / 2;
+  const n = v > 0.985 ? 3 : v < 0.02 ? 0 : Math.min(2.5, Math.ceil(v * 6 - 0.02) / 2);
+  row(); c.fillStyle = empty; c.fill(); if (!n) return; c.save(); c.beginPath(); c.rect(L, y - z, Math.floor(n) * gap + n % 1 * z, z * 2); c.clip(); row(); c.fillStyle = full; c.fill(); c.restore();
+}
+function drawClimb() {
+  const c = climb, { x, w, u, k } = c, n = STEPS.length, right = x + w * n, sel = here(), grass = daylight(c.sky)[4], earth = Y => { const g = cx.createLinearGradient(0, Y, 0, H); g.addColorStop(0, '#2f776d'); g.addColorStop(1, '#113b39'); return g; };
+  scenery(cx, W, H, floor, S, c.sky, clock, 'climb');
+  if (right < W - 2) { // on wide screens the hill comes down on the other side
+    const Y = ledge(n - 1), L = Math.min(W - right + 30, 430 * S), side = d => { cx.beginPath(); cx.moveTo(right - 2, Y + d); cx.bezierCurveTo(right + L * 0.36, Y + d, right + L * 0.4, floor + d, right + L, floor + d); cx.lineTo(right + L, H + 9); cx.lineTo(right - 2, H + 9); cx.fill(); };
+    cx.fillStyle = grass; side(0); cx.fillStyle = earth(Y); side(9 * u);
+  }
+  cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  for (let i = 0; i < n; i++) {
+    const X = x + i * w, Y = ledge(i) + (c.down === i ? 3 : 0), m = X + w / 2, on = c.lit[i], r = 9 * u;
+    cx.fillStyle = earth(Y); cx.beginPath(); cx.roundRect(X, Y, w + 0.7, H - Y + 9, [r, 0, 0, 0]); cx.fill();
+    if (i) { cx.fillStyle = 'rgba(8,35,32,.2)'; cx.fillRect(X, Y + 8 * u, 2, H - Y); }
+    cx.fillStyle = 'rgba(255,255,255,.055)'; for (let j = 0; j < 7; j++) { const py = Y + (c.num + 62 * u) + j * 27 * u + (i * 13 + j * 7) % 11; blob(cx, X + w * (0.16 + ((i * 37 + j * 53) % 68) / 100), py, (3 + (i + j) % 3 * 1.4) * u, (2 + (i + j) % 2) * u); }
+    cx.fillStyle = grass; cx.beginPath(); cx.roundRect(X, Y, w + 0.7, 8 * u, [r, 0, 0, 0]); cx.fill(); for (let j = 0; j < 4; j++) blob(cx, X + w * (j + 0.5) / 4, Y + 7.5 * u, w / 7.6, (3 + (i + j) % 2 * 1.6) * u);
+    if (on > 0.02) { const q = 0.86 + 0.14 * on, bw = (w - 8 * u) * q, bh = (c.num + c.rng * 1.2 + c.star + 10 * u) * q, by = Y + 14 * u + (c.num + c.rng * 1.2 + c.star + 5 * u) / 2; cx.globalAlpha = on; cx.fillStyle = '#ffc93c'; cx.beginPath(); cx.roundRect(m - bw / 2, by - bh / 2 + 1.5 * u, bw, bh, 10 * u); cx.fill(); cx.globalAlpha = 1; }
+    else if (c.over === i) { cx.fillStyle = 'rgba(255,255,255,.1)'; cx.beginPath(); cx.roundRect(m - w / 2 + 4 * u, Y + 13 * u, w - 8 * u, c.num + c.rng * 1.2 + c.star + 8 * u, 10 * u); cx.fill(); }
+    const ink = on > 0.5 ? '#132b33' : '#ffffff'; let y = Y + 14 * u + c.num / 2; cx.fillStyle = ink; cx.font = bigFont(i ? c.num : c.num * 0.86); cx.fillText(i ? String(i) : '0–9', m, y + c.num * 0.15);
+    y += c.num / 2 + c.rng * 0.78; cx.font = `700 ${c.rng}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`; cx.fillText(i ? STEPS[i] : t('stepS'), m, y);
+    stars(cx, m, y + c.rng * 0.6 + c.star * 0.62 + 2 * u, c.star, c.seen[i], on > 0.5 ? '#132b33' : '#ffc93c', on > 0.5 ? 'rgba(19,43,51,.2)' : 'rgba(255,255,255,.22)');
+  }
+  // an eraser goes after you, when they are awake
+  const [mx, hy] = spot(c.me), hx = Math.max(k * 0.52, Math.min(W - k * 0.52, mx)), f = c.foe;
+  if (f.here > 0.02) { const [fx, fy] = spot(f), z = k * 0.5; cx.globalAlpha = Math.min(1, f.here * 1.5); drawEraser(cx, fx, fy + 1 - (1 - f.here) * 60 * u, z * (1 - f.sq * 0.08), clock * (f.hop ? 1.6 : 1), false, hx < fx ? -1 : 1); cx.globalAlpha = 1; }
+  // the character
+  const air = c.me.hop ? c.me.hop < 0.5 ? -1 : 1 : 0; cx.fillStyle = 'rgba(8,35,32,.25)'; blob(cx, hx, (c.me.hop ? hy : ledge(c.me.on)) + 1, air ? 0 : k * 0.3, air ? 0 : 3 * u);
+  drawHero(cx, save.hero, hx - k * 0.03 * c.me.dir, hy + 1, k, { t: clock, air, blink: clock % 3.4 < 0.13, mood: air ? 'happy' : '', sq: c.me.sq + (air || STILL.matches ? 0 : Math.sin(clock * 2.6) * 0.1) }, c.me.dir);
+  if (!c.me.hop && c.me.on === sel && clock > c.me.since) says(hx, hy - k * 1.02, clock - c.me.since);
+}
+/* It goes through the words of its level, first what you will see and then what you will look for */
+function says(x, y, u) {
+  const list = SETS[STEPS[here()]]().filter(p => !p.back), T = 2.6, n = STILL.matches ? 0 : Math.floor(u / T), v = STILL.matches ? 9 : u - n * T, p = list[n % list.length], num = p.d ?? p.id, word = p.kind === 'snd' ? soundOf(p.d) : p.w, back = save.dir === 'back' || save.dir === 'both' && n % 2 === 1;
+  const [a, b] = back ? [word, num] : [num, word]; let z = 17 * Math.min(1.25, Math.max(0.85, climb.u)), wa, w; const size = () => { cx.font = `700 ${z}px ${PEGFONT}`; wa = cx.measureText(a + ' ').width; w = wa + cx.measureText(b).width + z * 1.4; }; size();
+  const h = z * 1.9, Y = y - h - z * 0.45, left = Y < climb.lead[1] + 3 ? climb.lead[0] + 8 : 8, room = W - 8 - left; if (w > room) { z *= room / w; size(); } // next to the heading, a long word gets smaller
+  const X = Math.max(left, Math.min(W - w - 8, x - w / 2)), q = Math.min(1, u * 7), o = Math.min(1, Math.max(0, (v - 0.75) * 6));
+  cx.save(); cx.globalAlpha = q; cx.translate(x, y); cx.scale(0.8 + 0.2 * q, 0.8 + 0.2 * q); cx.translate(-x, -y);
+  cx.fillStyle = '#fff'; cx.beginPath(); cx.roundRect(X, Y, w, h, z * 0.6); cx.fill(); cx.beginPath(); cx.moveTo(x - z * 0.4, Y + h - 1); cx.lineTo(x + z * 0.4, Y + h - 1); cx.lineTo(x, Y + h + z * 0.4); cx.fill();
+  cx.textAlign = 'left'; cx.textBaseline = 'middle'; cx.fillStyle = '#132b33'; cx.fillText(a, X + z * 0.7, Y + h * 0.54); cx.globalAlpha = q * o; cx.fillStyle = '#22834a'; cx.fillText(b, X + z * 0.7 + wa, Y + h * 0.54 + (1 - o) * 5); cx.restore();
+}
+
+/* Faces, for choosing the character */
+const HEAD = [[6, -64], [22, -80], [4, -70], [5, -70]];
+function drawFace(cv, i) { const c = cv.getContext('2d'), z = cv.width, k = z * 1.36; c.clearRect(0, 0, z, z); c.save(); c.beginPath(); c.arc(z / 2, z / 2, z / 2, 0, TAU); c.clip(); c.fillStyle = '#bfe6f2'; c.fillRect(0, 0, z, z); drawHero(c, i, z / 2 - HEAD[i][0] * k / 100, z / 2 - HEAD[i][1] * k / 100, k, {}); c.restore(); }
+function castOpen(o) { $('cast').hidden = !o; $('bHero').setAttribute('aria-expanded', !!o); }
+HEROES.forEach((h, i) => {
+  const b = document.createElement('button'), v = document.createElement('canvas'), s = document.createElement('span'); v.width = 132; v.height = 144; const c = v.getContext('2d'); drawHero(c, i, 64, 140, 134, {}); b.append(v, s);
+  b.onclick = () => { save.hero = i; keep(); wakeAudio(); prime(); SFX.jump(); climb.me.sq = -1.2; const p = BY_ID[h.id]; if (p.w === h.word) say(p.w, p); castOpen(false); paint(); }; $('cast').append(b);
+});
+$('bHero').addEventListener('click', () => castOpen($('cast').hidden));
+/* A tap anywhere else closes it. On the staircase, that tap does nothing more. */
+{ let spent = false; document.addEventListener('pointerdown', e => { spent = false; if ($('cast').hidden || e.target.closest('#cast, #bHero')) return; castOpen(false); if (e.target.closest('#stage')) { spent = true; e.stopPropagation(); } }, true); document.addEventListener('click', e => { if (spent && e.detail) { e.stopPropagation(); e.preventDefault(); } spent = false; }, true); }
+
+/* The steps react when the finger lands, and sliding along them takes the character with you */
+STEPS.forEach((_, i) => { const b = document.createElement('button'); b.addEventListener('click', () => pickStep(i)); b.addEventListener('pointerdown', () => { climb.down = i; pickStep(i); }); b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') climb.over = i; }); b.addEventListener('pointerleave', () => climb.over = -1); $('steps').append(b); });
+$('steps').addEventListener('pointermove', e => { if (climb.down < 0) return; if (e.pointerType === 'mouse' && !e.buttons) return void (climb.down = -1); const i = Math.floor((e.clientX - $('stage').getBoundingClientRect().left - climb.x) / climb.w); if (STEPS[i] && i !== climb.down) { climb.down = i; pickStep(i); } });
+for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, () => climb.down = -1);
+/* Erasers: asleep or awake. The switch flips when the finger lands, because a phone drops the click if the finger slides a little; a click that comes after that landing is the same tap. */
+{ let landed = false; const flip = () => { save.mode = save.mode === 'foes' ? 'calm' : 'foes'; keep(); wakeAudio(); SFX.wake(save.mode === 'foes'); paint(); }; $('bFoes').addEventListener('pointerdown', e => { if (e.button) return; landed = true; flip(); }); $('bFoes').addEventListener('click', e => { if (!e.detail || !landed) flip(); landed = false; }); }
+{
+  const v = $('foeC'), c = v.getContext('2d'); let was = 0;
+  (function nap(now) { // its own little picture in the panel
+    requestAnimationFrame(nap); if (phase !== 'menu' || sheet || document.hidden || now - was < 32) return; was = now; const off = save.mode !== 'foes'; c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 60, 48); drawEraser(c, 27, 45, 47, STILL.matches ? 0 : clock, false, 1, off);
+    if (off) { c.fillStyle = '#a9d0c8'; c.textAlign = 'center'; for (let i = 0; i < 2; i++) { const f = STILL.matches ? 0.4 + i * 0.35 : (clock * 0.42 + i * 0.5) % 1; c.globalAlpha = Math.sin(f * Math.PI); c.font = `700 ${8 + f * 6}px ${PEGFONT}`; c.fillText('z', 44 + f * 9, 17 - f * 9); } c.globalAlpha = 1; }
+  })(0);
+}
+
+/* ---------- Review, word list, own pictures ---------- */
+/* Review rounds start straight away: they are extra practice, not a step of the staircase */
 function paintSets() {
-  const tile = k => { const l = SETS[k](), off = k === 'missed' && !l.length; return `<button data-set="${k}" aria-pressed="${k === save.set}" ${off ? 'disabled' : ''}><b>${k === 'snd' || k === 'missed' ? setName(k) : k}</b>${k === 'missed' ? '' : `<span class="bar"><i style="width:${known(l) * 100}%"></i></span>`}</button>`; };
-  const group = (h, ks) => `<p class="label">${t(h)}</p><div class="sets">${ks.map(tile).join('')}</div>`;
-const step = (k, i) => `<button data-set="${k}" aria-pressed="${k === save.set}" aria-label="${setName(k)}" style="--h:${i};--k:${known(SETS[k]())}"><b class="big">${i + 1}</b><span>${k}</span></button>`;
-  $('setsBody').innerHTML = `<p class="label">${t('gStart')}</p><div class="sets">${tile('snd')}<button data-race><b>${CAR}${t('carTile')}</b><small>Pole Position</small></button></div><p class="label">${t('gCore')}</p><div class="stairs">${LEVELS.map(step).join('')}</div><p class="note">${t('lvNote')}</p>` + group('gMore', ['missed', '00–09', '1–100', '00–100']);
+  const n = save.missed.length, few = save.missed.slice(-6).reverse().map(i => BY_ID[i]).map(p => p.kind === 'peg' ? `${p.id} ${p.w}` : p.back ? p.s : p.d).join(', ');
+  const card = (k, name, note, off = '') => `<button data-set="${k}" ${off}><b>${name}</b><small>${esc(note)}</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>`;
+  $('setsBody').innerHTML = `<div class="again">${card('missed', t('missedT'), n ? few + (n > 6 ? t('more')(n - 6) : '') : t('noMissed'), n ? '' : 'disabled')}${card('1–100', '1–100', t('rAll'))}${card('00–100', '00–100', t('rAll0'))}${card('00–09', '00–09', t('rZero'))}</div>`;
 }
-/* Pole Position, the car game next door, opened as it is inside this one. Nothing in it is changed. From its own card it opens the way it was left. From the sounds buttons, its own Sounds button gets pressed, and the drill it had before comes back on leaving. */
-const CAR = '<svg class="car" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16v-3.500l2-1 2.2-4.300A2 2 0 0 1 9 6h6a2 2 0 0 1 1.8 1.200L19 11.500l2 1V16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM5.5 11.500h13M7 17v2M17 17v2"/></svg>';
-const CAR_PREFS = 'pole_pos_phonetic_82_prefs_v1';
-let carMode = null, carSounds = true;
-function openRace(sounds) { hush(); carSounds = sounds; if (sheet) swap('sRace'); else { openSheet('sRace'); startRace(); } }
-function startRace() {
-  const had = read(CAR_PREFS), f = document.createElement('iframe'); carMode = carSounds && had && had.mode; f.title = 'Pole Position'; f.allow = 'autoplay';
-  f.onload = () => { try { if (carSounds) f.contentDocument.querySelector('[data-mode=phonetic]').click(); f.contentWindow.focus(); } catch (e) {} };
-  f.src = '../pole-position/index.html'; $('race').replaceChildren(f);
+/* Pole Position, the car game next door, opened as it is inside this one. Nothing in it is changed. */
+function openRace() {
+  hush(); openSheet('sRace'); const f = document.createElement('iframe'); f.title = 'Pole Position'; f.allow = 'autoplay';
+  f.onload = () => { try { f.contentWindow.focus(); } catch (e) {} }; f.src = '../pole-position/index.html'; $('race').replaceChildren(f);
 }
-function endRace() { if (sheet !== 'sRace') return; $('race').replaceChildren(); const now = read(CAR_PREFS); if (now && carMode && now.mode === 'phonetic') { now.mode = carMode; write(CAR_PREFS, now); } }
+function endRace() { if (sheet === 'sRace') $('race').replaceChildren(); }
 let tab = 'a';
 function paintWords() {
   $('wNote').hidden = tab === 'snd' && !$('find').value.trim();
@@ -1676,7 +1862,7 @@ function paintWords() {
   const list = f ? PEGS.filter(p => p.id.startsWith(f) || flat(p.w).includes(f) || flat(meaning(p)).includes(f)) : tab === 'z' ? ZERO : between(1, 100);
   $('rows').innerHTML = list.map(p => `<button data-id="${p.id}" class="${mine[p.id] ? 'mine' : ''}"><span class="n">${p.id}</span><span class="w" lang="es">${markHTML(p.w)}</span><span class="m">${esc(meaning(p))}</span><svg viewBox="0 0 24 24"><path d="M4 20l1-5L16.5 3.5l4 4L9 19z"/></svg></button>`).join('') || `<p class="note">${t('none')}</p>`;
 }
-function openWords() { tab = save.set === 'snd' && !sheet ? 'snd' : save.set === '00–09' ? 'z' : 'a'; $('find').value = ''; if (sheet) swap('sWords'); else openSheet('sWords'); paintWords(); }
+function openWords() { { const k = G ? G.set : save.set; tab = k === 'snd' && !sheet ? 'snd' : k === '00–09' ? 'z' : 'a'; } $('find').value = ''; if (sheet) swap('sWords'); else openSheet('sWords'); paintWords(); }
 
 /* Changing words: one at a time by tapping, or the whole list as text */
 let editing = null;
@@ -1722,15 +1908,15 @@ HEROES.forEach((h, i) => { const b = document.createElement('button'); b.onclick
 document.querySelectorAll('.lang').forEach(b => b.addEventListener('click', () => { save.lang = save.lang === 'en' ? 'es' : 'en'; keep(); paint(); if (sheet === 'sTheory') paintSite(); }));
 /* Choices react when the finger lands. A phone drops the click if the finger slides a little, and the choice looks stuck. */
 function choice(id, set) { const go = e => { const b = e.target.closest('button'); if (b) { set(b.dataset); keep(); paint(); } }; $(id).addEventListener('pointerdown', go); $(id).addEventListener('click', go); }
-choice('dirs', d => save.dir = d.v); choice('modes', d => save.mode = d.v); choice('langs', d => save.lang = d.lang);
-on('bPlay', () => startRound()); on('bAgain', () => startRound(G.only)); on('bMenu', () => { G = null; show('menu'); }); on('bQuit', () => { G = null; signs = []; foes = []; show('menu'); });
-on('bResume', () => show('play')); on('bPause', pause); on('bSet', () => { openSheet('sSets'); paintSets(); });
+choice('dirs', d => save.dir = d.v); choice('langs', d => save.lang = d.lang);
+on('bPlay', () => startRound()); on('bAgain', () => startRound(G.only, G.set)); on('bMenu', () => { G = null; show('menu'); }); on('bQuit', () => { G = null; signs = []; foes = []; show('menu'); });
+on('bResume', () => show('play')); on('bPause', pause); on('bReview', () => { openSheet('sSets'); paintSets(); });
 on('bTheory', openTheory); on('bPauseTheory', openTheory); on('bGame', () => { wakeAudio(); prime(); show('games'); }); on('bHome', () => show(phase === 'menu' ? 'games' : 'home'));
-on('gMain', () => { wakeAudio(); prime(); show('menu'); }); on('gCar', () => openRace(false)); on('gNew', knock);
-on('bWords', openWords); on('bRace', () => openRace(true));
+on('gMain', () => { wakeAudio(); prime(); show('menu'); }); on('gCar', openRace); on('gNew', knock);
+on('bWords', openWords);
 on('bSound', () => { save.sound = !save.sound; keep(); if (save.sound) { wakeAudio(); SFX.good(0); } else hush(); paint(); });
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { upSheet(); }));
-$('setsBody').addEventListener('click', e => { if (e.target.closest('[data-race]')) return openRace(true); const b = e.target.closest('[data-set]'); if (b && !b.disabled) { save.set = b.dataset.set; keep(); closeSheet(); } });
+$('setsBody').addEventListener('click', e => { const b = e.target.closest('[data-set]'); if (b && !b.disabled) { closeSheet(); startRound(null, b.dataset.set); } });
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.v; $('find').value = ''; paintWords(); } });
 $('find').addEventListener('input', paintWords);
 $('rows').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) openWord(b.dataset.id); });
@@ -1763,11 +1949,13 @@ addEventListener('keydown', e => {
   if (sheet) { if (k === 'escape') upSheet(); return; }
   if (k === 'm' && !e.repeat) return $('bSound').click();
   if (phase !== 'play') {
-    if (k === 'enter' && !btn) $({ home: 'bGame', games: 'gMain', menu: 'bPlay', pause: 'bResume', done: 'bNext' }[phase]).click();
+    const arrow = { arrowleft: -1, arrowdown: -1, arrowright: 1, arrowup: 1 }[k], onStep = btn && btn.parentElement === $('steps') && btn.getAttribute('aria-pressed') === 'true';
+    if (k === 'enter' && (!btn || onStep)) { e.preventDefault(); $({ home: 'bGame', games: 'gMain', menu: 'bPlay', pause: 'bResume', done: 'bNext' }[phase]).click(); }
     else if (phase === 'pause' && (k === 'p' || k === 'escape')) show('play');
     else if ((phase === 'menu' || phase === 'games') && k === 'escape') goUp();
     else if (phase === 'games' && '123'.includes(k)) $(['gMain', 'gCar', 'gNew'][k - 1]).click();
-    else if ((phase === 'menu' || phase === 'home') && !btn && (k === 'arrowleft' || k === 'arrowright')) $('pick').children[(save.hero + (k === 'arrowright' ? 1 : 3)) % 4].click();
+    else if (phase === 'menu' && arrow) { e.preventDefault(); pickStep(here() + arrow); }
+    else if (phase === 'home' && !btn && arrow) $('pick').children[(save.hero + arrow + 4) % 4].click();
     return;
   }
   if (k === 'arrowleft' || k === 'a') held.l = true; else if (k === 'arrowright' || k === 'd') held.r = true;
@@ -1780,7 +1968,7 @@ addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (k === 'e') c
 for (const k of ['touchend', 'touchcancel']) addEventListener(k, e => { if (!e.touches.length) letGo(); });
 addEventListener('blur', letGo); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 /* Long-press on iPhone and Android must never select text or open a menu on the controls */
-const HOLD = '.t-btn, canvas#game, .pick';
+const HOLD = '.t-btn, canvas#game, .pick, .steps';
 document.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('.t-btn, canvas#game')) e.preventDefault(); }, { passive: false });
 document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest(HOLD)) e.preventDefault(); });
 
