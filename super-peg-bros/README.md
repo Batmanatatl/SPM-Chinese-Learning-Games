@@ -39,20 +39,31 @@ The ground is a staircase, and the character stands on the step you will play. T
 - Progress, missed words and your own list are saved on the device only.
 
 ## Pole Position, by car
-- Three lanes and three signs, hung from the question. When the yellow line arrives, the signs come down to the road, and the one over your lane is your answer. A wrong answer shows the right one, and that word comes back once before the finish.
-- **Change lanes** with the arrows, by tapping a lane or a sign, or with a swipe. **Jump** with the button or a swipe up. Nothing steers, jumps or speeds up by itself.
-- **Turbo** works while it is held. It fills up with right answers and with the yellow pegs on the road. Nothing stops a kart with its turbo on, and a right answer given at full speed is worth more.
-- **Three rivals**, the other three characters. Right answers overtake them; mistakes and crashes let them get away. The place at the top is the place on the road, and the race ends on the podium.
-- **On the road:** potholes, erasers (jump on them), a taco (14), a cow (94), a can (51), a monkey eating a giant rose (32), runaway numbers, ink that splashes the screen, and road works. The rivals leave things behind too: the goose an egg, the bear honey, the puma a ball of wool, the frog a pond. Every level adds something new.
-  - There is always a free lane, and the last second before the signs is always clear.
+- Three answers hang from the question. **Strike the right one with a bolt of electricity**: tap it, or press **Zap** for the one over your lane. It leaves the coil on the back of the kart the moment you say so, and never by itself. There is one bolt for each question.
+  - The right sign flies to pieces. A wrong one short-circuits: it falls, the right one lights up in green, and that word comes back once before the finish.
+  - The sooner you strike, the more points (up to 50 more) and the more road you gain.
+  - Whoever doesn't fire is answering anyway: when the yellow line arrives, the signs come down to the road and the one over your lane is the answer.
+- **Change lanes** with the arrows, by tapping the road, or with a swipe. **Jump** with the button or a swipe up. Nothing steers or jumps by itself.
+- **The road is quiet on purpose**, so that the question comes first. With **Obstacles** on, there is at most one thing on it at a time, not with every question, and never close to the signs: a pothole or an eraser (jump on it for 50 points), then road works from level 2, a taco (14) from level 3 and a cow (94) from level 4. With them off, there is nothing at all.
   - A picture never appears when it would give the answer away. If someone changes one of those words in their own list, its picture stays off the road.
+- **Three rivals**, the other three characters, but only the next one to catch is in sight. Right answers overtake them; mistakes and crashes let them get away. The race ends on the podium.
 - It lives in this same file.
 
 ## Sound
-There is none for now. Everything that happens calls `cue()` with a name (`right`, `wrong`, `jump`, `turbo`…), and `cue` does nothing. To add sounds one day, that one function is the place.
+Short recordings, and no voices: a marimba and a glockenspiel for answers, results and the staircase (each step is a note), wood, whooshes and footsteps for what the characters do, and sparks for the laser and the bolt. A right answer sounds a little higher with every clean answer in a row.
+
+The button with the loudspeaker, on every page and on the pause screen, turns them off and on, and the choice is remembered. On an iPhone, silent mode silences them too, as with any game.
+
+They come from these collections, all in the public domain (CC0), cut, mixed and balanced for this game:
+- [Kenney](https://kenney.nl): Interface Sounds, Impact Sounds, Sci-Fi Sounds, and the sounds of his Starter Kits for platform and racing games.
+- [Versilian Community Sample Library](https://github.com/sgossner/VCSL): marimba, glockenspiel, xylophone, vibraphone, chimes and cymbal.
+- [Electricity Game Sound Pack](https://opengameart.org/content/electricity-game-sound-pack), by faxcorp.
+- Whooshes by qubodup and small effects by rubberduck, from the collection [Free-SFX](https://github.com/EternityForest/Free-SFX).
+
+The files are at the very end of `index.html`, as text, in `#sfx`: `"name": [volume, mp3]`. To change one, put another mp3 in its place. Everything that happens calls `cue()` with a name, and `CUES` says what each name plays.
 
 ## Keys
-`←` `→` move, `Space` jump, `1` `2` `3` go straight to a sign, `S` hint, hold `E` laser, `L` word list, `P` pause, `Enter` main button. By car: `←` `→` change lanes, `Space` jump, `1` `2` `3` go straight to a lane, hold `E` turbo. On the page with the three games, `1` `2` `3` choose a game. On the staircase, the arrows go up and down.
+`←` `→` move, `Space` jump, `1` `2` `3` go straight to a sign, `S` hint, hold `E` laser, `L` word list, `P` pause, `M` sound, `Enter` main button. By car: `1` `2` `3` strike a sign, `E` strikes the one over your lane, `←` `→` change lanes, `Space` jump. On the page with the three games, `1` `2` `3` choose a game. On the staircase, the arrows go up and down.
 
 On opening, the game checks once whether there is a newer version than the copy the phone kept, and loads it.
 
